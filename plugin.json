@@ -1,0 +1,9 @@
+{
+  "name": "yt-takeout-rewind",
+  "version": "0.6.1",
+  "description": "YouTube & YouTube Music Wrapped from Google Takeout: multi-year recaps, Shorts filter, playback-speed time, real album covers, privacy audit and zip sanitizer. Zero dependencies.",
+  "license": "MIT",
+  "skills": [
+    "./skills/yt-takeout-rewind"
+  ]
+}

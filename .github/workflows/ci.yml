@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Run unit test suite (stdlib only, zero pip dependencies)
+        run: python -m unittest discover -s tests -v
+      - name: Smoke-test standalone AI Skill CLI on synthetic demo
+        run: |
+          python examples/generate_demo_takeout.py
+          python skills/yt-takeout-rewind/scripts/yt_rewind.py analyze examples/demo_takeout.zip --speeds en=2.0,pl=2.5,de=1.0

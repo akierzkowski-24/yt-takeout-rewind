@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "yt-takeout-rewind"
+version = "0.6.1"
+description = "YouTube & YouTube Music Wrapped from Google Takeout: multi-year recaps, Shorts filter, playback-speed time, real album covers, privacy audit and zip sanitizer. Zero dependencies."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = []
+keywords = [
+  "youtube",
+  "youtube-music",
+  "google-takeout",
+  "wrapped",
+  "rewind",
+  "recap",
+  "privacy",
+  "agent-skill",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Intended Audience :: End Users/Desktop",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Multimedia :: Sound/Audio",
+  "Topic :: Security",
+]
+
+[project.scripts]
+yt-rewind = "yt_takeout_rewind.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["yt_takeout_rewind*"]

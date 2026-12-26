@@ -8,12 +8,37 @@ from pathlib import Path
 
 from .covers import enrich_reports_with_covers_and_bios
 from .engine import (
+    SUPPORTED_LANGS,
     __version__,
     analyze_takeout,
+    compare_reports,
+    render_compare_markdown,
     render_markdown,
     render_standalone_html,
     sanitize_takeout,
 )
+
+
+def _load_or_analyze(
+    path_str: str,
+    tz_name: str,
+    speeds_spec: str,
+    exclude_shorts: bool,
+    lang: str,
+) -> dict:
+    p = Path(path_str)
+    if p.suffix.lower() == ".json" and p.is_file():
+        data = json.loads(p.read_text(encoding="utf-8"))
+        if isinstance(data, dict) and "youtube" in data and "youtube_music" in data:
+            return data
+    return analyze_takeout(
+        path_str,
+        tz_name=tz_name,
+        speeds_spec=speeds_spec,
+        exclude_shorts=exclude_shorts,
+        granularity="year",
+        lang=lang,
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -30,12 +55,18 @@ def main(argv: list[str] | None = None) -> int:
         ("audit", "Run a Privacy, OSINT, Circadian & Schedule forensic audit"),
     ):
         p = sub.add_parser(cmd_name, help=desc)
-        p.add_argument("source", help="Path to Google Takeout .zip, extracted directory, or watch-history.json/.html")
-        p.add_argument("--tz", default="Europe/Warsaw", help="IANA timezone (default: Europe/Warsaw)")
+        p.add_argument("source", nargs="+", help="One or more paths to Google Takeout .zip, extracted directory, or watch-history.json/.html")
+        p.add_argument("--tz", default="UTC", help="IANA timezone (default: UTC, e.g. America/New_York, Europe/Berlin)")
+        p.add_argument(
+            "--lang",
+            choices=SUPPORTED_LANGS,
+            default="en",
+            help="Report and dashboard language (default: en)",
+        )
         p.add_argument(
             "--speeds",
             default="en=1.0,pl=1.0,de=1.0",
-            help="Per-language playback speed multipliers, e.g. en=2.0,pl=2.5,de=1.0",
+            help="Per-language playback speed multipliers, e.g. en=1.5,es=1.0",
         )
         p.add_argument(
             "--exclude-shorts",
@@ -45,7 +76,7 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument(
             "--exclude-channels",
             default="",
-            help="Comma-separated channel names to hide manually (case-insensitive), e.g. 'Sambucha,SomeShortsChannel'",
+            help="Comma-separated channel names to hide manually (case-insensitive), e.g. 'ChannelOne,ChannelTwo'",
         )
         p.add_argument(
             "--granularity",
@@ -64,7 +95,23 @@ def main(argv: list[str] | None = None) -> int:
                 action="store_true",
                 help="Skip online album-cover & Wikipedia bio embedding (uses client-side browser fallback instead)",
             )
+            p.add_argument(
+                "--compact-images",
+                action="store_true",
+                help="Request smaller embedded thumbnails/covers to reduce output HTML size",
+            )
         p.add_argument("-o", "--out", help="Output file path (prints to stdout if omitted)")
+
+    pc = sub.add_parser("compare", help="Compare two Takeout archives or JSON reports side by side")
+    pc.add_argument("source_a", help="First Takeout archive/folder or JSON report")
+    pc.add_argument("source_b", help="Second Takeout archive/folder or JSON report")
+    pc.add_argument("--label-a", default="Person A", help="Display label for the first report")
+    pc.add_argument("--label-b", default="Person B", help="Display label for the second report")
+    pc.add_argument("--lang", choices=SUPPORTED_LANGS, default="en", help="Output language (default: en)")
+    pc.add_argument("--tz", default="UTC", help="IANA timezone (default: UTC)")
+    pc.add_argument("--speeds", default="en=1.0,pl=1.0,de=1.0", help="Per-language playback speed multipliers")
+    pc.add_argument("--exclude-shorts", action="store_true", help="Exclude YouTube Shorts when analyzing Takeout archives")
+    pc.add_argument("-o", "--out", help="Output file path (Markdown by default, JSON if ending in .json)")
 
     ps = sub.add_parser("sanitize", help="Export a privacy-sanitized Takeout .zip safe to share")
     ps.add_argument("source", help="Path to original Google Takeout .zip or extracted folder")
@@ -89,27 +136,48 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(res, indent=2))
         return 0
 
+    if args.cmd == "compare":
+        rep_a = _load_or_analyze(args.source_a, args.tz, args.speeds, args.exclude_shorts, args.lang)
+        rep_b = _load_or_analyze(args.source_b, args.tz, args.speeds, args.exclude_shorts, args.lang)
+        blend = compare_reports(rep_a, rep_b, label_a=args.label_a, label_b=args.label_b)
+        if args.out and args.out.lower().endswith(".json"):
+            out = json.dumps(blend, indent=2, ensure_ascii=False) + "\n"
+        else:
+            out = render_compare_markdown(blend, lang=args.lang)
+        if args.out:
+            Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.out).write_text(out, encoding="utf-8")
+            print(f"Wrote compare output to {args.out}")
+        else:
+            sys.stdout.write(out)
+        return 0
+
+    src_arg = args.source[0] if len(args.source) == 1 else args.source
     excl_ch = {c.strip() for c in (getattr(args, "exclude_channels", "") or "").split(",") if c.strip()} or None
     if args.cmd == "html":
         rep_all = analyze_takeout(
-            args.source, tz_name=args.tz, speeds_spec=args.speeds,
-            exclude_shorts=False, granularity="month", exclude_channels=excl_ch,
+            src_arg, tz_name=args.tz, speeds_spec=args.speeds,
+            exclude_shorts=False, granularity="month", exclude_channels=excl_ch, lang=args.lang,
         )
         rep_ns = analyze_takeout(
-            args.source, tz_name=args.tz, speeds_spec=args.speeds,
-            exclude_shorts=True, granularity="month", exclude_channels=excl_ch,
+            src_arg, tz_name=args.tz, speeds_spec=args.speeds,
+            exclude_shorts=True, granularity="month", exclude_channels=excl_ch, lang=args.lang,
         )
         if not getattr(args, "offline", False):
-            enrich_reports_with_covers_and_bios(rep_all, rep_ns)
-        out = render_standalone_html(rep_all, rep_ns, shareable=getattr(args, "shareable", False))
+            if getattr(args, "compact_images", False):
+                enrich_reports_with_covers_and_bios(rep_all, rep_ns, compact=True)
+            else:
+                enrich_reports_with_covers_and_bios(rep_all, rep_ns)
+        out = render_standalone_html(rep_all, rep_ns, shareable=getattr(args, "shareable", False), lang=args.lang)
     else:
         report = analyze_takeout(
-            args.source,
+            src_arg,
             tz_name=args.tz,
             speeds_spec=args.speeds,
             exclude_shorts=args.exclude_shorts,
             granularity=args.granularity,
             exclude_channels=excl_ch,
+            lang=args.lang,
         )
         if args.cmd == "audit":
             out = json.dumps(
@@ -125,7 +193,7 @@ def main(argv: list[str] | None = None) -> int:
         elif args.out and args.out.lower().endswith(".json"):
             out = json.dumps(report, indent=2, ensure_ascii=False) + "\n"
         else:
-            out = render_markdown(report)
+            out = render_markdown(report, lang=args.lang)
 
     if args.out:
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)

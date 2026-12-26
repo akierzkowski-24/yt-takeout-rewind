@@ -43,6 +43,7 @@
   .pill.active { background: var(--blue); color: #06101b; border-color: var(--blue); font-weight: 700; }
   .pill.yr-active { background: var(--blue-light); color: #06101b; border-color: var(--blue-light); font-weight: 700; }
   .pill.shorts-on { background: var(--ice); color: #06101b; border-color: var(--ice); font-weight: 700; }
+  .pill.audit-on { background: var(--blue-deep); color: var(--ink); border-color: var(--blue-light); font-weight: 700; }
   .pill:focus-visible, .card-btn:focus-visible { outline: 2px solid var(--blue-light); outline-offset: 2px; }
   .speed-inp { width: 54px; background: var(--bg); color: var(--ink); border: 1px solid var(--border); border-radius: 6px; padding: 4px 6px; text-align: center; font-weight: 600; }
   .story-bars { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 14px 0 12px; }
@@ -100,6 +101,22 @@
     background: rgba(59,154,225,0.14); color: var(--blue-light); border: 1px solid rgba(59,154,225,0.32);
   }
   .sub-chip { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; background: rgba(148,192,240,0.08); color: var(--muted); border: 1px solid var(--border); }
+  .chip-discovered { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.68rem; font-weight: 700; background: rgba(100,210,232,0.12); color: var(--ice); border: 1px solid rgba(100,210,232,0.34); }
+  .audit-panel { background: var(--card); border: 1px solid var(--border-strong); border-left: 3px solid var(--ice); border-radius: var(--radius); padding: 22px 24px; margin-bottom: 18px; }
+  .bar-row { display: flex; align-items: center; gap: 10px; font-size: 0.8rem; margin: 7px 0; }
+  .bar-label { width: 58px; flex-shrink: 0; color: var(--muted); font-weight: 600; }
+  .bar-track { flex: 1; height: 9px; background: rgba(148,192,240,0.1); border-radius: 99px; overflow: hidden; display: flex; }
+  .bar-fill { height: 100%; background: var(--blue); border-radius: 99px; }
+  .bar-val { min-width: 72px; text-align: right; font-weight: 700; font-size: 0.78rem; flex-shrink: 0; }
+  .vbar-chart { display: flex; align-items: flex-end; gap: 6px; height: 120px; padding-top: 8px; }
+  .vbar-col { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; }
+  .vbar-stack { width: 100%; max-width: 52px; border-radius: 5px 5px 0 0; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }
+  .vbar-top { font-size: 0.67rem; color: var(--muted); font-weight: 600; white-space: nowrap; }
+  .vbar-lbl { font-size: 0.69rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .legend-row { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.74rem; color: var(--muted); margin-top: 8px; }
+  .legend-dot { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 5px; vertical-align: middle; }
+  .topic-details { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+  .mini-yr-row { display: flex; align-items: center; gap: 8px; font-size: 0.74rem; margin: 3px 0; }
   .share-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
   .share-card { border-radius: 20px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; min-width: 0; overflow: hidden; border: 1px solid var(--border-strong); }
   .share-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; min-width: 0; }
@@ -115,43 +132,56 @@
   .muted { color: var(--muted); }
   .more-row { display: flex; justify-content: center; gap: 8px; margin-top: 16px; }
   .hidden { display: none; }
+  select.pill { appearance: auto; -webkit-appearance: menulist; padding-right: 10px; background: var(--card-2); color: var(--ink); }
+  .bump-svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .blend-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
+  .blend-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; min-width: 0; }
   @media (max-width: 560px) { .panel { padding: 18px; } .share-cols { grid-template-columns: minmax(0, 1fr); } }
+  @media print {
+    :root { --bg: #ffffff; --card: #ffffff; --card-2: #f4f7fb; --ink: #0f172a; --muted: #475569; --border: #cbd5e1; --border-strong: #94a3b8; }
+    body { background: #ffffff !important; color: #0f172a !important; }
+    #dropzone, #controls-bar, #sbars, #cpills, #yr-pills, #hidden-note, #btn-sanitize, #btn-blend, .more-row, .no-print, #modal { display: none !important; }
+    .panel, .audit-panel, .stat-box, .share-card { break-inside: avoid; box-shadow: none !important; border-color: #cbd5e1 !important; color: #0f172a !important; background: #ffffff !important; }
+    .wrap { max-width: 100%; padding: 8px; }
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
   <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px">
     <div>
-      <div class="muted" style="font-size:0.8rem;font-weight:600">Runs locally in your browser &bull; nothing gets uploaded</div>
-      <h1 class="display" style="font-size:clamp(1.8rem,4vw,2.45rem);margin:6px 0 4px">YouTube &amp; YT Music Wrapped</h1>
-      <div class="muted" style="font-size:0.85rem">Drop your Google Takeout <code>.zip</code>, <code>watch-history.json</code>, or default <code>watch-history.html</code>.</div>
+      <div class="muted" id="hdr-sub" style="font-size:0.8rem;font-weight:600">Runs locally in your browser &bull; nothing gets uploaded</div>
+      <h1 class="display" id="hdr-title" style="font-size:clamp(1.8rem,4vw,2.45rem);margin:6px 0 4px">YouTube &amp; YT Music Wrapped</h1>
+      <div class="muted" id="hdr-desc" style="font-size:0.85rem">Drop your Google Takeout <code>.zip</code>, <code>watch-history.json</code>, or default <code>watch-history.html</code>.</div>
     </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="pill" onclick="loadDemo()">Try sample data</button>
+    <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <button class="pill" id="btn-demo" onclick="loadDemo()">Try sample data</button>
+      <button class="pill hidden" id="btn-blend" onclick="openBlendModal()">Compare / Blend</button>
       <button class="pill hidden" id="btn-sanitize" onclick="downloadSanitized()">Export safe JSON</button>
     </div>
   </div>
 
   <div class="dropzone" id="dropzone">
-    <div style="font-weight:700;font-size:1rem;margin-bottom:6px">Drop <code>takeout-*.zip</code> or history <code>.json</code> / <code>.html</code> here</div>
-    <div class="muted" style="font-size:0.83rem;margin-bottom:14px">Includes year filtering, hours/day, topic breakdowns, album covers, trivia, and PNG share cards.</div>
+    <div id="dz-title" style="font-weight:700;font-size:1rem;margin-bottom:6px">Drop <code>takeout-*.zip</code> or history <code>.json</code> / <code>.html</code> here</div>
+    <div id="dz-desc" class="muted" style="font-size:0.83rem;margin-bottom:14px">Includes year filtering, hours/day, topic breakdowns, album covers, trivia, and PNG share cards.</div>
     <label class="pill active" style="display:inline-flex">
-      Choose Takeout file(s)
+      <span id="dz-btn">Choose Takeout file(s)</span>
       <input type="file" id="file-input" multiple accept=".zip,.json,.html,.csv" style="display:none" />
     </label>
     <div id="status" class="muted" style="font-size:0.8rem;margin-top:10px"></div>
   </div>
 
   <div id="app" class="hidden">
-    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:10px 14px;font-size:0.82rem">
+    <div id="controls-bar" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:10px 14px;font-size:0.82rem">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-        <span class="muted">Playback speeds:</span>
-        <label>EN <input class="speed-inp" id="sp-en" type="number" step="0.25" value="2.0" onchange="recompute()" />x</label>
-        <label>PL <input class="speed-inp" id="sp-pl" type="number" step="0.25" value="2.5" onchange="recompute()" />x</label>
+        <span class="muted" id="lbl-speeds">Playback speeds:</span>
+        <label>EN <input class="speed-inp" id="sp-en" type="number" step="0.25" value="1.0" onchange="recompute()" />x</label>
+        <label>PL <input class="speed-inp" id="sp-pl" type="number" step="0.25" value="1.0" onchange="recompute()" />x</label>
         <label>DE <input class="speed-inp" id="sp-de" type="number" step="0.25" value="1.0" onchange="recompute()" />x</label>
       </div>
-      <div style="display:flex;gap:6px;align-items:center">
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
         <button class="pill" id="btn-shorts" onclick="NO_SHORTS=!NO_SHORTS;resetQuiz();recompute()"></button>
+        <button class="pill" id="btn-audit" onclick="SHOW_AUDIT=!SHOW_AUDIT;renderView()"></button>
         <button class="pill" onclick="IDX=(IDX+5)%6;renderView()" aria-label="Previous">&lsaquo;</button>
         <button class="pill" onclick="IDX=(IDX+1)%6;renderView()" aria-label="Next">&rsaquo;</button>
       </div>
@@ -186,7 +216,7 @@ async function readZipEntries(buffer) {
     const name = dec.decode(u8.subarray(ptr + 46, ptr + 46 + nameLen));
     ptr += 46 + nameLen + extraLen + commentLen;
     const low = name.toLowerCase();
-    if (!(low.endsWith(".json") || low.endsWith(".html"))) continue;
+    if (!(low.endsWith(".json") || low.endsWith(".html") || low.endsWith(".csv"))) continue;
     const dataStart = localOff + 30 + dv.getUint16(localOff + 26, true) + dv.getUint16(localOff + 28, true);
     const slice = u8.subarray(dataStart, dataStart + compSize);
     if (method === 0) files[name] = dec.decode(slice);
@@ -197,6 +227,74 @@ async function readZipEntries(buffer) {
     }
   }
   return files;
+}
+
+function parseCsv(text) {
+  const src = String(text || "").replace(/^\uFEFF/, "");
+  const rows = [];
+  let row = [], cur = "", inQ = false;
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i];
+    if (inQ) {
+      if (ch === '"') {
+        if (src[i + 1] === '"') { cur += '"'; i++; }
+        else inQ = false;
+      } else cur += ch;
+    } else {
+      if (ch === '"') inQ = true;
+      else if (ch === ",") { row.push(cur); cur = ""; }
+      else if (ch === "\r") {
+        if (src[i + 1] === "\n") i++;
+        row.push(cur); rows.push(row); row = []; cur = "";
+      } else if (ch === "\n") {
+        row.push(cur); rows.push(row); row = []; cur = "";
+      } else cur += ch;
+    }
+  }
+  if (cur.length || row.length) { row.push(cur); rows.push(row); }
+  if (rows.length < 2) return [];
+  const hdrs = rows[0].map(h => h.trim());
+  const out = [];
+  for (let r = 1; r < rows.length; r++) {
+    if (!rows[r].some(c => c.trim())) continue;
+    const obj = {};
+    for (let c = 0; c < hdrs.length; c++) obj[hdrs[c]] = (rows[r][c] || "").trim();
+    out.push(obj);
+  }
+  return out;
+}
+
+function getCsvField(row, rx, fallbackIdx = -1) {
+  const keys = Object.keys(row || {});
+  const hit = keys.find(k => rx.test(k));
+  if (hit) return row[hit] || "";
+  if (fallbackIdx >= 0 && keys[fallbackIdx]) return row[keys[fallbackIdx]] || "";
+  return "";
+}
+
+function parseSubsRows(rows) {
+  const out = [];
+  for (const r of rows || []) {
+    const id = getCsvField(r, /channel\s*id|kanal.?id|identifiant|id\s*kanału|id\s*del\s*canal/i, 0).trim();
+    const title = getCsvField(r, /channel\s*title|kanaltitel|titre|tytuł|título|nome\s*do\s*canal/i, 2).trim();
+    if (id || title) out.push({ id, title: title || id });
+  }
+  return out;
+}
+
+function parseSearchHtmlInBrowser(rawHtml) {
+  const doc = new DOMParser().parseFromString(rawHtml, "text/html");
+  const out = [];
+  doc.querySelectorAll(".outer-cell").forEach(cell => {
+    const hdr = cell.querySelector(".header-cell")?.textContent?.trim() || "YouTube";
+    const body = cell.querySelector(".content-cell.mdl-typography--body-1");
+    if (!body) return;
+    const lines = body.innerText.split("\n").map(s => s.trim()).filter(Boolean);
+    if (lines.length < 2) return;
+    const dt = new Date(lines[lines.length - 1]);
+    out.push({ header: hdr, title: lines[0], time: isNaN(dt) ? "" : dt.toISOString() });
+  });
+  return out;
 }
 
 function parseTakeoutHtmlInBrowser(rawHtml) {
@@ -233,7 +331,7 @@ const TOPICS = [
   ["Fitness, Health & Sports", /\b(gym|workout|fitness|lifting|strength|muscle|training|running|marathon|nutrition|diet|sleep|health|football|soccer|basketball|nba|f1|boxing|ufc|mma|sport|trening|siłownia|gesundheit)\b/i],
   ["Podcasts, Interviews & Commentary", /\b(podcast|interview|conversation|debate|discussion|commentary|essay|react|lex fridman|huberman|wywiad|rozmowa|komentarz|gespräch)\b/i],
   ["Film, Stories & Culture", /\b(movie|film|cinema|series|netflix|anime|book|books|story|stories|documentary|mystery|crime|art|design|philosophy|psychology|culture|comedy|dokument|kultur)\b/i],
-  ["University & Study", /\b(lecture|course|tutorial|crash course|exam|study|university|college|mit|stanford|tum|notes|guide|wykład|matura|egzamin|vorlesung|klausur|studium)\b/i],
+  ["University & Study", /\b(lecture|course|tutorial|crash course|exam|study|university|college|mit|stanford|notes|guide|wykład|matura|egzamin|vorlesung|klausur|studium)\b/i],
   ["Engineering & Hardware", /\b(engineering|engineer|hardware|electronics|pcb|arduino|robotics|robot|engine|car|cars|aviation|infrastructure|factory|chip|semiconductor|infrastruktur|technik)\b/i],
   ["Travel, Food & Languages", /\b(travel|trip|city|vlog|cooking|recipe|food|coffee|language|languages|tokyo|japan|london|berlin|munich|warsaw|podróż|jedzenie|reise|essen)\b/i],
 ];
@@ -245,9 +343,17 @@ const NICHE_TOPICS = [
   ["AI & Developer Tools", /\b(fireship|openai|anthropic|claude|gemini|chatgpt|llm|coding agent|cursor|rust|typescript|python|open source|gpu|nvidia|cuda)\b/i],
   ["Hardware & Durability Tests", /\b(jerryrigeverything|teardown|durability test|scratch test|bend test|iphone|pixel|samsung|laptop|macbook|chip|semiconductor|right to repair)\b/i],
   ["Investigative Business & Tech", /\b(good work|palantir|wall street|private equity|hedge fund|earnings|valuation|fraud|scam|silicon valley|monopoly|ipo)\b/i],
-  ["Deep-Dive Pop Science", /\b(veritasium|vsauce|the rest is science|uwaga! naukowy bełkot|3blue1brown|antimatter|entropy|quantum|relativity|topology|eigenvalue|black hole)\b/i],
-  ["Polish & European Politics/Media", /\b(kanał zero|stanowski|mazurek|mentzen|konfederacja|tusk|pis|sejm|wybory|polityka|polski|polska|simplicissimus|bundestag|europa)\b/i],
-  ["Street Interviews & Internet Culture", /\b(subwaytakes|kareem rahma|lessons in meme culture|penguinz0|ludwig|internet drama|meme|nyc|hot take)\b/i],
+  ["Deep-Dive Pop Science", /\b(veritasium|vsauce|the rest is science|3blue1brown|antimatter|entropy|quantum|relativity|topology|eigenvalue|black hole|fermi paradox)\b/i],
+  ["World Politics & Current Affairs", /\b(geopolitics|election|parliament|senate|congress|summit|treaty|sanctions|diplomacy|foreign policy|referendum|coalition|prime minister|president|united nations|nato|current affairs)\b/i],
+  ["Street Interviews & Internet Culture", /\b(subwaytakes|lessons in meme culture|internet drama|meme|hot take|commentary|video essay|media analysis)\b/i],
+  ["Chess & Strategy Games", /\b(chess|grandmaster|checkmate|gambit|stockfish|elo|magnus carlsen|gothamchess|agadmator|opening theory|endgame|civilization vi|factorio|starcraft|grand strategy)\b/i],
+  ["Spaceflight & Astronomy", /\b(spacex|starship|falcon 9|nasa|esa|james webb|jwst|mars rover|artemis|rocket launch|orbital mechanics|exoplanet|nebula|telescope|supernova|astrophysics)\b/i],
+  ["Urbanism & Transit", /\b(urbanism|urban planning|not just bikes|high speed rail|transit|subway|metro|tram|walkable|bike lane|zoning|density|suburb|traffic engineering|city design|architecture)\b/i],
+  ["Photography & Filmmaking", /\b(photography|cinematography|filmmaking|color grading|lens|aperture|shutter speed|mirrorless|sony fx|davinci resolve|lighting setup|composition|documentary filming|camera gear)\b/i],
+  ["Personal Finance & Investing", /\b(index fund|etf|compound interest|retirement|401k|roth ira|dividend|asset allocation|budgeting|net worth|inflation|bond yield|mortgage|personal finance|investing)\b/i],
+  ["Culinary Technique & Food Science", /\b(maillard|fermentation|emulsion|knife skills|braising|sous vide|food science|kenji|adam ragusea|babish|sourdough|starter|mother sauce|stock|umami|flavor pairing)\b/i],
+  ["Motorsport & F1", /\b(formula 1|\bf1\b|grand prix|qualifying|pit stop|aerodynamics|downforce|verstappen|hamilton|leclerc|ferrari|mclaren|red bull racing|motogp|rally|wrc|lemans|endurance racing)\b/i],
+  ["Retro Tech & Restoration", /\b(retro tech|restoration|vintage computer|crt|floppy disk|game boy|nes|snes|ps1|walkman|typewriter|soldering|recap|cassette|analog synth|8-bit|16-bit|repair)\b/i],
 ];
 const ANTI_TOPICS = [
   ["Soccer / Football", /\b(soccer|premier league|champions league|la liga|bundesliga|messi|ronaldo|fifa|world cup|piłka nożna|fußball|ekstraklasa)\b/i],
@@ -260,19 +366,671 @@ const ANTI_TOPICS = [
   ["K-Pop & Mainstream Pop", /\b(k-pop|kpop|bts|blackpink|stray kids|twice|taylor swift|sabrina carpenter|ariana grande|justin bieber)\b/i],
   ["DIY & Home Renovation", /\b(woodworking|renovation|remodel|plumbing|drywall|tile install|home depot|ikea hack)\b/i],
   ["Gardening & Crafts", /\b(gardening|houseplant|orchid|crochet|knitting|embroidery|pottery|origami|watercolor)\b/i],
+  ["ASMR & Mukbang", /\b(asmr|mukbang|whispering|tapping|eating sounds|tingles|slime)\b/i],
+  ["Crypto & Day Trading", /\b(crypto|bitcoin|ethereum|altcoin|day trading|forex|options trading|technical analysis|candlestick|memecoin)\b/i],
+  ["Travel Vlogs", /\b(travel vlog|solo travel|airport lounge|first class|backpacking|hotel tour|van life|digital nomad)\b/i],
+  ["Board Games & Tabletop", /\b(board game|tabletop|dungeons and dragons|d&d|warhammer|catan|magic the gathering|mtg|deck builder)\b/i],
 ];
+const OSINT_CATEGORIES = [
+  ["Health & medical", /\b(pain|injur|tendon|sleep|insomnia|adhd|depress|anxiet|therapy|doctor|symptom|fever|clinic|medication|headache|stomach|surgery|blood test|migraine|allergy|back pain)\b/i],
+  ["Relationships & social", /\b(dating|girlfriend|boyfriend|tinder|hinge|crush|breakup|relationship|marriage|wedding|divorce|family|friendship)\b/i],
+  ["Locations & travel", /\b(flight|airport|hotel|visa|passport|apartment|rent|lease|moving|relocate|train ticket|commute|neighborhood|housing|city guide)\b/i],
+  ["Career & finance", /\b(internship|resume|cv|interview|salary|compensation|layoff|mortgage|loan|tax|bank|credit score|insurance|investing|portfolio|stock|crypto|bitcoin|etf)\b/i],
+  ["Education & exams", /\b(exam|midterm|final exam|thesis|dissertation|gpa|tuition|scholarship|university|college|homework|syllabus|course|lecture|certification)\b/i],
+];
+const DISCOVERY_STOP = new Set(["full","new","part","video","watch","best","top","review","explained","guide","story","things","actually","really","minute","minutes","hour","hours","day","days","year","years","week","month","world","first","last","true","fake","real","huge","big","mini","super","mega","ultra","pro","max","plus","live","stream","clip","clips","shorts","podcast","episode","season","news","update","reaction","react","tier","list","ranked","every","everything","nothing","something","everyone","people","guy","guys","man","men","woman","women","made","make","making","built","building","tried","trying","using","tested","testing","went","going","back","ever","never","always","still","even","much","many","some","most","more","less","good","bad","better","worse","easy","hard","fast","slow","long","short","old","young","high","low","how","why","what","when","where","who","into","from","with","about","after","before","over","under","through","between","inside","outside","without","until","against","during","because","around","build","deep","dive","look","behind","secret","history","future","modern","simple","complete","ultimate","quick","daily","weekly","monthly","annual","special","bonus","trailer","teaser","intro","outro","channel","series","part","vol","edition","version","update","changes","fixed","broken","works","work","working","show","shows","found","find","need","needs","know","learn","learning","stop","start","started","ends","ended","design","analysis","notes","overview","process","basics","model"]);
 const PENALTY_WORDS = ["cover","tribute","karaoke","8-bit","8 bit","lullaby","instrumental","piano","acoustic","remix","sped up","slowed","reverb","nightcore","lo-fi","lofi","backing track"];
 const PALS = [["#132238","#3b9ae1"],["#102636","#64d2e8"],["#161f33","#7cc4fa"],["#112030","#2c7bb6"],["#142536","#4fa3d9"]];
+const I18N = {
+  en: {
+    hdr_sub: "Runs locally in your browser · nothing gets uploaded",
+    hdr_title: "YouTube & YT Music Wrapped",
+    hdr_desc: "Drop your Google Takeout .zip, watch-history.json, or default watch-history.html.",
+    btn_demo: "Try sample data",
+    btn_blend: "Compare / Blend",
+    btn_sanitize: "Export safe JSON",
+    dz_title: "Drop takeout-*.zip or history .json / .html here",
+    dz_desc: "Includes year filtering, hours/day, topic breakdowns, album covers, trivia, and PNG share cards.",
+    dz_btn: "Choose Takeout file(s)",
+    lbl_speeds: "Playback speeds:",
+    no_shorts_on: "No Shorts: ON",
+    no_shorts_off: "No Shorts: OFF",
+    audit_on: "Privacy Audit: ON",
+    audit_off: "Privacy Audit: OFF",
+    chaps: ["Overview", "Bands & Songs", "YouTube Channels", "What I'm Into", "By Month", "Trivia & Share"],
+    year: "Year:",
+    all_years: "All years",
+    hidden_count: "hidden",
+    restore: "Restore",
+    avg_day: "Average per active day",
+    at_1x: "at 1x speed",
+    yt_label: "YouTube",
+    ytm_label: "YouTube Music",
+    saved_speed: "Saved by >1x speed",
+    busiest_around: "Busiest around",
+    top_artist: "Top artist",
+    top_channel: "Top channel",
+    top_artists_heading: "Top bands & artists",
+    most_played_songs: "Most played songs",
+    search_artists: "Search artists...",
+    search_songs: "Search songs...",
+    search_channels: "Search channels...",
+    top_yt_channels: "Top YouTube channels (no Shorts)",
+    all_yt_channels: "All YouTube channels",
+    click_channel_hint: "Click any channel to see its top videos, yearly breakdown, and links.",
+    show_more: "Show more",
+    show_less: "Show less",
+    more_details: "More details",
+    less: "Less",
+    hide_channel: "Hide channel",
+    what_into: "What you're into",
+    smaller_niches: "Smaller & niche interests",
+    not_into: "What you're not into",
+    long_running: "Long-running interests",
+    video_length: "Video length & duration distribution",
+    avg_len: "Avg video length",
+    top_bucket: "Top bucket",
+    avg_over_time: "Average length over time",
+    dur_dist: "Duration distribution",
+    yearly_trends: "Watch time & Shorts trend by year",
+    yearly_hours: "Yearly watch hours",
+    shorts_vs_long: "Shorts vs. Long-form by year",
+    loyalty_subs: "Loyalty & Subscriptions",
+    repeat_share: "Repeat-creator share",
+    top10_conc: "Top-10 concentration",
+    unique_channels: "Unique channels",
+    subscribed_channels: "Subscribed channels",
+    sub_vs_disc: "Subscribed vs. discovery watch share",
+    top_unsub: "Top unsubscribed channels",
+    ghost_subs: "Ghost subscriptions (0 watches)",
+    new_vs_ret: "New vs. returning channels by year",
+    mainstays: "Multi-year mainstays",
+    faded_favs: "Faded favorites",
+    daily_rhythm: "Daily rhythm",
+    by_hour: "By hour of day (click a bar)",
+    by_weekday: "Day-of-week rhythm",
+    content_profile: "Content profile",
+    lang_mix: "Language mix",
+    tod_mix: "Time-of-day mix",
+    ch_conc: "Channel concentration",
+    rank_movement: "Year-over-year rank movement",
+    channels: "Channels",
+    artists: "Artists",
+    topics: "Topics",
+    binges_heading: "Binge sessions & rabbit holes",
+    top_sessions: "Top continuous sessions",
+    day_marathons: "Single-day marathons",
+    rabbit_holes: "Topic-jump rabbit holes",
+    month_by_month: "Month by month",
+    trivia: "Trivia",
+    score: "Score:",
+    try_again: "Try again",
+    new_round: "New round",
+    correct: "Correct",
+    your_pick: "Your pick",
+    wrong_feedback: "Correct answer:",
+    export_heading: "Export & share cards",
+    dl_music_png: "Download Music PNG",
+    dl_yt_png: "Download YouTube PNG",
+    export_csv: "Export CSV",
+    export_json: "Export JSON",
+    print_pdf: "Print / Save PDF",
+    listening_time: "Listening time",
+    video_hours_1x: "1x video hours",
+    audit_heading: "Privacy & schedule audit (local only)",
+    audit_sub: "Computed in your browser from loaded Takeout files. Nothing leaves this device.",
+    hide_audit: "Hide audit",
+    ch_identities: "Channel identities",
+    private_playlists: "Private playlists",
+    live_chats: "Live chat messages",
+    searches_exposed: "Searches exposed",
+    sensitive_cats: "Sensitive search categories",
+    quiet_window: "Median quiet / sleep window by year",
+    funnel_heading: "Search-to-watch funnel",
+    searches_by_year: "Searches by year",
+    funnel_matches: "Matched within 15 min",
+    blend_title: "Compare / Blend (local only)",
+    blend_desc: "Load a friend's exported JSON or Takeout .zip to compare overlap locally.",
+    blend_pick: "Choose friend's file",
+    blend_sample: "Try sample friend",
+    overlap_score: "Overlap score",
+    shared_artists: "Shared artists",
+    shared_channels: "Shared channels",
+    shared_topics: "Shared topics",
+    unique_you: "Unique to you",
+    unique_friend: "Unique to friend",
+    close: "Close",
+    no_matches: "No matching items.",
+    left: "left",
+    plays: "plays"
+  },
+  pl: {
+    hdr_sub: "Działa lokalnie w przeglądarce · nic nie jest wysyłane",
+    hdr_title: "YouTube & YT Music Wrapped",
+    hdr_desc: "Upuść plik Google Takeout .zip, watch-history.json lub watch-history.html.",
+    btn_demo: "Dane przykładowe",
+    btn_blend: "Porównaj / Blend",
+    btn_sanitize: "Eksportuj czysty JSON",
+    dz_title: "Upuść takeout-*.zip albo historię .json / .html tutaj",
+    dz_desc: "Filtr lat, godziny dziennie, tematy, okładki, quiz i karty PNG.",
+    dz_btn: "Wybierz pliki Takeout",
+    lbl_speeds: "Prędkość odtwarzania:",
+    no_shorts_on: "Bez Shorts: WŁ",
+    no_shorts_off: "Bez Shorts: WYŁ",
+    audit_on: "Audyt prywatności: WŁ",
+    audit_off: "Audyt prywatności: WYŁ",
+    chaps: ["Podsumowanie", "Zespoły i utwory", "Kanały YouTube", "Zainteresowania", "Miesiące", "Quiz i eksport"],
+    year: "Rok:",
+    all_years: "Wszystkie lata",
+    hidden_count: "ukrytych",
+    restore: "Przywróć",
+    avg_day: "Średnio na aktywny dzień",
+    at_1x: "w 1x",
+    yt_label: "YouTube",
+    ytm_label: "YouTube Music",
+    saved_speed: "Zaoszczędzone dzięki >1x",
+    busiest_around: "Szczyt około",
+    top_artist: "Top artysta",
+    top_channel: "Top kanał",
+    top_artists_heading: "Najpopularniejsze zespoły i artyści",
+    most_played_songs: "Najczęściej odtwarzane utwory",
+    search_artists: "Szukaj artystów...",
+    search_songs: "Szukaj utworów...",
+    search_channels: "Szukaj kanałów...",
+    top_yt_channels: "Top kanały YouTube (bez Shorts)",
+    all_yt_channels: "Wszystkie kanały YouTube",
+    click_channel_hint: "Kliknij kanał, aby zobaczyć jego najlepsze filmy i statystyki roczne.",
+    show_more: "Pokaż więcej",
+    show_less: "Pokaż mniej",
+    more_details: "Więcej szczegółów",
+    less: "Mniej",
+    hide_channel: "Ukryj kanał",
+    what_into: "Co oglądasz najczęściej",
+    smaller_niches: "Mniejsze i niszowe tematy",
+    not_into: "Czego unikasz",
+    long_running: "Stałe zainteresowania",
+    video_length: "Długość filmów i rozkład czasu",
+    avg_len: "Średnia długość",
+    top_bucket: "Najczęstszy przedział",
+    avg_over_time: "Średnia długość w czasie",
+    dur_dist: "Rozkład długości",
+    yearly_trends: "Czas oglądania i Shorts według lat",
+    yearly_hours: "Godziny rocznie",
+    shorts_vs_long: "Shorts kontra długie filmy",
+    loyalty_subs: "Lojalność i subskrypcje",
+    repeat_share: "Udział stałych twórców",
+    top10_conc: "Koncentracja w top 10",
+    unique_channels: "Unikalne kanały",
+    subscribed_channels: "Subskrybowane kanały",
+    sub_vs_disc: "Subskrybowane kontra odkryte",
+    top_unsub: "Najczęstsze bez subskrypcji",
+    ghost_subs: "Martwe subskrypcje (0 odtworzeń)",
+    new_vs_ret: "Nowe i powracające kanały",
+    mainstays: "Stałe kanały wieloletnie",
+    faded_favs: "Dawni ulubieńcy",
+    daily_rhythm: "Rytm dnia",
+    by_hour: "Według godziny (kliknij słupek)",
+    by_weekday: "Według dnia tygodnia",
+    content_profile: "Profil treści",
+    lang_mix: "Języki",
+    tod_mix: "Pory dnia",
+    ch_conc: "Koncentracja kanałów",
+    rank_movement: "Zmiany miejsc rok do roku",
+    channels: "Kanały",
+    artists: "Artyści",
+    topics: "Tematy",
+    binges_heading: "Maratony i królicze nory",
+    top_sessions: "Najdłuższe sesje ciągłe",
+    day_marathons: "Największe dni",
+    rabbit_holes: "Skoki między tematami",
+    month_by_month: "Miesiąc po miesiącu",
+    trivia: "Quiz",
+    score: "Wynik:",
+    try_again: "Spróbuj ponownie",
+    new_round: "Nowa runda",
+    correct: "Dobrze",
+    your_pick: "Twój wybór",
+    wrong_feedback: "Poprawna odpowiedź:",
+    export_heading: "Eksport i karty do udostępnienia",
+    dl_music_png: "Pobierz PNG Muzyka",
+    dl_yt_png: "Pobierz PNG YouTube",
+    export_csv: "Eksportuj CSV",
+    export_json: "Eksportuj JSON",
+    print_pdf: "Drukuj / Zapisz PDF",
+    listening_time: "Czas słuchania",
+    video_hours_1x: "Godziny wideo 1x",
+    audit_heading: "Audyt prywatności i snu (lokalnie)",
+    audit_sub: "Obliczone lokalnie w przeglądarce. Żadne dane nie opuszczają urządzenia.",
+    hide_audit: "Ukryj audyt",
+    ch_identities: "Tożsamości kanału",
+    private_playlists: "Prywatne playlisty",
+    live_chats: "Wiadomości na czacie",
+    searches_exposed: "Widoczne wyszukiwania",
+    sensitive_cats: "Wrażliwe kategorie wyszukiwań",
+    quiet_window: "Mediana ciszy / snu według lat",
+    funnel_heading: "Od wyszukiwania do obejrzenia",
+    searches_by_year: "Wyszukiwania według lat",
+    funnel_matches: "Dopasowane w 15 min",
+    blend_title: "Porównaj / Blend (lokalnie)",
+    blend_desc: "Wczytaj wyeksportowany JSON znajomego lub jego .zip z Takeout.",
+    blend_pick: "Wybierz plik znajomego",
+    blend_sample: "Przykładowy znajomy",
+    overlap_score: "Wspólny wynik",
+    shared_artists: "Wspólni artyści",
+    shared_channels: "Wspólne kanały",
+    shared_topics: "Wspólne tematy",
+    unique_you: "Tylko u Ciebie",
+    unique_friend: "Tylko u znajomego",
+    close: "Zamknij",
+    no_matches: "Brak pasujących wyników.",
+    left: "pozostało",
+    plays: "odtworzeń"
+  },
+  de: {
+    hdr_sub: "Läuft lokal im Browser · nichts wird hochgeladen",
+    hdr_title: "YouTube & YT Music Wrapped",
+    hdr_desc: "Google Takeout .zip, watch-history.json oder watch-history.html hier ablegen.",
+    btn_demo: "Beispieldaten testen",
+    btn_blend: "Vergleich / Blend",
+    btn_sanitize: "Bereinigtes JSON exportieren",
+    dz_title: "takeout-*.zip oder Verlaufs-.json / .html hier ablegen",
+    dz_desc: "Mit Jahresfilter, Stunden/Tag, Themen, Covern, Quiz und PNG-Karten.",
+    dz_btn: "Takeout-Datei(en) wählen",
+    lbl_speeds: "Wiedergabegeschwindigkeit:",
+    no_shorts_on: "Ohne Shorts: AN",
+    no_shorts_off: "Ohne Shorts: AUS",
+    audit_on: "Datenschutz-Audit: AN",
+    audit_off: "Datenschutz-Audit: AUS",
+    chaps: ["Übersicht", "Bands & Songs", "YouTube-Kanäle", "Interessen", "Monate", "Quiz & Export"],
+    year: "Jahr:",
+    all_years: "Alle Jahre",
+    hidden_count: "ausgeblendet",
+    restore: "Wiederherstellen",
+    avg_day: "Durchschnitt pro aktivem Tag",
+    at_1x: "bei 1x",
+    yt_label: "YouTube",
+    ytm_label: "YouTube Music",
+    saved_speed: "Gespart durch >1x",
+    busiest_around: "Spitzenzeit um",
+    top_artist: "Top-Künstler",
+    top_channel: "Top-Kanal",
+    top_artists_heading: "Top-Bands & Künstler",
+    most_played_songs: "Meistgespielte Songs",
+    search_artists: "Künstler suchen...",
+    search_songs: "Songs suchen...",
+    search_channels: "Kanäle suchen...",
+    top_yt_channels: "Top-YouTube-Kanäle (ohne Shorts)",
+    all_yt_channels: "Alle YouTube-Kanäle",
+    click_channel_hint: "Klicke auf einen Kanal für Top-Videos und Jahresverlauf.",
+    show_more: "Mehr anzeigen",
+    show_less: "Weniger anzeigen",
+    more_details: "Mehr Details",
+    less: "Weniger",
+    hide_channel: "Kanal ausblenden",
+    what_into: "Wofür du dich interessierst",
+    smaller_niches: "Nischenthemen",
+    not_into: "Was kaum vorkommt",
+    long_running: "Langjährige Interessen",
+    video_length: "Videolänge & Verteilung",
+    avg_len: "Durchschnittliche Länge",
+    top_bucket: "Häufigste Dauer",
+    avg_over_time: "Länge im Zeitverlauf",
+    dur_dist: "Dauer-Verteilung",
+    yearly_trends: "Wiedergabezeit & Shorts nach Jahr",
+    yearly_hours: "Stunden pro Jahr",
+    shorts_vs_long: "Shorts vs. Langform",
+    loyalty_subs: "Treue & Abos",
+    repeat_share: "Stammkanal-Anteil",
+    top10_conc: "Top-10-Anteil",
+    unique_channels: "Eindeutige Kanäle",
+    subscribed_channels: "Abonnierte Kanäle",
+    sub_vs_disc: "Abos vs. Entdeckungen",
+    top_unsub: "Top nicht abonniert",
+    ghost_subs: "Inaktive Abos (0 Aufrufe)",
+    new_vs_ret: "Neue vs. bekannte Kanäle",
+    mainstays: "Dauerbrenner",
+    faded_favs: "Frühere Favoriten",
+    daily_rhythm: "Tagesrhythmus",
+    by_hour: "Nach Stunde (Balken klicken)",
+    by_weekday: "Nach Wochentag",
+    content_profile: "Inhaltsprofil",
+    lang_mix: "Sprachen",
+    tod_mix: "Tageszeiten",
+    ch_conc: "Kanalkonzentration",
+    rank_movement: "Rangverlauf nach Jahr",
+    channels: "Kanäle",
+    artists: "Künstler",
+    topics: "Themen",
+    binges_heading: "Serien & Themensprünge",
+    top_sessions: "Längste Sitzungen",
+    day_marathons: "Stärkste Tage",
+    rabbit_holes: "Themensprung-Ketten",
+    month_by_month: "Monat für Monat",
+    trivia: "Quiz",
+    score: "Punkte:",
+    try_again: "Nochmal",
+    new_round: "Neue Runde",
+    correct: "Richtig",
+    your_pick: "Deine Wahl",
+    wrong_feedback: "Richtige Antwort:",
+    export_heading: "Export & Share-Karten",
+    dl_music_png: "Musik-PNG laden",
+    dl_yt_png: "YouTube-PNG laden",
+    export_csv: "CSV exportieren",
+    export_json: "JSON exportieren",
+    print_pdf: "Drucken / PDF",
+    listening_time: "Hörzeit",
+    video_hours_1x: "1x-Videostunden",
+    audit_heading: "Datenschutz- & Schlaffenster-Audit (lokal)",
+    audit_sub: "Nur lokal in deinem Browser berechnet. Nichts verlässt dieses Gerät.",
+    hide_audit: "Audit ausblenden",
+    ch_identities: "Kanal-Identitäten",
+    private_playlists: "Private Playlists",
+    live_chats: "Live-Chat-Nachrichten",
+    searches_exposed: "Offene Suchanfragen",
+    sensitive_cats: "Sensible Suchkategorien",
+    quiet_window: "Median Ruhe-/Schlaffenster",
+    funnel_heading: "Suche-zu-Video-Trichter",
+    searches_by_year: "Suchen pro Jahr",
+    funnel_matches: "Treffer in 15 Min",
+    blend_title: "Vergleich / Blend (lokal)",
+    blend_desc: "Exportiertes JSON oder Takeout-.zip einer zweiten Person lokal laden.",
+    blend_pick: "Datei wählen",
+    blend_sample: "Beispielfreund testen",
+    overlap_score: "Übereinstimmung",
+    shared_artists: "Gemeinsame Künstler",
+    shared_channels: "Gemeinsame Kanäle",
+    shared_topics: "Gemeinsame Themen",
+    unique_you: "Nur bei dir",
+    unique_friend: "Nur beim Freund",
+    close: "Schließen",
+    no_matches: "Keine Treffer.",
+    left: "übrig",
+    plays: "Aufrufe"
+  },
+  es: {
+    hdr_sub: "Se ejecuta localmente en tu navegador · no se sube nada",
+    hdr_title: "YouTube & YT Music Wrapped",
+    hdr_desc: "Suelta tu archivo Google Takeout .zip, watch-history.json o watch-history.html.",
+    btn_demo: "Probar datos de muestra",
+    btn_blend: "Comparar / Blend",
+    btn_sanitize: "Exportar JSON limpio",
+    dz_title: "Suelta takeout-*.zip o historial .json / .html aquí",
+    dz_desc: "Incluye filtro por año, horas/día, temas, portadas, quiz y tarjetas PNG.",
+    dz_btn: "Elegir archivo(s) Takeout",
+    lbl_speeds: "Velocidades:",
+    no_shorts_on: "Sin Shorts: SÍ",
+    no_shorts_off: "Sin Shorts: NO",
+    audit_on: "Auditoría: SÍ",
+    audit_off: "Auditoría: NO",
+    chaps: ["Resumen", "Bandas y temas", "Canales YouTube", "Intereses", "Por mes", "Quiz y exportar"],
+    year: "Año:",
+    all_years: "Todos los años",
+    hidden_count: "ocultos",
+    restore: "Restaurar",
+    avg_day: "Promedio por día activo",
+    at_1x: "a 1x",
+    yt_label: "YouTube",
+    ytm_label: "YouTube Music",
+    saved_speed: "Ahorrado con >1x",
+    busiest_around: "Hora pico",
+    top_artist: "Top artista",
+    top_channel: "Top canal",
+    top_artists_heading: "Mejores bandas y artistas",
+    most_played_songs: "Canciones más escuchadas",
+    search_artists: "Buscar artistas...",
+    search_songs: "Buscar canciones...",
+    search_channels: "Buscar canales...",
+    top_yt_channels: "Top canales YouTube (sin Shorts)",
+    all_yt_channels: "Todos los canales YouTube",
+    click_channel_hint: "Haz clic en un canal para ver sus videos y desglose anual.",
+    show_more: "Mostrar más",
+    show_less: "Mostrar menos",
+    more_details: "Más detalles",
+    less: "Menos",
+    hide_channel: "Ocultar canal",
+    what_into: "Lo que más ves",
+    smaller_niches: "Intereses de nicho",
+    not_into: "Lo que casi no ves",
+    long_running: "Intereses constantes",
+    video_length: "Duración y distribución",
+    avg_len: "Duración media",
+    top_bucket: "Tramo principal",
+    avg_over_time: "Duración en el tiempo",
+    dur_dist: "Distribución por duración",
+    yearly_trends: "Tiempo y Shorts por año",
+    yearly_hours: "Horas anuales",
+    shorts_vs_long: "Shorts vs. largos por año",
+    loyalty_subs: "Lealtad y suscripciones",
+    repeat_share: "Creadores recurrentes",
+    top10_conc: "Concentración top 10",
+    unique_channels: "Canales únicos",
+    subscribed_channels: "Canales suscritos",
+    sub_vs_disc: "Suscritos vs. descubrimiento",
+    top_unsub: "Más vistos sin suscripción",
+    ghost_subs: "Suscripciones sin vistas",
+    new_vs_ret: "Canales nuevos vs. recurrentes",
+    mainstays: "Clásicos multianuales",
+    faded_favs: "Favoritos pasados",
+    daily_rhythm: "Ritmo diario",
+    by_hour: "Por hora (haz clic en una barra)",
+    by_weekday: "Por día de la semana",
+    content_profile: "Perfil de contenido",
+    lang_mix: "Idiomas",
+    tod_mix: "Franjas horarias",
+    ch_conc: "Concentración de canales",
+    rank_movement: "Cambio de puestos por año",
+    channels: "Canales",
+    artists: "Artistas",
+    topics: "Temas",
+    binges_heading: "Maratones y cadenas de temas",
+    top_sessions: "Sesiones continuas",
+    day_marathons: "Días con más vistas",
+    rabbit_holes: "Cadenas de temas",
+    month_by_month: "Mes a mes",
+    trivia: "Quiz",
+    score: "Puntos:",
+    try_again: "Reintentar",
+    new_round: "Nueva ronda",
+    correct: "Correcto",
+    your_pick: "Tu elección",
+    wrong_feedback: "Respuesta correcta:",
+    export_heading: "Exportar y tarjetas",
+    dl_music_png: "Descargar PNG Música",
+    dl_yt_png: "Descargar PNG YouTube",
+    export_csv: "Exportar CSV",
+    export_json: "Exportar JSON",
+    print_pdf: "Imprimir / PDF",
+    listening_time: "Tiempo de escucha",
+    video_hours_1x: "Horas de video 1x",
+    audit_heading: "Auditoría de privacidad y horario (local)",
+    audit_sub: "Calculado en tu navegador. Nada sale de este dispositivo.",
+    hide_audit: "Ocultar auditoría",
+    ch_identities: "Identidades del canal",
+    private_playlists: "Listas privadas",
+    live_chats: "Mensajes en chat en vivo",
+    searches_exposed: "Búsquedas expuestas",
+    sensitive_cats: "Categorías sensibles",
+    quiet_window: "Ventana media de descanso por año",
+    funnel_heading: "De búsqueda a reproducción",
+    searches_by_year: "Búsquedas por año",
+    funnel_matches: "Coincidencias en 15 min",
+    blend_title: "Comparar / Blend (local)",
+    blend_desc: "Carga el JSON exportado o .zip de Takeout de otra persona.",
+    blend_pick: "Elegir archivo",
+    blend_sample: "Probar amigo de muestra",
+    overlap_score: "Coincidencia",
+    shared_artists: "Artistas en común",
+    shared_channels: "Canales en común",
+    shared_topics: "Temas en común",
+    unique_you: "Solo tú",
+    unique_friend: "Solo amigo",
+    close: "Cerrar",
+    no_matches: "Sin coincidencias.",
+    left: "restantes",
+    plays: "reproducciones"
+  },
+  fr: {
+    hdr_sub: "Exécution locale dans votre navigateur · aucun envoi",
+    hdr_title: "YouTube & YT Music Wrapped",
+    hdr_desc: "Déposez votre archive Google Takeout .zip, watch-history.json ou watch-history.html.",
+    btn_demo: "Essayer un exemple",
+    btn_blend: "Comparer / Blend",
+    btn_sanitize: "Exporter JSON nettoyé",
+    dz_title: "Déposez takeout-*.zip ou historique .json / .html ici",
+    dz_desc: "Filtre annuel, heures/jour, thèmes, pochettes, quiz et cartes PNG.",
+    dz_btn: "Choisir fichier(s) Takeout",
+    lbl_speeds: "Vitesses:",
+    no_shorts_on: "Sans Shorts : OUI",
+    no_shorts_off: "Sans Shorts : NON",
+    audit_on: "Audit vie privée : OUI",
+    audit_off: "Audit vie privée : NON",
+    chaps: ["Aperçu", "Artistes & Titres", "Chaînes YouTube", "Centres d'intérêt", "Par mois", "Quiz & Export"],
+    year: "Année :",
+    all_years: "Toutes les années",
+    hidden_count: "masquées",
+    restore: "Restaurer",
+    avg_day: "Moyenne par jour actif",
+    at_1x: "à 1x",
+    yt_label: "YouTube",
+    ytm_label: "YouTube Music",
+    saved_speed: "Gagné via >1x",
+    busiest_around: "Pic vers",
+    top_artist: "Top artiste",
+    top_channel: "Top chaîne",
+    top_artists_heading: "Meilleurs artistes",
+    most_played_songs: "Titres les plus écoutés",
+    search_artists: "Chercher un artiste...",
+    search_songs: "Chercher un titre...",
+    search_channels: "Chercher une chaîne...",
+    top_yt_channels: "Top chaînes YouTube (sans Shorts)",
+    all_yt_channels: "Toutes les chaînes YouTube",
+    click_channel_hint: "Cliquez sur une chaîne pour voir ses vidéos et chiffres annuels.",
+    show_more: "Afficher plus",
+    show_less: "Afficher moins",
+    more_details: "Plus de détails",
+    less: "Moins",
+    hide_channel: "Masquer la chaîne",
+    what_into: "Vos thèmes principaux",
+    smaller_niches: "Sujets de niche",
+    not_into: "Ce que vous regardez peu",
+    long_running: "Intérêts durables",
+    video_length: "Durée et répartition",
+    avg_len: "Durée moyenne",
+    top_bucket: "Tranche principale",
+    avg_over_time: "Durée dans le temps",
+    dur_dist: "Répartition des durées",
+    yearly_trends: "Temps et Shorts par année",
+    yearly_hours: "Heures par année",
+    shorts_vs_long: "Shorts vs. formats longs",
+    loyalty_subs: "Fidélité & abonnements",
+    repeat_share: "Part de créateurs suivis",
+    top10_conc: "Concentration top 10",
+    unique_channels: "Chaînes uniques",
+    subscribed_channels: "Chaînes abonnées",
+    sub_vs_disc: "Abonnements vs. découverte",
+    top_unsub: "Top hors abonnements",
+    ghost_subs: "Abonnements sans vue",
+    new_vs_ret: "Nouvelles vs. habituelles",
+    mainstays: "Chaînes fidèles",
+    faded_favs: "Anciens favoris",
+    daily_rhythm: "Rythme quotidien",
+    by_hour: "Par heure (cliquez une barre)",
+    by_weekday: "Par jour de la semaine",
+    content_profile: "Profil de contenu",
+    lang_mix: "Langues",
+    tod_mix: "Moments de la journée",
+    ch_conc: "Concentration des chaînes",
+    rank_movement: "Évolution du classement",
+    channels: "Chaînes",
+    artists: "Artistes",
+    topics: "Thèmes",
+    binges_heading: "Sessions marathon & enchaînements",
+    top_sessions: "Sessions continues",
+    day_marathons: "Journées record",
+    rabbit_holes: "Chaînes de thèmes",
+    month_by_month: "Mois par mois",
+    trivia: "Quiz",
+    score: "Score :",
+    try_again: "Réessayer",
+    new_round: "Nouvelle manche",
+    correct: "Correct",
+    your_pick: "Votre choix",
+    wrong_feedback: "Bonne réponse :",
+    export_heading: "Export & cartes à partager",
+    dl_music_png: "Télécharger PNG Musique",
+    dl_yt_png: "Télécharger PNG YouTube",
+    export_csv: "Exporter CSV",
+    export_json: "Exporter JSON",
+    print_pdf: "Imprimer / PDF",
+    listening_time: "Temps d'écoute",
+    video_hours_1x: "Heures vidéo 1x",
+    audit_heading: "Audit vie privée & horaire (local)",
+    audit_sub: "Calculé dans votre navigateur. Aucune donnée ne sort de cet appareil.",
+    hide_audit: "Masquer l'audit",
+    ch_identities: "Identités de chaîne",
+    private_playlists: "Playlists privées",
+    live_chats: "Messages de chat en direct",
+    searches_exposed: "Recherches exposées",
+    sensitive_cats: "Catégories sensibles",
+    quiet_window: "Fenêtre médiane de repos par année",
+    funnel_heading: "De la recherche au visionnage",
+    searches_by_year: "Recherches par année",
+    funnel_matches: "Correspondances sous 15 min",
+    blend_title: "Comparer / Blend (local)",
+    blend_desc: "Chargez le JSON exporté ou .zip Takeout d'un ami localement.",
+    blend_pick: "Choisir le fichier",
+    blend_sample: "Tester un ami exemple",
+    overlap_score: "Score de proximité",
+    shared_artists: "Artistes communs",
+    shared_channels: "Chaînes communes",
+    shared_topics: "Thèmes communs",
+    unique_you: "Uniquement vous",
+    unique_friend: "Uniquement ami",
+    close: "Fermer",
+    no_matches: "Aucun résultat.",
+    left: "restants",
+    plays: "lectures"
+  }
+};
+const _navLang = ((typeof navigator !== "undefined" && navigator.language) || "en").slice(0, 2).toLowerCase();
+let LANG = ["en", "pl", "de", "es", "fr"].includes(_navLang) ? _navLang : "en";
+let SOURCE_COUNT = 0, BUMP_MODE = "channels", PNG_RATIO = "4:5", BLEND_DATA = null;
+const t = k => (I18N[LANG] && I18N[LANG][k]) || I18N.en[k] || k;
+const chaps = () => (I18N[LANG]?.chaps || I18N.en.chaps);
+function updateChromeText() {
+  const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+  if (typeof document.documentElement === "object" && document.documentElement) document.documentElement.lang = LANG;
+  setTxt("hdr-sub", t("hdr_sub"));
+  setTxt("hdr-title", t("hdr_title"));
+  setTxt("hdr-desc", t("hdr_desc"));
+  setTxt("btn-demo", t("btn_demo"));
+  setTxt("btn-blend", t("btn_blend"));
+  setTxt("btn-sanitize", t("btn_sanitize"));
+  setTxt("dz-title", t("dz_title"));
+  setTxt("dz-desc", t("dz_desc"));
+  setTxt("dz-btn", t("dz_btn"));
+  setTxt("lbl-speeds", t("lbl_speeds"));
+  const bs = document.getElementById("btn-shorts");
+  if (bs) { bs.className = `pill ${NO_SHORTS?'shorts-on':''}`; bs.textContent = NO_SHORTS ? t("no_shorts_on") : t("no_shorts_off"); }
+  const ba = document.getElementById("btn-audit");
+  if (ba) { ba.className = `pill ${SHOW_AUDIT?'audit-on':''}`; ba.textContent = SHOW_AUDIT ? t("audit_on") : t("audit_off"); }
+}
+
 const CHAPS = ["Overview", "Bands & Songs", "YouTube Channels", "What I'm Into", "By Month", "Trivia & Share"];
 const LIVE_COVERS = {}, LIVE_GENRES = {}, LIVE_BIOS = {};
 const HIDDEN_CHANNELS = new Set();
-let RAW_WATCH = null, REPORT = null, ALL_YEARS = [], IDX = 0, NO_SHORTS = true, SEL_YEAR = "all", SEL_HR = 12;
+const EXPANDED_TOPICS = new Set();
+let RAW_WATCH = null, RAW_SUBS = [], RAW_SEARCHES = [], RAW_PRIVACY = null;
+let REPORT = null, ALL_YEARS = [], IDX = 0, NO_SHORTS = true, SHOW_AUDIT = false, SEL_YEAR = "all", SEL_HR = 12;
 let Q_ART = "", Q_SONG = "", Q_CH = "";
-let LIM_ART = 12, LIM_SONG = 12, LIM_CH = 12, LIM_MOS = 18;
+let LIM_ART = 12, LIM_SONG = 12, LIM_CH = 12, LIM_MOS = 18, LIM_TOPICS = 6, LIM_NICHES = 6;
 let QUIZ_POOL = [], QUIZ_ROUND = 0, QUIZ_ITEMS = [], QUIZ_ANS = {}, QUIZ_SIG = "";
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function getVid(u="") { return u.includes("v=") ? u.split("v=")[1].split("&")[0] : (u.includes("/shorts/") ? u.split("/shorts/")[1].split(/[?/]/)[0] : ""); }
+function getChId(u="") { const m = String(u || "").match(/\/channel\/(UC[A-Za-z0-9_-]+)/); return m ? m[1] : ""; }
+function titleCase(s) { return String(s || "").replace(/\b\w/g, c => c.toUpperCase()); }
 function cleanSongTitle(s) {
   return String(s || "")
     .replace(/[\(\[][^\)\]]*(official|video|audio|lyric|lyrics|visualizer|remaster|remastered|hd|4k|hq|live|version|explicit|clean|music video|full album|mv|clip)[^\)\]]*[\)\]]/gi, " ")
@@ -449,7 +1207,7 @@ async function openModal(kind, name) {
       </div>` : ""}
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">
         <div><div class="muted" style="font-size:0.76rem;margin-bottom:2px">Open on</div>${kind === "artist" ? musicLinks(it.creator) : channelLinks(it.creator, it.vids?.[0]||"")}</div>
-        ${kind === "channel" ? `<button class="pill" style="margin-top:16px" onclick="hideChannel('${name.replace(/'/g,"\\'")}')">Hide channel</button>` : ""}
+        ${kind === "channel" ? `<button class="pill" style="margin-top:16px" onclick="hideChannel('${name.replace(/'/g,"\\'")}')">${esc(t("hide_channel"))}</button>` : ""}
       </div>
     </div>`;
   };
@@ -486,18 +1244,21 @@ function recompute() {
     const url = x.titleUrl || "";
     const [kind, ct] = classify(x.title, url);
     if (kind === "post") continue;
-    const ch = x.subtitles?.[0]?.name || null;
+    const sub0 = x.subtitles?.[0] || null;
+    const ch = sub0?.name || null;
+    const chId = getChId(sub0?.url || "");
     yrSet.add(String(dt.getUTCFullYear()));
     if (x.header === "YouTube Music" || url.includes("music.youtube.com")) {
       const art = ch ? ch.replace(/\s+Official\s*-\s*Topic$/i,"").replace(/\s*-\s*Topic$/i,"").replace(/\s+VEVO$/i,"").trim() : null;
-      ytmAll.push({ dt, title: ct, creator: art, url, vid: getVid(url) });
+      ytmAll.push({ dt, title: ct, creator: art, chId, url, vid: getVid(url) });
     } else {
       const s = `${ct} ${ch||""}`;
       const lang = PL_RX.test(s) ? "pl" : (DE_RX.test(s) ? "de" : "en");
-      ytAll.push({ dt, title: ct, creator: ch, url, vid: getVid(url), lang });
+      ytAll.push({ dt, title: ct, creator: ch, chId, url, vid: getVid(url), lang });
     }
   }
   ALL_YEARS = Array.from(yrSet).sort().reverse();
+  const ascYears = ALL_YEARS.slice().reverse();
   ytAll.sort((a,b)=>a.dt-b.dt); ytmAll.sort((a,b)=>a.dt-b.dt);
 
   const chTot={}, chRap={}, chGaps={};
@@ -530,7 +1291,8 @@ function recompute() {
   for (const r of ytAll) r.isShort = r.rs || r.ss || (r.creator && shortsCreators.has(r.creator));
 
   const yrMatch = r => SEL_YEAR === "all" || String(r.dt.getUTCFullYear()) === SEL_YEAR;
-  const ytScoped = ytAll.filter(r => yrMatch(r) && !HIDDEN_CHANNELS.has(r.creator));
+  const ytNonHidden = ytAll.filter(r => !HIDDEN_CHANNELS.has(r.creator));
+  const ytScoped = ytNonHidden.filter(yrMatch);
   const ytm = ytmAll.filter(yrMatch);
   const shortsCount = ytScoped.filter(r=>r.isShort).length;
   const longOnly = ytScoped.filter(r=>!r.isShort);
@@ -539,14 +1301,14 @@ function recompute() {
   function agg(recs, maxGap, tail, isM) {
     let wall=0, raw=0;
     const crC={}, crU={}, crW={}, crY={}, crLang={}, crT={}, crIt={}, crVD={}, crVC={}, crLVD={}, crLVC={};
-    const itC={}, itM={}, ymCr={}, ymCnt={}, days=new Set(), hrs=Array(24).fill(0), dayC={};
+    const itC={}, itM={}, ymCr={}, ymCnt={}, days=new Set(), hrs=Array(24).fill(0), wd=Array(7).fill(0), dayC={};
     for (let i=0; i<recs.length; i++) {
       const r = recs[i];
       const gap = r.gap !== undefined ? r.gap : (i+1<recs.length ? (recs[i+1].dt-r.dt)/1000 : tail);
       const dur = (gap>=0 && gap<=maxGap) ? gap : tail;
       wall += dur; raw += dur * (isM ? 1 : (speeds[r.lang]||1));
       const ym = r.dt.toISOString().slice(0,7), dStr = r.dt.toISOString().slice(0,10), yr = r.dt.getUTCFullYear();
-      days.add(dStr); dayC[dStr]=(dayC[dStr]||0)+1; hrs[r.dt.getHours()]++; ymCnt[ym]=(ymCnt[ym]||0)+1;
+      days.add(dStr); dayC[dStr]=(dayC[dStr]||0)+1; hrs[r.dt.getHours()]++; wd[(r.dt.getDay()+6)%7]++; ymCnt[ym]=(ymCnt[ym]||0)+1;
       if (r.creator) {
         crC[r.creator]=(crC[r.creator]||0)+1; crW[r.creator]=(crW[r.creator]||0)+dur;
         crY[r.creator]=crY[r.creator]||{}; crY[r.creator][yr]=(crY[r.creator][yr]||0)+1;
@@ -590,7 +1352,7 @@ function recompute() {
     const mChamp = {};
     for (const [ym, map] of Object.entries(ymCr)) {
       const top1 = Object.entries(map).sort((a,b)=>b[1]-a[1])[0];
-      mChamp[ym] = { top: top1?.[0]||"—", plays: ymCnt[ym]||0, vids: top1 ? bestVids(top1[0]).slice(0,4) : [] };
+      mChamp[ym] = { top: top1?.[0]||"-", plays: ymCnt[ym]||0, vids: top1 ? bestVids(top1[0]).slice(0,4) : [] };
     }
     const topCreators = Object.entries(crC).sort((a,b)=>b[1]-a[1]).slice(0,50).map(([creator,plays]) => {
       const unique = crU[creator]?.size || 0, wallH = +((crW[creator]||0)/3600).toFixed(1);
@@ -608,77 +1370,546 @@ function recompute() {
       return { creator, plays, unique, wallH, derivedBio, topVideos, vids: bestVids(creator), byYear: crY[creator]||{} };
     });
     const activeDays = dArr.length;
+    const wdNames = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+    const weekdayPlays = {};
+    wdNames.forEach((n, idx) => { weekdayPlays[n] = wd[idx]; });
     return {
       total: recs.length, wallH: +(wall/3600).toFixed(1), rawH: +(raw/3600).toFixed(1), savedH: +((raw-wall)/3600).toFixed(1),
       activeDays, avgHDay: +(wall/3600/Math.max(1,activeDays)).toFixed(2), avg1xHDay: +(raw/3600/Math.max(1,activeDays)).toFixed(2),
-      streak: bestS, hrs, peakDay: peakD ? { date: peakD[0], plays: peakD[1] } : null, daysSet: days,
+      streak: bestS, hrs, weekdayPlays, peakDay: peakD ? { date: peakD[0], plays: peakD[1] } : null, daysSet: days,
       topCreators,
       topItems: Object.entries(itC).sort((a,b)=>b[1]-a[1]).slice(0,50).map(([k,plays])=>({title:itM[k][0],creator:itM[k][1],vids:itM[k][2]?[itM[k][2]]:[],plays})),
       mChamp
     };
   }
 
-  const topicBuckets = TOPICS.map(([name, rx]) => ({ name, rx, plays: 0, wallS: 0, ch: {}, titles: {}, rawTitles: [] }));
-  for (let i=0; i<longOnly.length; i++) {
-    const r = longOnly[i], dur = (r.gap>=0 && r.gap<=1800) ? r.gap : 480;
+  function finalizeBucket(b, totalBase, source="preset") {
+    const yrs = Object.keys(b.byYear).sort();
+    const firstYear = yrs[0] || "";
+    const lastYear = yrs[yrs.length - 1] || "";
+    const activeYears = yrs.length;
+    const spanYears = yrs.length ? (Number(lastYear) - Number(firstYear) + 1) : 0;
+    const peakYear = Object.entries(b.byYear).sort((a,c)=>c[1]-a[1])[0]?.[0] || "";
+    const topCh = Object.entries(b.ch).sort((a,c)=>c[1]-a[1]).slice(0,6).map(x=>x[0]);
+    const sample = Object.entries(b.titles).sort((a,c)=>c[1]-a[1]).slice(0,6).map(x=>x[0]);
+    const wallH = +(b.wallS/3600).toFixed(1);
+    return {
+      name: b.name, plays: b.plays, share: +(b.plays/Math.max(1,totalBase)*100).toFixed(1), wallH,
+      topCh, sample, byYear: b.byYear, firstYear, lastYear, activeYears, spanYears, peakYear, source
+    };
+  }
+
+  const topicBuckets = TOPICS.map(([name, rx]) => ({ name, rx, plays: 0, wallS: 0, ch: {}, titles: {}, rawTitles: [], byYear: {} }));
+  const nicheBuckets = NICHE_TOPICS.map(([name, rx]) => ({ name, rx, plays: 0, wallS: 0, ch: {}, titles: {}, rawTitles: [], byYear: {} }));
+  for (let i=0; i<yt.length; i++) {
+    const r = yt[i], dur = (r.gap>=0 && r.gap<=1800) ? r.gap : 480;
+    const yr = String(r.dt.getUTCFullYear());
     const text = `${r.title} ${r.creator||""}`;
     for (const b of topicBuckets) {
       if (b.rx.test(text)) {
-        b.plays++; b.wallS += dur;
+        b.plays++; b.wallS += dur; b.byYear[yr]=(b.byYear[yr]||0)+1;
+        if (r.creator) b.ch[r.creator] = (b.ch[r.creator]||0)+1;
+        b.titles[r.title] = (b.titles[r.title]||0)+1; b.rawTitles.push(r.title);
+      }
+    }
+    for (const b of nicheBuckets) {
+      if (b.rx.test(text)) {
+        b.plays++; b.wallS += dur; b.byYear[yr]=(b.byYear[yr]||0)+1;
         if (r.creator) b.ch[r.creator] = (b.ch[r.creator]||0)+1;
         b.titles[r.title] = (b.titles[r.title]||0)+1; b.rawTitles.push(r.title);
       }
     }
   }
   const majorInterests = topicBuckets
-    .filter(b => b.plays >= (longOnly.length >= 30 ? 3 : 1))
+    .filter(b => b.plays >= (yt.length >= 30 ? 3 : 1))
     .map(b => {
-      const topCh = Object.entries(b.ch).sort((a,c)=>c[1]-a[1]).slice(0,3).map(x=>x[0]);
-      const sample = Object.entries(b.titles).sort((a,c)=>c[1]-a[1]).slice(0,2).map(x=>x[0]);
+      const f = finalizeBucket(b, yt.length, "preset");
       const nameWords = new Set((b.name.toLowerCase().match(/[a-z]+/g)||[]));
       const subtopics = extractKeywords(b.rawTitles, 10).filter(w => !nameWords.has(w)).slice(0, 6);
-      const wallH = +(b.wallS/3600).toFixed(1);
-      const summary = topCh.length && subtopics.length
-        ? `Mostly ${topCh.slice(0,2).join(", ")} on ${subtopics.slice(0,3).join(", ")} (${wallH}h).`
-        : (topCh.length ? `Mostly ${topCh.slice(0,2).join(", ")} across ${b.plays} videos (${wallH}h).` : `${b.plays} videos (${wallH}h).`);
-      return { name: b.name, plays: b.plays, share: +(b.plays/Math.max(1,longOnly.length)*100).toFixed(1), wallH, topCh, subtopics, sample, summary };
+      const summary = f.topCh.length && subtopics.length
+        ? `Mostly ${f.topCh.slice(0,2).join(", ")} on ${subtopics.slice(0,3).join(", ")} (${f.wallH}h).`
+        : (f.topCh.length ? `Mostly ${f.topCh.slice(0,2).join(", ")} across ${f.plays} videos (${f.wallH}h).` : `${f.plays} videos (${f.wallH}h).`);
+      return { ...f, subtopics, summary };
     })
-    .sort((a,b)=>b.wallH-a.wallH || b.plays-a.plays).slice(0,8);
+    .sort((a,b)=>b.wallH-a.wallH || b.plays-a.plays).slice(0,12);
+
+  const presetNiches = nicheBuckets
+    .filter(b => b.plays >= (yt.length >= 80 ? 4 : 2))
+    .map(b => {
+      const f = finalizeBucket(b, yt.length, "preset");
+      const nameWords = new Set((b.name.toLowerCase().match(/[a-z]+/g)||[]));
+      const subtopics = extractKeywords(b.rawTitles, 8).filter(w => !nameWords.has(w)).slice(0, 5);
+      return { ...f, subtopics };
+    })
+    .sort((a,b)=>b.wallH-a.wallH || b.plays-a.plays).slice(0,12);
+
+  // Organic keyword-cluster niche discovery (up to 6 clusters not already in matched preset niches)
+  const coveredWords = new Set();
+  for (const pn of presetNiches) {
+    (pn.name.toLowerCase().match(/[a-z]{3,}/g)||[]).forEach(w => coveredWords.add(w));
+    pn.subtopics.forEach(w => coveredWords.add(w.toLowerCase()));
+    pn.topCh.forEach(c => (c.toLowerCase().match(/[a-z]{3,}/g)||[]).forEach(w => coveredWords.add(w)));
+  }
+  const kwMap = {};
+  for (let i=0; i<yt.length; i++) {
+    const r = yt[i];
+    const seen = new Set();
+    for (const m of (r.title || "").match(/[A-Za-zÀ-ÖØ-öø-ÿĄĆĘŁŃÓŚŹŻąćęłńóśźż]{4,}/g) || []) {
+      const w = m.toLowerCase();
+      if (seen.has(w) || STOPWORDS.has(w) || DISCOVERY_STOP.has(w) || coveredWords.has(w)) continue;
+      seen.add(w);
+      (kwMap[w] = kwMap[w] || []).push(i);
+    }
+  }
+  const minCluster = yt.length >= 60 ? 3 : 2;
+  const kwCandidates = Object.entries(kwMap)
+    .map(([kw, idxs]) => {
+      const uniqTitles = new Set(idxs.map(i => (yt[i].title || "").toLowerCase().replace(/#\d+/g, "").trim()));
+      const uniqCh = new Set(idxs.map(i => yt[i].creator || ""));
+      return { kw, idxs, count: idxs.length, uniqTitles: uniqTitles.size, uniqCh: uniqCh.size };
+    })
+    .filter(c => c.count >= minCluster && c.uniqTitles >= 2)
+    .sort((a,b) => (b.uniqTitles - a.uniqTitles) || (b.count - a.count) || (b.uniqCh - a.uniqCh));
+  const discoveredNiches = [];
+  const pickedSets = [];
+  for (const cand of kwCandidates) {
+    if (discoveredNiches.length >= 6) break;
+    const cSet = new Set(cand.idxs);
+    const overlaps = pickedSets.some(ps => {
+      let inter = 0;
+      for (const x of cSet) if (ps.has(x)) inter++;
+      return inter / Math.max(1, Math.min(cSet.size, ps.size)) >= 0.6;
+    });
+    if (overlaps) continue;
+    pickedSets.push(cSet);
+    const b = { name: titleCase(cand.kw), plays: 0, wallS: 0, ch: {}, titles: {}, rawTitles: [], byYear: {} };
+    for (const i of cand.idxs) {
+      const r = yt[i], dur = (r.gap>=0 && r.gap<=1800) ? r.gap : 480;
+      const yr = String(r.dt.getUTCFullYear());
+      b.plays++; b.wallS += dur; b.byYear[yr]=(b.byYear[yr]||0)+1;
+      if (r.creator) b.ch[r.creator]=(b.ch[r.creator]||0)+1;
+      b.titles[r.title]=(b.titles[r.title]||0)+1; b.rawTitles.push(r.title);
+    }
+    const f = finalizeBucket(b, yt.length, "discovered");
+    const subtopics = extractKeywords(b.rawTitles, 6).filter(w => w !== cand.kw).slice(0, 4);
+    discoveredNiches.push({ ...f, subtopics });
+  }
+  const nicheInterests = presetNiches.concat(discoveredNiches);
+
+  const lrMap = new Map();
+  for (const t of majorInterests) if (t.activeYears >= 2) lrMap.set(t.name.toLowerCase(), { ...t, kind: "topic" });
+  for (const n of nicheInterests) if (n.activeYears >= 2 && !lrMap.has(n.name.toLowerCase())) lrMap.set(n.name.toLowerCase(), { ...n, kind: "niche" });
+  const longRunningTopics = Array.from(lrMap.values())
+    .sort((a,b) => (b.activeYears - a.activeYears) || (b.wallH - a.wallH) || (b.plays - a.plays))
+    .slice(0, 10);
+
+  // Per-play estimated duration & buckets (uses active yt filter so No Shorts toggle updates <1m)
+  const bucketOrder = ["<1m", "1-5m", "5-15m", "15-30m", "30m+"];
+  const durationBuckets = { "<1m": 0, "1-5m": 0, "5-15m": 0, "15-30m": 0, "30m+": 0 };
+  let totalDurS = 0;
+  const durByYr = {}, durByMo = {};
+  for (const r of yt) {
+    const estS = (r.gap>=0 && r.gap<=1800) ? r.gap : 480;
+    const rawS = (r.gap>=0 && r.gap<=5400) ? r.gap : 480;
+    totalDurS += estS;
+    const bk = rawS < 60 ? "<1m" : (rawS < 300 ? "1-5m" : (rawS < 900 ? "5-15m" : (rawS < 1800 ? "15-30m" : "30m+")));
+    durationBuckets[bk]++;
+    const yr = String(r.dt.getUTCFullYear()), ym = r.dt.toISOString().slice(0,7);
+    durByYr[yr] = durByYr[yr] || { sum: 0, n: 0 }; durByYr[yr].sum += estS; durByYr[yr].n++;
+    durByMo[ym] = durByMo[ym] || { sum: 0, n: 0 }; durByMo[ym].sum += estS; durByMo[ym].n++;
+  }
+  const avgDurMin = yt.length ? +(totalDurS / yt.length / 60).toFixed(1) : 0;
+  const topDurBucket = bucketOrder.slice().sort((a,b)=>durationBuckets[b]-durationBuckets[a])[0] || "5-15m";
+  const avgDurByYear = Object.keys(durByYr).sort().map(y => ({ label: y, avgMin: +(durByYr[y].sum / durByYr[y].n / 60).toFixed(1), count: durByYr[y].n }));
+  const avgDurByMonth = Object.keys(durByMo).sort().map(m => ({ label: m.slice(5), full: m, avgMin: +(durByMo[m].sum / durByMo[m].n / 60).toFixed(1), count: durByMo[m].n }));
+
+  // Yearly watch-time totals & Shorts vs Long-form by year (full multi-year scope, respects hidden channels)
+  const ytYearly = {}, ytmYearly = {}, shortsByYearMap = {};
+  for (const r of ytNonHidden) {
+    const yr = String(r.dt.getUTCFullYear());
+    shortsByYearMap[yr] = shortsByYearMap[yr] || { shorts: 0, long: 0, total: 0 };
+    shortsByYearMap[yr].total++;
+    if (r.isShort) shortsByYearMap[yr].shorts++;
+    else shortsByYearMap[yr].long++;
+    if (NO_SHORTS && r.isShort) continue;
+    const dur = (r.gap>=0 && r.gap<=1800) ? r.gap : 480;
+    ytYearly[yr] = (ytYearly[yr] || 0) + dur;
+  }
+  for (let i=0; i<ytmAll.length; i++) {
+    const r = ytmAll[i];
+    const gap = i+1<ytmAll.length ? (ytmAll[i+1].dt - r.dt)/1000 : 210;
+    const dur = (gap>=0 && gap<=720) ? gap : 210;
+    const yr = String(r.dt.getUTCFullYear());
+    ytmYearly[yr] = (ytmYearly[yr] || 0) + dur;
+  }
+  const yearlyTotals = ascYears.map(y => ({
+    year: y,
+    ytH: +((ytYearly[y]||0)/3600).toFixed(1),
+    ytmH: +((ytmYearly[y]||0)/3600).toFixed(1),
+    totalH: +(((ytYearly[y]||0)+(ytmYearly[y]||0))/3600).toFixed(1)
+  }));
+  const shortsByYear = ascYears.map(y => {
+    const s = shortsByYearMap[y] || { shorts: 0, long: 0, total: 0 };
+    return {
+      year: y, shorts: s.shorts, long: s.long, total: s.total,
+      shortsPct: +(s.shorts / Math.max(1, s.total) * 100).toFixed(1),
+      longPct: +(s.long / Math.max(1, s.total) * 100).toFixed(1)
+    };
+  });
+  const totalShortsAllYears = shortsByYear.reduce((a,x)=>a+x.shorts, 0);
+
+  // Loyalty & Subscriptions
+  const chPlays = {}, chWall = {}, chIdMap = {};
+  let totalYtWall = 0;
+  for (const r of yt) {
+    const dur = (r.gap>=0 && r.gap<=1800) ? r.gap : 480;
+    totalYtWall += dur;
+    if (!r.creator) continue;
+    chPlays[r.creator] = (chPlays[r.creator] || 0) + 1;
+    chWall[r.creator] = (chWall[r.creator] || 0) + dur;
+    if (r.chId) chIdMap[r.creator] = r.chId;
+  }
+  const sortedCh = Object.entries(chPlays).sort((a,b)=>b[1]-a[1]);
+  const repeatPlays = sortedCh.filter(([,c])=>c>=5).reduce((a,[,c])=>a+c, 0);
+  const repeatSharePct = +(repeatPlays / Math.max(1, yt.length) * 100).toFixed(1);
+  const loyaltyLabel = repeatSharePct >= 70 ? "Focused" : (repeatSharePct >= 40 ? "Balanced" : "Explorer");
+  const top10Plays = sortedCh.slice(0,10).reduce((a,[,c])=>a+c, 0);
+  const top10Pct = +(top10Plays / Math.max(1, yt.length) * 100).toFixed(1);
+  const uniqueChannels = sortedCh.length;
+
+  let subStats = null;
+  if (RAW_SUBS.length) {
+    const subById = new Map();
+    const subByName = new Set();
+    for (const s of RAW_SUBS) {
+      if (s.id) subById.set(s.id, s.title || s.id);
+      if (s.title) subByName.add(s.title.toLowerCase().trim());
+    }
+    const isSubbed = (chName, chId) => (chId && subById.has(chId)) || (chName && subByName.has(chName.toLowerCase().trim()));
+    let subPlays = 0, subWallS = 0;
+    const matchedSubIds = new Set(), matchedSubNames = new Set();
+    const unsubCh = {};
+    for (const r of yt) {
+      const dur = (r.gap>=0 && r.gap<=1800) ? r.gap : 480;
+      if (isSubbed(r.creator, r.chId)) {
+        subPlays++; subWallS += dur;
+        if (r.chId && subById.has(r.chId)) matchedSubIds.add(r.chId);
+        if (r.creator) matchedSubNames.add(r.creator.toLowerCase().trim());
+      } else if (r.creator) {
+        unsubCh[r.creator] = (unsubCh[r.creator] || 0) + 1;
+      }
+    }
+    const ghostSubs = [];
+    for (const s of RAW_SUBS) {
+      const seenId = s.id && matchedSubIds.has(s.id);
+      const seenName = s.title && matchedSubNames.has(s.title.toLowerCase().trim());
+      if (!seenId && !seenName) ghostSubs.push(s.title || s.id);
+    }
+    const topUnsub = Object.entries(unsubCh).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([channel, plays])=>({ channel, plays }));
+    subStats = {
+      subCount: RAW_SUBS.length,
+      subPlays,
+      subPlaysPct: +(subPlays / Math.max(1, yt.length) * 100).toFixed(1),
+      subHoursPct: +(subWallS / Math.max(1, totalYtWall) * 100).toFixed(1),
+      ghostSubs,
+      topUnsub
+    };
+  }
+
+  // Multi-year channel loyalty (new vs returning, mainstays, faded favorites)
+  const ytForLoyalty = NO_SHORTS ? ytNonHidden.filter(r=>!r.isShort) : ytNonHidden;
+  const chYears = {}, chAllPlays = {};
+  for (const r of ytForLoyalty) {
+    if (!r.creator) continue;
+    const yr = String(r.dt.getUTCFullYear());
+    (chYears[r.creator] = chYears[r.creator] || new Set()).add(yr);
+    chAllPlays[r.creator] = (chAllPlays[r.creator] || 0) + 1;
+  }
+  const seenSoFar = new Set();
+  const newVsReturningByYear = ascYears.map(y => {
+    const activeThisYr = new Set(ytForLoyalty.filter(r => r.creator && String(r.dt.getUTCFullYear()) === y).map(r => r.creator));
+    let newCh = 0, returningCh = 0;
+    for (const c of activeThisYr) { if (seenSoFar.has(c)) returningCh++; else newCh++; }
+    for (const c of activeThisYr) seenSoFar.add(c);
+    return { year: y, newCh, returningCh, total: activeThisYr.size };
+  });
+  const latestYr = ascYears[ascYears.length - 1] || "";
+  const mainstays = Object.entries(chYears)
+    .filter(([, ys]) => ys.size >= 2)
+    .map(([creator, ys]) => ({ creator, activeYears: ys.size, plays: chAllPlays[creator]||0, years: Array.from(ys).sort() }))
+    .sort((a,b) => (b.activeYears - a.activeYears) || (b.plays - a.plays))
+    .slice(0, 8);
+  const fadedFavorites = ascYears.length >= 2
+    ? Object.entries(chYears)
+        .filter(([creator, ys]) => !ys.has(latestYr) && (chAllPlays[creator]||0) >= 3)
+        .map(([creator, ys]) => ({ creator, plays: chAllPlays[creator]||0, lastYear: Array.from(ys).sort().slice(-1)[0] }))
+        .sort((a,b) => b.plays - a.plays)
+        .slice(0, 8)
+    : [];
+
+  // Local-only Privacy & Circadian Schedule Audit
+  const allTs = [...ytAll.map(r=>r.dt), ...ytmAll.map(r=>r.dt)].sort((a,b)=>a-b);
+  const sleepByY = {}, bedByY = {}, wakeByY = {};
+  for (let i=0; i<allTs.length-1; i++) {
+    const t1 = allTs[i], t2 = allTs[i+1];
+    const gh = (t2 - t1) / 3600000;
+    if (gh >= 4.5 && gh <= 14.0 && t2.getHours() >= 5 && t2.getHours() <= 13 && (t1.getHours() >= 20 || t1.getHours() <= 4)) {
+      const y = String(t2.getUTCFullYear());
+      (sleepByY[y]=sleepByY[y]||[]).push(gh);
+      let bh = t1.getHours() + t1.getMinutes()/60;
+      if (bh < 12) bh += 24;
+      (bedByY[y]=bedByY[y]||[]).push(bh);
+      (wakeByY[y]=wakeByY[y]||[]).push(t2.getHours() + t2.getMinutes()/60);
+    }
+  }
+  const fmtHm = h => `${String(Math.floor(h)%24).padStart(2,"0")}:${String(Math.floor((h%1)*60)).padStart(2,"0")}`;
+  const circadian = Object.keys(sleepByY).sort().filter(y => sleepByY[y].length >= 5).map(y => {
+    const sg = sleepByY[y].slice().sort((a,b)=>a-b);
+    const bt = bedByY[y].slice().sort((a,b)=>a-b);
+    const wt = wakeByY[y].slice().sort((a,b)=>a-b);
+    const medB = bt[Math.floor(bt.length/2)];
+    return {
+      year: y,
+      nights: sg.length,
+      medianQuietH: +sg[Math.floor(sg.length/2)].toFixed(1),
+      medianLastPlay: fmtHm(medB),
+      medianFirstPlay: fmtHm(wt[Math.floor(wt.length/2)]),
+      past1amPct: +(bt.filter(b=>b>=25).length / bt.length * 100).toFixed(1)
+    };
+  });
+  let lateNightSearches = 0;
+  const osintHits = OSINT_CATEGORIES.map(([label, rx]) => {
+    const count = RAW_SEARCHES.filter(s => rx.test(String(s.title || s.query || ""))).length;
+    return { label, count };
+  });
+  const searchesByYrMap = {};
+  const funnelExamples = [];
+  let funnelMatched = 0;
+  const searchPrefixRx = /^(Searched for |Szukano:\s*|Gesucht nach:\s*|Has buscado |Vous avez recherché )/i;
+  let ytPtr = 0;
+  const sortedSearches = RAW_SEARCHES.slice().sort((a,b) => new Date(a.time||0) - new Date(b.time||0));
+  for (const s of sortedSearches) {
+    const dt = new Date(s.time);
+    const rawQ = String(s.title || s.query || "").trim();
+    const cleanQ = rawQ.replace(searchPrefixRx, "").trim();
+    if (!isNaN(dt)) {
+      const sy = String(dt.getUTCFullYear());
+      searchesByYrMap[sy] = (searchesByYrMap[sy] || 0) + 1;
+      if (dt.getHours() >= 0 && dt.getHours() < 5) lateNightSearches++;
+      const kws = cleanQ.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(w => w.length >= 3 && !STOPWORDS.has(w));
+      if (kws.length && ytForLoyalty.length) {
+        const sMs = dt.getTime();
+        while (ytPtr < ytForLoyalty.length && ytForLoyalty[ytPtr].dt.getTime() < sMs) ytPtr++;
+        for (let j = ytPtr; j < ytForLoyalty.length; j++) {
+          const deltaS = (ytForLoyalty[j].dt.getTime() - sMs) / 1000;
+          if (deltaS > 900) break;
+          const hay = `${ytForLoyalty[j].title} ${ytForLoyalty[j].creator||""}`.toLowerCase();
+          if (kws.some(w => hay.includes(w))) {
+            funnelMatched++;
+            if (funnelExamples.length < 6) {
+              funnelExamples.push({ query: cleanQ, channel: ytForLoyalty[j].creator || "YouTube", title: ytForLoyalty[j].title, minAfter: +(deltaS / 60).toFixed(1) });
+            }
+            break;
+          }
+        }
+      }
+    }
+  }
+  const funnelByYear = Object.keys(searchesByYrMap).sort().map(y => ({ year: y, count: searchesByYrMap[y] }));
+  const audit = {
+    channelIdentities: RAW_PRIVACY?.channelIdentities || [],
+    privatePlaylists: RAW_PRIVACY?.privatePlaylists || [],
+    liveChatMessages: RAW_PRIVACY?.liveChatMessages || 0,
+    searchesExposed: RAW_SEARCHES.length,
+    lateNightSearches,
+    osintHits,
+    circadian,
+    funnel: {
+      byYear: funnelByYear,
+      totalMatched: funnelMatched,
+      matchPct: RAW_SEARCHES.length ? +(funnelMatched / RAW_SEARCHES.length * 100).toFixed(1) : 0,
+      examples: funnelExamples
+    }
+  };
+
+  // Binge sessions & rabbit holes
+  const matchPrimaryTopic = r => {
+    const txt = `${r.title} ${r.creator||""}`;
+    for (const [name, rx] of TOPICS) if (rx.test(txt)) return name;
+    return null;
+  };
+  const sessions = [];
+  let curSess = [];
+  for (let i = 0; i < yt.length; i++) {
+    const r = yt[i];
+    if (!curSess.length) { curSess.push(r); continue; }
+    const prev = curSess[curSess.length - 1];
+    const diffS = (r.dt - prev.dt) / 1000;
+    if (diffS >= 0 && diffS <= 1800) curSess.push(r);
+    else { sessions.push(curSess); curSess = [r]; }
+  }
+  if (curSess.length) sessions.push(curSess);
+
+  const topSessions = sessions
+    .filter(s => s.length >= 2)
+    .map(s => {
+      let durS = 0;
+      const chMap = {};
+      for (let i = 0; i < s.length; i++) {
+        const g = i + 1 < s.length ? (s[i+1].dt - s[i].dt) / 1000 : 480;
+        durS += (g >= 0 && g <= 1800) ? g : 480;
+        if (s[i].creator) chMap[s[i].creator] = (chMap[s[i].creator] || 0) + 1;
+      }
+      const topCh = Object.entries(chMap).sort((a,b)=>b[1]-a[1])[0]?.[0] || "-";
+      return {
+        date: s[0].dt.toISOString().slice(0,10),
+        startHm: fmtHm(s[0].dt.getHours() + s[0].dt.getMinutes()/60),
+        endHm: fmtHm(s[s.length-1].dt.getHours() + s[s.length-1].dt.getMinutes()/60),
+        count: s.length,
+        durMin: Math.round(durS / 60),
+        topCh,
+        channels: Object.keys(chMap).length
+      };
+    })
+    .sort((a,b) => (b.count - a.count) || (b.durMin - a.durMin))
+    .slice(0, 5);
+
+  const dayMap = {};
+  for (const r of yt) {
+    const d = r.dt.toISOString().slice(0,10);
+    const dur = (r.gap >= 0 && r.gap <= 1800) ? r.gap : 480;
+    dayMap[d] = dayMap[d] || { date: d, count: 0, durS: 0, ch: {} };
+    dayMap[d].count++; dayMap[d].durS += dur;
+    if (r.creator) dayMap[d].ch[r.creator] = (dayMap[d].ch[r.creator] || 0) + 1;
+  }
+  const dayMarathons = Object.values(dayMap)
+    .map(d => ({ date: d.date, count: d.count, hours: +(d.durS/3600).toFixed(1), topCh: Object.entries(d.ch).sort((a,b)=>b[1]-a[1])[0]?.[0] || "-" }))
+    .sort((a,b) => (b.count - a.count) || (b.hours - a.hours))
+    .slice(0, 5);
+
+  const rabbitHoles = sessions
+    .filter(s => s.length >= 4)
+    .map(s => {
+      const chain = [];
+      const uniq = new Set();
+      for (const r of s) {
+        const tp = matchPrimaryTopic(r);
+        if (!tp) continue;
+        uniq.add(tp);
+        if (!chain.length || chain[chain.length-1] !== tp) chain.push(tp);
+      }
+      if (uniq.size < 3) return null;
+      return {
+        date: s[0].dt.toISOString().slice(0,10),
+        videos: s.length,
+        distinctTopics: uniq.size,
+        chain: chain.slice(0, 6),
+        startCh: s[0].creator || "YouTube",
+        endCh: s[s.length-1].creator || "YouTube"
+      };
+    })
+    .filter(Boolean)
+    .sort((a,b) => (b.distinctTopics - a.distinctTopics) || (b.videos - a.videos))
+    .slice(0, 5);
+  const binges = { topSessions, dayMarathons, rabbitHoles };
+
+  // Content profile (language mix, time-of-day mix, channel concentration)
+  const langCnt = { en: 0, pl: 0, de: 0 };
+  for (const r of yt) langCnt[r.lang] = (langCnt[r.lang] || 0) + 1;
+  const langMix = [
+    { label: "EN", count: langCnt.en, pct: +(langCnt.en / Math.max(1, yt.length) * 100).toFixed(1) },
+    { label: "PL", count: langCnt.pl, pct: +(langCnt.pl / Math.max(1, yt.length) * 100).toFixed(1) },
+    { label: "DE", count: langCnt.de, pct: +(langCnt.de / Math.max(1, yt.length) * 100).toFixed(1) }
+  ];
+  const todCnt = { morning: 0, afternoon: 0, evening: 0, late: 0 };
+  const combForTod = [...yt, ...ytm];
+  for (const r of combForTod) {
+    const h = r.dt.getHours();
+    if (h >= 5 && h < 12) todCnt.morning++;
+    else if (h >= 12 && h < 18) todCnt.afternoon++;
+    else if (h >= 18 && h < 23) todCnt.evening++;
+    else todCnt.late++;
+  }
+  const todTot = Math.max(1, combForTod.length);
+  const todMix = [
+    { label: "05:00-11:59", count: todCnt.morning, pct: +(todCnt.morning / todTot * 100).toFixed(1) },
+    { label: "12:00-17:59", count: todCnt.afternoon, pct: +(todCnt.afternoon / todTot * 100).toFixed(1) },
+    { label: "18:00-22:59", count: todCnt.evening, pct: +(todCnt.evening / todTot * 100).toFixed(1) },
+    { label: "23:00-04:59", count: todCnt.late, pct: +(todCnt.late / todTot * 100).toFixed(1) }
+  ];
+  const sumTop = n => sortedCh.slice(0, n).reduce((a,[,c])=>a+c, 0);
+  const top1C = sumTop(1), top5C = Math.max(0, sumTop(5) - top1C), top20C = Math.max(0, sumTop(20) - sumTop(5)), tailC = Math.max(0, yt.length - sumTop(20));
+  const ytTotSafe = Math.max(1, yt.length);
+  const concentration = [
+    { label: "Top 1", count: top1C, pct: +(top1C / ytTotSafe * 100).toFixed(1) },
+    { label: "#2-5", count: top5C, pct: +(top5C / ytTotSafe * 100).toFixed(1) },
+    { label: "#6-20", count: top20C, pct: +(top20C / ytTotSafe * 100).toFixed(1) },
+    { label: "21+", count: tailC, pct: +(tailC / ytTotSafe * 100).toFixed(1) }
+  ];
+  const contentProfile = { langMix, todMix, concentration };
+
+  // Year-over-year rank movement (bump chart data for channels, artists, topics)
+  function buildRankTrend(records, keyFn, limit=6) {
+    const byY = {};
+    const total = {};
+    for (const r of records) {
+      const k = keyFn(r); if (!k) continue;
+      const y = String(r.dt.getUTCFullYear());
+      byY[y] = byY[y] || {};
+      byY[y][k] = (byY[y][k] || 0) + 1;
+      total[k] = (total[k] || 0) + 1;
+    }
+    const years = ascYears.filter(y => byY[y]);
+    if (years.length < 2) return { years: [], series: [] };
+    const topNames = Object.entries(total).sort((a,b)=>b[1]-a[1]).slice(0, limit).map(x=>x[0]);
+    const rankByY = {};
+    for (const y of years) {
+      const sorted = Object.entries(byY[y]).sort((a,b)=>b[1]-a[1]);
+      rankByY[y] = {};
+      sorted.forEach(([nm], idx) => { rankByY[y][nm] = idx + 1; });
+    }
+    const series = topNames.map(name => ({
+      name,
+      ranks: years.map(y => rankByY[y][name] || null)
+    }));
+    return { years, series };
+  }
+  const rankTrends = {
+    channels: buildRankTrend(ytForLoyalty, r => r.creator, 6),
+    artists: buildRankTrend(ytmAll, r => r.creator, 6),
+    topics: buildRankTrend(ytForLoyalty, r => matchPrimaryTopic(r), 6)
+  };
 
   const ytR = agg(yt,1800,480,false), ytmR = agg(ytm,720,210,true);
   const combDays = new Set([...ytR.daysSet, ...ytmR.daysSet]).size || 1;
   const combHrs = Array.from({length:24}, (_,h)=> (ytR.hrs[h]||0)+(ytmR.hrs[h]||0));
   const peakHr = combHrs.indexOf(Math.max(...combHrs));
-  const spanLabel = SEL_YEAR !== "all" ? SEL_YEAR : (ALL_YEARS.length > 1 ? `${ALL_YEARS[ALL_YEARS.length-1]}–${ALL_YEARS[0]}` : (ALL_YEARS[0] || ""));
+  const spanLabel = SEL_YEAR !== "all" ? SEL_YEAR : (ALL_YEARS.length > 1 ? `${ALL_YEARS[ALL_YEARS.length-1]}-${ALL_YEARS[0]}` : (ALL_YEARS[0] || ""));
   const da = { combDay: +((ytR.wallH+ytmR.wallH)/combDays).toFixed(2), comb1xDay: +((ytR.rawH+ytmR.wallH)/combDays).toFixed(2), peakHr, peakLbl: `${String(peakHr).padStart(2,"0")}:00` };
-  const tNames = majorInterests.slice(0,3).map(t=>t.name);
+  const tNames = majorInterests.slice(0,3).map(tp=>tp.name);
   const tTxt = tNames.length >= 3 ? `${tNames.slice(0,-1).join(", ")}, and ${tNames[tNames.length-1]}` : (tNames.join(" and ") || "your favorite channels");
   const period = SEL_YEAR !== "all" ? `In ${SEL_YEAR}` : `From ${spanLabel}`;
-  const blurb = `${period}, you averaged about ${da.combDay}h per active day, busiest around ${da.peakLbl}. Most of your watch time went to ${tTxt}. Top picks: ${ytR.topCreators[0]?.creator||"—"} on YouTube and ${ytmR.topCreators[0]?.creator||"—"} on YouTube Music.`;
+  const blurb = `${period}, you averaged about ${da.combDay}h per active day, busiest around ${da.peakLbl}. Most of your watch time went to ${tTxt}. Top picks: ${ytR.topCreators[0]?.creator||"-"} on YouTube and ${ytmR.topCreators[0]?.creator||"-"} on YouTube Music.`;
 
-  const nicheBuckets = NICHE_TOPICS.map(([name, rx]) => ({ name, rx, plays: 0, wallS: 0, ch: {}, titles: {} }));
-  for (const r of longOnly) {
-    const dur = (r.gap>=0 && r.gap<=1800) ? r.gap : 480;
-    const text = `${r.title} ${r.creator||""}`;
-    for (const b of nicheBuckets) {
-      if (b.rx.test(text)) { b.plays++; b.wallS += dur; if (r.creator) b.ch[r.creator]=(b.ch[r.creator]||0)+1; b.titles[r.title]=(b.titles[r.title]||0)+1; }
-    }
-  }
-  const nicheInterests = nicheBuckets
-    .filter(b => b.plays >= (longOnly.length >= 80 ? 4 : 2))
-    .map(b => ({ name: b.name, plays: b.plays, wallH: +(b.wallS/3600).toFixed(1), topCh: Object.entries(b.ch).sort((a,c)=>c[1]-a[1]).slice(0,3).map(x=>x[0]), sample: Object.entries(b.titles).sort((a,c)=>c[1]-a[1])[0]?.[0]||"" }))
-    .sort((a,b)=>b.wallH-a.wallH || b.plays-a.plays).slice(0,10);
   const notInto = ANTI_TOPICS.map(([name, rx]) => {
-    const hits = longOnly.filter(r => rx.test(`${r.title} ${r.creator||""}`)).length;
-    return { name, plays: hits, share: +(hits/Math.max(1,longOnly.length)*100).toFixed(2) };
+    const hits = yt.filter(r => rx.test(`${r.title} ${r.creator||""}`)).length;
+    return { name, plays: hits, share: +(hits/Math.max(1,yt.length)*100).toFixed(2) };
   }).filter(x => x.share < 0.5).sort((a,b)=>a.share-b.share || a.name.localeCompare(b.name));
 
-  REPORT = { spanLabel, shortsPct: +(shortsCount/Math.max(1,ytScoped.length)*100).toFixed(1), da, blurb, majorInterests, nicheInterests, notInto, yt: ytR, ytm: ytmR };
+  REPORT = {
+    spanLabel, shortsPct: +(shortsCount/Math.max(1,ytScoped.length)*100).toFixed(1),
+    da, blurb, majorInterests, nicheInterests, longRunningTopics, notInto,
+    avgDurMin, topDurBucket, durationBuckets, avgDurByYear, avgDurByMonth,
+    yearlyTotals, shortsByYear, totalShortsAllYears,
+    loyalty: { repeatSharePct, loyaltyLabel, top10Pct, uniqueChannels, subStats, newVsReturningByYear, mainstays, fadedFavorites },
+    binges, contentProfile, rankTrends,
+    audit,
+    yt: ytR, ytm: ytmR
+  };
   document.getElementById("app").classList.remove("hidden");
   document.getElementById("btn-sanitize").classList.remove("hidden");
-  const bs = document.getElementById("btn-shorts");
-  bs.className = `pill ${NO_SHORTS?'shorts-on':''}`;
-  bs.textContent = NO_SHORTS ? "No Shorts: ON" : "No Shorts: OFF";
+  const bb = document.getElementById("btn-blend"); if (bb) bb.classList.remove("hidden");
+  updateChromeText();
   renderView();
 }
 
@@ -709,7 +1940,7 @@ function buildQuizPool() {
     pool.push({ q: `Which channel did you watch more: ${chs[0].creator} or ${chs[3].creator}?`, opts, ans: opts.indexOf(chs[0].creator) });
   }
   if (topics.length >= 3) {
-    const names = topics.map(t=>t.name);
+    const names = topics.map(tp=>tp.name);
     const opts = shuffle([names[0], ...shuffle(names.slice(1)).slice(0,3)]);
     pool.push({ q: "Which topic took the most watch time?", opts, ans: opts.indexOf(names[0]) });
   }
@@ -736,9 +1967,9 @@ function renderArtistsList() {
   const q = Q_ART.trim().toLowerCase();
   const all = REPORT.ytm.topCreators.filter(a => !q || a.creator.toLowerCase().includes(q));
   const shown = all.slice(0, LIM_ART), top3 = q ? [] : shown.slice(0,3), rest = q ? shown : shown.slice(3), sr = q ? 1 : 4;
-  el.innerHTML = (top3.length ? `<div class="grid-3" style="margin-bottom:18px">${top3.map((a,i)=>`<button class="card-btn" onclick="openModal('artist','${a.creator.replace(/'/g,"\\'")}')"><div class="vinyl-stage"><div class="vinyl-disc"></div>${sleeve(a.creator,"",a.vids,true,"a:"+a.creator)}</div><div style="display:flex;align-items:baseline;gap:7px"><span class="rank-num">${i+1}.</span><span style="font-weight:700;font-size:1rem">${esc(a.creator)}</span></div><div class="muted" style="font-size:0.78rem;margin-top:2px">${a.plays.toLocaleString()} plays &bull; ${a.unique} tracks</div></button>`).join("")}</div>` : "") +
-    (rest.length ? `<div class="grid-3">${rest.map((a,i)=>`<button class="mini-row" onclick="openModal('artist','${a.creator.replace(/'/g,"\\'")}')"><div style="width:62px;flex-shrink:0">${sleeve(a.creator,"",a.vids,true,"a:"+a.creator)}</div><div style="min-width:0;flex:1"><div class="truncate" style="font-weight:700"><span class="rank-num">${sr+i}.</span> ${esc(a.creator)}</div><div style="color:var(--blue-light);font-weight:600;font-size:0.79rem">${a.plays.toLocaleString()} plays &bull; ~${a.wallH}h</div></div></button>`).join("")}</div>` : `<div class="muted">No matching artists.</div>`) +
-    (all.length > 12 ? `<div class="more-row">${LIM_ART<all.length?`<button class="pill" onclick="LIM_ART=Math.min(${all.length},LIM_ART+13);renderArtistsList();hydrateMusicCovers()">Show more (${all.length-LIM_ART} left)</button>`:""}${LIM_ART>12?`<button class="pill" onclick="LIM_ART=12;renderArtistsList()">Show less</button>`:""}</div>` : "");
+  el.innerHTML = (top3.length ? `<div class="grid-3" style="margin-bottom:18px">${top3.map((a,i)=>`<button class="card-btn" onclick="openModal('artist','${a.creator.replace(/'/g,"\\'")}')"><div class="vinyl-stage"><div class="vinyl-disc"></div>${sleeve(a.creator,"",a.vids,true,"a:"+a.creator)}</div><div style="display:flex;align-items:baseline;gap:7px"><span class="rank-num">${i+1}.</span><span style="font-weight:700;font-size:1rem">${esc(a.creator)}</span></div><div class="muted" style="font-size:0.78rem;margin-top:2px">${a.plays.toLocaleString()} ${esc(t("plays"))} &bull; ${a.unique} tracks</div></button>`).join("")}</div>` : "") +
+    (rest.length ? `<div class="grid-3">${rest.map((a,i)=>`<button class="mini-row" onclick="openModal('artist','${a.creator.replace(/'/g,"\\'")}')"><div style="width:62px;flex-shrink:0">${sleeve(a.creator,"",a.vids,true,"a:"+a.creator)}</div><div style="min-width:0;flex:1"><div class="truncate" style="font-weight:700"><span class="rank-num">${sr+i}.</span> ${esc(a.creator)}</div><div style="color:var(--blue-light);font-weight:600;font-size:0.79rem">${a.plays.toLocaleString()} ${esc(t("plays"))} &bull; ~${a.wallH}h</div></div></button>`).join("")}</div>` : `<div class="muted">${esc(t("no_matches"))}</div>`) +
+    (all.length > 12 ? `<div class="more-row">${LIM_ART<all.length?`<button class="pill" onclick="LIM_ART=Math.min(${all.length},LIM_ART+13);renderArtistsList();hydrateMusicCovers()">${esc(t("show_more"))} (${all.length-LIM_ART} ${esc(t("left"))})</button>`:""}${LIM_ART>12?`<button class="pill" onclick="LIM_ART=12;renderArtistsList()">${esc(t("show_less"))}</button>`:""}</div>` : "");
 }
 function renderSongsList() {
   const el = document.getElementById("songs-list"); if (!el) return;
@@ -747,144 +1978,524 @@ function renderSongsList() {
   const shown = all.slice(0, LIM_SONG);
   el.innerHTML = (shown.length ? `<div class="grid-4">${shown.map((s,i)=>{
     const sk = "s:" + (s.creator||"") + "::" + s.title;
-    return `<div style="min-width:0">${sleeve(s.title,s.creator,s.vids,true,sk)}<div style="display:flex;align-items:baseline;gap:5px;margin-top:6px"><span class="rank-num" style="font-size:0.78rem">${i+1}.</span><span class="truncate" style="font-weight:700;font-size:0.86rem">${esc(s.title)}</span></div><div class="muted truncate" style="font-size:0.75rem">${esc(s.creator)} &bull; ${s.plays}d</div>${musicLinks(s.creator,s.title)}</div>`;
-  }).join("")}</div>` : `<div class="muted">No matching songs.</div>`) +
-    (all.length > 12 ? `<div class="more-row">${LIM_SONG<all.length?`<button class="pill" onclick="LIM_SONG=Math.min(${all.length},LIM_SONG+13);renderSongsList();hydrateMusicCovers()">Show more (${all.length-LIM_SONG} left)</button>`:""}${LIM_SONG>12?`<button class="pill" onclick="LIM_SONG=12;renderSongsList()">Show less</button>`:""}</div>` : "");
+    return `<div style="min-width:0">${sleeve(s.title,s.creator,s.vids,true,sk)}<div style="display:flex;align-items:baseline;gap:5px;margin-top:6px"><span class="rank-num" style="font-size:0.78rem">${i+1}.</span><span class="truncate" style="font-weight:700;font-size:0.86rem">${esc(s.title)}</span></div><div class="muted truncate" style="font-size:0.75rem">${esc(s.creator)} &bull; ${s.plays}x</div>${musicLinks(s.creator,s.title)}</div>`;
+  }).join("")}</div>` : `<div class="muted">${esc(t("no_matches"))}</div>`) +
+    (all.length > 12 ? `<div class="more-row">${LIM_SONG<all.length?`<button class="pill" onclick="LIM_SONG=Math.min(${all.length},LIM_SONG+13);renderSongsList();hydrateMusicCovers()">${esc(t("show_more"))} (${all.length-LIM_SONG} ${esc(t("left"))})</button>`:""}${LIM_SONG>12?`<button class="pill" onclick="LIM_SONG=12;renderSongsList()">${esc(t("show_less"))}</button>`:""}</div>` : "");
 }
 function renderChannelsList() {
   const el = document.getElementById("channels-list"); if (!el) return;
   const q = Q_CH.trim().toLowerCase();
   const all = REPORT.yt.topCreators.filter(c => !q || c.creator.toLowerCase().includes(q));
   const shown = all.slice(0, LIM_CH), top6 = q ? [] : shown.slice(0,6), rest = q ? shown : shown.slice(6), sr = q ? 1 : 7;
-  el.innerHTML = (top6.length ? `<div class="grid-3" style="margin-bottom:16px">${top6.map((c,i)=>`<button class="card-btn" onclick="openModal('channel','${c.creator.replace(/'/g,"\\'")}')">${sleeve(c.creator,"",c.vids,false)}<div style="display:flex;align-items:baseline;gap:7px;margin-top:10px"><span class="rank-num">${i+1}.</span><span style="font-weight:700;font-size:0.96rem">${esc(c.creator)}</span></div><div class="muted" style="font-size:0.77rem;margin-top:3px">${c.plays.toLocaleString()} plays &bull; ~${c.wallH}h &bull; ${c.unique} videos</div><div class="muted clamp-2" style="font-size:0.79rem;margin-top:4px">${esc(c.derivedBio)}</div></button>`).join("")}</div>` : "") +
-    (rest.length ? `<div class="grid-3">${rest.map((c,i)=>`<button class="mini-row" onclick="openModal('channel','${c.creator.replace(/'/g,"\\'")}')"><div style="width:102px;flex-shrink:0">${sleeve(c.creator,"",c.vids,false)}</div><div style="min-width:0;flex:1"><div class="truncate" style="font-weight:700;font-size:0.88rem"><span class="rank-num">${sr+i}.</span> ${esc(c.creator)}</div><div style="color:var(--blue-light);font-weight:600;font-size:0.77rem">${c.plays.toLocaleString()} plays &bull; ~${c.wallH}h</div><div class="muted clamp-2" style="font-size:0.73rem">${esc(c.derivedBio)}</div></div></button>`).join("")}</div>` : `<div class="muted">No matching channels.</div>`) +
-    (all.length > 12 ? `<div class="more-row">${LIM_CH<all.length?`<button class="pill" onclick="LIM_CH=Math.min(${all.length},LIM_CH+13);renderChannelsList()">Show more (${all.length-LIM_CH} left)</button>`:""}${LIM_CH>12?`<button class="pill" onclick="LIM_CH=12;renderChannelsList()">Show less</button>`:""}</div>` : "");
+  el.innerHTML = (top6.length ? `<div class="grid-3" style="margin-bottom:16px">${top6.map((c,i)=>`<button class="card-btn" onclick="openModal('channel','${c.creator.replace(/'/g,"\\'")}')">${sleeve(c.creator,"",c.vids,false)}<div style="display:flex;align-items:baseline;gap:7px;margin-top:10px"><span class="rank-num">${i+1}.</span><span style="font-weight:700;font-size:0.96rem">${esc(c.creator)}</span></div><div class="muted" style="font-size:0.77rem;margin-top:3px">${c.plays.toLocaleString()} ${esc(t("plays"))} &bull; ~${c.wallH}h &bull; ${c.unique} videos</div><div class="muted clamp-2" style="font-size:0.79rem;margin-top:4px">${esc(c.derivedBio)}</div></button>`).join("")}</div>` : "") +
+    (rest.length ? `<div class="grid-3">${rest.map((c,i)=>`<button class="mini-row" onclick="openModal('channel','${c.creator.replace(/'/g,"\\'")}')"><div style="width:102px;flex-shrink:0">${sleeve(c.creator,"",c.vids,false)}</div><div style="min-width:0;flex:1"><div class="truncate" style="font-weight:700;font-size:0.88rem"><span class="rank-num">${sr+i}.</span> ${esc(c.creator)}</div><div style="color:var(--blue-light);font-weight:600;font-size:0.77rem">${c.plays.toLocaleString()} ${esc(t("plays"))} &bull; ~${c.wallH}h</div><div class="muted clamp-2" style="font-size:0.73rem">${esc(c.derivedBio)}</div></div></button>`).join("")}</div>` : `<div class="muted">${esc(t("no_matches"))}</div>`) +
+    (all.length > 12 ? `<div class="more-row">${LIM_CH<all.length?`<button class="pill" onclick="LIM_CH=Math.min(${all.length},LIM_CH+13);renderChannelsList()">${esc(t("show_more"))} (${all.length-LIM_CH} ${esc(t("left"))})</button>`:""}${LIM_CH>12?`<button class="pill" onclick="LIM_CH=12;renderChannelsList()">${esc(t("show_less"))}</button>`:""}</div>` : "");
 }
 function renderQuizOnly() {
   const el = document.getElementById("quiz-panel"); if (!el) return;
   const sc = Object.entries(QUIZ_ANS).filter(([k,v])=>QUIZ_ITEMS[k]?.ans===v).length;
   el.innerHTML = `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px">
-    <div><h2 class="display" style="font-size:1.55rem;margin:0">Trivia</h2><div class="muted" style="font-size:0.8rem">${QUIZ_POOL.length} questions from your videos, tracks, and habits.</div></div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="pill">Score: ${sc} / ${QUIZ_ITEMS.length}</span><button class="pill" onclick="retryQuizRound()">Try again</button><button class="pill active" onclick="newQuizRound()">New round</button></div>
+    <div><h2 class="display" style="font-size:1.55rem;margin:0">${esc(t("trivia"))}</h2><div class="muted" style="font-size:0.8rem">${QUIZ_POOL.length} questions from your videos, tracks, and habits.</div></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="pill">${esc(t("score"))} ${sc} / ${QUIZ_ITEMS.length}</span><button class="pill" onclick="retryQuizRound()">${esc(t("try_again"))}</button><button class="pill active" onclick="newQuizRound()">${esc(t("new_round"))}</button></div>
   </div>
-  <div class="grid-2">${QUIZ_ITEMS.map((q,qi)=>`<div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:14px;min-width:0"><div style="font-weight:700;font-size:0.88rem;margin-bottom:10px">${qi+1}. ${esc(q.q)}</div>${q.opts.map((o,oi)=>{
-    const p = QUIZ_ANS[qi]; const bg = p===undefined ? "rgba(148,192,240,0.05)" : (oi===q.ans ? "rgba(59,154,225,0.28)" : (oi===p ? "rgba(210,95,95,0.28)" : "rgba(148,192,240,0.02)"));
-    return `<button ${p!==undefined?'disabled':''} onclick="QUIZ_ANS[${qi}]=${oi};renderQuizOnly()" style="display:block;width:100%;text-align:left;margin:5px 0;padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:${bg};color:var(--ink);font-size:0.8rem;cursor:pointer" class="truncate">${esc(o)}</button>`;
-  }).join("")}</div>`).join("")}</div>`;
+  <div class="grid-2">${QUIZ_ITEMS.map((q,qi)=>{
+    const p = QUIZ_ANS[qi];
+    const btns = q.opts.map((o,oi)=>{
+      let sty = "background:rgba(148,192,240,0.05);border:1px solid var(--border);color:var(--ink);";
+      let badge = "";
+      if (p !== undefined) {
+        if (oi === q.ans) {
+          sty = "background:rgba(56,189,248,0.26);border:2px solid #64d2e8;box-shadow:0 0 0 1px rgba(100,210,232,0.35);font-weight:700;color:var(--ink);";
+          badge = `<span style="background:#64d2e8;color:#090c12;padding:2px 8px;border-radius:99px;font-size:0.7rem;font-weight:800;flex-shrink:0">&#10003; ${esc(t("correct"))}</span>`;
+        } else if (oi === p) {
+          sty = "background:rgba(148,163,184,0.22);border:2px dashed #94a3b8;color:#cbd5e1;text-decoration:line-through;";
+          badge = `<span style="background:rgba(148,163,184,0.28);color:var(--ink);padding:2px 8px;border-radius:99px;font-size:0.7rem;font-weight:700;flex-shrink:0">&#10005; ${esc(t("your_pick"))}</span>`;
+        } else {
+          sty = "opacity:0.42;background:rgba(148,192,240,0.02);border:1px solid var(--border);color:var(--ink);";
+        }
+      }
+      return `<button ${p!==undefined?'disabled':''} onclick="QUIZ_ANS[${qi}]=${oi};renderQuizOnly()" style="display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;margin:5px 0;padding:8px 10px;border-radius:9px;font-size:0.8rem;cursor:pointer;${sty}"><span class="truncate" style="min-width:0;flex:1">${esc(o)}</span>${badge}</button>`;
+    }).join("");
+    const fb = p === undefined ? "" : (p === q.ans
+      ? `<div style="margin-top:8px;font-size:0.78rem;font-weight:700;color:#64d2e8">&#10003; ${esc(t("correct"))}</div>`
+      : `<div style="margin-top:8px;font-size:0.78rem;color:#94a3b8">&#10005; ${esc(t("wrong_feedback"))} <b style="color:#edf2f8">${esc(q.opts[q.ans])}</b></div>`);
+    return `<div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:14px;min-width:0"><div style="font-weight:700;font-size:0.88rem;margin-bottom:10px">${qi+1}. ${esc(q.q)}</div>${btns}${fb}</div>`;
+  }).join("")}</div>`;
+}
+
+function toggleTopic(key) {
+  if (EXPANDED_TOPICS.has(key)) EXPANDED_TOPICS.delete(key);
+  else EXPANDED_TOPICS.add(key);
+  renderView();
+}
+
+function renderAuditPanel() {
+  if (!SHOW_AUDIT || !REPORT?.audit) return "";
+  const a = REPORT.audit;
+  const pls = a.privatePlaylists || [];
+  const ids = a.channelIdentities || [];
+  const circ = a.circadian || [];
+  const hits = (a.osintHits || []).filter(h => h.count > 0);
+  const allCats = a.osintHits || [];
+  const fn = a.funnel || { byYear: [], totalMatched: 0, matchPct: 0, examples: [] };
+  const maxSY = Math.max(1, ...(fn.byYear || []).map(x => x.count));
+  return `<div class="audit-panel">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:14px">
+      <div>
+        <h3 class="display" style="font-size:1.35rem;margin:0">${esc(t("audit_heading"))}</h3>
+        <div class="muted" style="font-size:0.8rem;margin-top:3px">${esc(t("audit_sub"))}</div>
+      </div>
+      <button class="pill" onclick="SHOW_AUDIT=false;renderView()">${esc(t("hide_audit"))}</button>
+    </div>
+    <div class="stat-strip" style="margin-top:0;padding-top:0;border-top:none;margin-bottom:16px">
+      <div class="stat-box"><div class="stat-label">${esc(t("ch_identities"))}</div><div class="stat-val" style="color:var(--ice)">${ids.length}</div><div class="stat-sub truncate">${ids.length ? esc(ids.map(c=>c.title||c.id).filter(Boolean).slice(0,2).join(", ")) : "No channel.csv loaded"}</div></div>
+      <div class="stat-box"><div class="stat-label">${esc(t("private_playlists"))}</div><div class="stat-val" style="color:var(--blue-light)">${pls.length}</div><div class="stat-sub">${pls.length ? "Listed below" : "None found in CSV"}</div></div>
+      <div class="stat-box"><div class="stat-label">${esc(t("live_chats"))}</div><div class="stat-val">${a.liveChatMessages.toLocaleString()}</div><div class="stat-sub">From live chats CSV</div></div>
+      <div class="stat-box"><div class="stat-label">${esc(t("searches_exposed"))}</div><div class="stat-val" style="color:var(--blue)">${a.searchesExposed.toLocaleString()}</div><div class="stat-sub">${a.lateNightSearches} late-night (00:00-05:00)</div></div>
+    </div>
+    <div class="grid-2" style="margin-bottom:14px">
+      <div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:14px">
+        <div style="font-weight:700;font-size:0.88rem;margin-bottom:8px">${esc(t("sensitive_cats"))}</div>
+        ${allCats.map(h => `<div style="display:flex;justify-content:space-between;font-size:0.8rem;padding:4px 0;border-bottom:1px solid var(--border)">
+          <span>${esc(h.label)}</span>
+          <b style="color:${h.count?'var(--ice)':'var(--muted)'}">${h.count}</b>
+        </div>`).join("")}
+        ${pls.length ? `<div style="margin-top:12px"><div style="font-weight:700;font-size:0.82rem;margin-bottom:6px">${esc(t("private_playlists"))}</div><div style="display:flex;flex-wrap:wrap;gap:5px">${pls.slice(0,10).map(p=>`<span class="sub-chip" style="color:var(--ink)">${esc(p)}</span>`).join("")}${pls.length>10?`<span class="sub-chip">+${pls.length-10} more</span>`:""}</div></div>` : ""}
+        ${!hits.length && !a.searchesExposed ? `<div class="muted" style="font-size:0.76rem;margin-top:8px">Drop a Takeout zip or <code>search-history.json</code> to scan search queries.</div>` : ""}
+      </div>
+      <div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:14px">
+        <div style="font-weight:700;font-size:0.88rem;margin-bottom:8px">${esc(t("quiet_window"))}</div>
+        ${circ.length ? circ.map(c => `<div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:0.8rem">
+          <div style="display:flex;justify-content:space-between;margin-bottom:3px"><b style="color:var(--blue-light)">${esc(c.year)}</b><span style="font-weight:700">${c.medianQuietH}h quiet window</span></div>
+          <div class="muted" style="font-size:0.75rem">Last play ~${esc(c.medianLastPlay)} &bull; First play ~${esc(c.medianFirstPlay)} &bull; ${c.past1amPct}% past 1am (${c.nights} nights)</div>
+        </div>`).join("") : `<div class="muted" style="font-size:0.8rem">Not enough multi-day overnight timestamp gaps to estimate a quiet window.</div>`}
+      </div>
+    </div>
+    <div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:14px">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px">
+        <div style="font-weight:700;font-size:0.88rem">${esc(t("funnel_heading"))}</div>
+        <span class="sub-chip" style="color:var(--ice)">${esc(t("funnel_matches"))}: ${fn.totalMatched} (${fn.matchPct}%)</span>
+      </div>
+      <div class="grid-2">
+        <div>
+          <div class="muted" style="font-size:0.75rem;font-weight:700;margin-bottom:6px">${esc(t("searches_by_year"))}</div>
+          ${fn.byYear.length ? `<div class="vbar-chart" style="height:90px">${fn.byYear.map(x=>`<div class="vbar-col"><span class="vbar-top">${x.count}</span><div class="vbar-stack" style="height:${Math.max(10,Math.round(x.count/maxSY*72))}%;background:var(--blue-light)"></div><span class="vbar-lbl">${esc(x.year)}</span></div>`).join("")}</div>` : `<div class="muted" style="font-size:0.76rem">No search timestamps loaded.</div>`}
+        </div>
+        <div>
+          <div class="muted" style="font-size:0.75rem;font-weight:700;margin-bottom:6px">${esc(t("funnel_matches"))}</div>
+          ${fn.examples.length ? fn.examples.map(ex=>`<div style="font-size:0.76rem;padding:4px 0;border-bottom:1px solid var(--border)"><b style="color:var(--blue-light)">${esc(ex.query)}</b> &rarr; ${esc(ex.channel)} <span class="muted">(${ex.minAfter}m)</span></div>`).join("") : `<div class="muted" style="font-size:0.76rem">No searches led to a matching channel play within 15 minutes.</div>`}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderBumpChart() {
+  const data = REPORT?.rankTrends?.[BUMP_MODE];
+  if (!data || !data.years || data.years.length < 2 || !data.series.length) return "";
+  const W = 760, H = 260, padL = 44, padR = 175, padT = 32, padB = 22;
+  const maxRank = Math.max(6, ...data.series.flatMap(s => s.ranks.filter(Boolean)));
+  const xAt = i => padL + (i / Math.max(1, data.years.length - 1)) * (W - padL - padR);
+  const yAt = r => padT + ((r - 1) / Math.max(1, maxRank - 1)) * (H - padT - padB);
+  const colors = ["#64d2e8", "#7cc4fa", "#3b9ae1", "#58b0ef", "#2c7bb6", "#93c5fd"];
+  const grid = Array.from({length: Math.min(6, maxRank)}, (_, idx) => {
+    const r = idx + 1, y = yAt(r);
+    return `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="rgba(148,192,240,0.12)" stroke-width="1"/><text x="${padL-10}" y="${y+4}" text-anchor="end" fill="#8b9cb5" font-size="11" font-weight="700">#${r}</text>`;
+  }).join("");
+  const yrLbls = data.years.map((yr, i) => `<text x="${xAt(i)}" y="18" text-anchor="middle" fill="#8b9cb5" font-size="12" font-weight="700">${esc(yr)}</text>`).join("");
+  const lines = data.series.map((s, si) => {
+    const col = colors[si % colors.length];
+    const pts = [];
+    s.ranks.forEach((r, i) => { if (r) pts.push({ x: xAt(i), y: yAt(r), r }); });
+    if (!pts.length) return "";
+    const d = pts.map((p, idx) => `${idx===0?'M':'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+    const dots = pts.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="${col}" stroke="#090c12" stroke-width="1.5"><title>${esc(s.name)}: #${p.r}</title></circle>`).join("");
+    const last = pts[pts.length - 1];
+    const lbl = s.name.length > 22 ? s.name.slice(0, 21) + "..." : s.name;
+    return `<path d="${d}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${dots}<text x="${W-padR+12}" y="${last.y+4}" fill="${col}" font-size="11.5" font-weight="700">${esc(lbl)}</text>`;
+  }).join("");
+  return `<svg class="bump-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t("rank_movement"))}">${grid}${yrLbls}${lines}</svg>`;
+}
+
+function renderTopicCard(tp, key, maxTH, accentVar, isNiche=false) {
+  const expanded = EXPANDED_TOPICS.has(key);
+  const yrs = Object.entries(tp.byYear || {}).sort((a,b)=>a[0].localeCompare(b[0]));
+  const maxY = Math.max(1, ...yrs.map(x=>x[1]));
+  const spanTxt = tp.activeYears >= 2 ? `${tp.firstYear}-${tp.lastYear} (${tp.activeYears} yrs)` : (tp.firstYear || "");
+  return `<div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:15px 16px;min-width:0">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+      <div style="min-width:0">
+        <div style="font-weight:700;font-size:${isNiche?'0.92rem':'0.98rem'}">${esc(tp.name)}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:4px">
+          ${tp.source==="discovered" ? `<span class="chip-discovered">Discovered keyword</span>` : ""}
+          ${spanTxt ? `<span class="muted" style="font-size:0.72rem">${esc(spanTxt)}${tp.peakYear && tp.activeYears>=2 ? ` &bull; Peak ${esc(tp.peakYear)}` : ""}</span>` : ""}
+        </div>
+      </div>
+      <span style="color:${accentVar};font-weight:700;font-size:0.8rem;flex-shrink:0">${isNiche?`~${tp.wallH}h`:`${tp.share}% &bull; ~${tp.wallH}h`}</span>
+    </div>
+    <div style="height:6px;background:rgba(148,192,240,0.1);border-radius:99px;overflow:hidden;margin:8px 0 10px"><div style="height:100%;width:${Math.max(4,Math.round(tp.wallH/maxTH*100))}%;background:${accentVar}"></div></div>
+    ${tp.summary ? `<div style="font-size:0.82rem;margin-bottom:8px">${esc(tp.summary)}</div>` : `<div class="muted" style="font-size:0.77rem;margin-bottom:8px">${tp.plays} ${esc(t("plays"))}${tp.topCh?.length?` &bull; ${esc(tp.topCh.slice(0,2).join(", "))}`:""}</div>`}
+    ${tp.subtopics?.length ? `<div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px">${tp.subtopics.map(w=>`<span class="sub-chip">${esc(w)}</span>`).join("")}</div>` : ""}
+    ${!expanded && tp.sample?.length ? tp.sample.slice(0, isNiche ? 1 : 2).map(s=>`<div class="muted truncate" style="font-size:0.75rem">&ldquo;${esc(s)}&rdquo;</div>`).join("") : ""}
+    ${expanded ? `<div class="topic-details">
+      ${tp.topCh?.length ? `<div style="margin-bottom:8px"><div class="muted" style="font-size:0.72rem;font-weight:700;margin-bottom:4px">Top channels (${Math.min(6,tp.topCh.length)})</div><div style="display:flex;flex-wrap:wrap;gap:5px">${tp.topCh.slice(0,6).map(ch=>`<span class="sub-chip" style="color:var(--ink)">${esc(ch)}</span>`).join("")}</div></div>` : ""}
+      ${tp.sample?.length ? `<div style="margin-bottom:8px"><div class="muted" style="font-size:0.72rem;font-weight:700;margin-bottom:4px">Sample titles (${Math.min(6,tp.sample.length)})</div>${tp.sample.slice(0,6).map(s=>`<div class="muted truncate" style="font-size:0.74rem;margin:2px 0">&ldquo;${esc(s)}&rdquo;</div>`).join("")}</div>` : ""}
+      ${yrs.length ? `<div><div class="muted" style="font-size:0.72rem;font-weight:700;margin-bottom:4px">Plays by year</div>${yrs.map(([y,cnt])=>`<div class="mini-yr-row"><span style="width:36px;color:var(--muted);font-weight:600">${esc(y)}</span><div style="flex:1;height:6px;background:rgba(148,192,240,0.1);border-radius:99px;overflow:hidden"><div style="height:100%;width:${Math.max(4,Math.round(cnt/maxY*100))}%;background:${accentVar}"></div></div><span style="width:30px;text-align:right;font-weight:700">${cnt}</span></div>`).join("")}</div>` : ""}
+    </div>` : ""}
+    <div style="margin-top:8px"><button class="pill" style="padding:3px 10px;font-size:0.72rem" onclick="toggleTopic('${key.replace(/'/g,"\\'")}')">${expanded ? esc(t("less")) : esc(t("more_details"))}</button></div>
+  </div>`;
 }
 
 function renderView() {
   if (!REPORT) return;
   const yt = REPORT.yt, ytm = REPORT.ytm, da = REPORT.da, topics = REPORT.majorInterests, niches = REPORT.nicheInterests || [], notInto = REPORT.notInto || [];
-  document.getElementById("sbars").innerHTML = CHAPS.map((c,i)=>`<button class="sbar ${i===IDX?'active':(i<IDX?'done':'')}" onclick="IDX=${i};renderView()" aria-label="${c}"></button>`).join("");
-  document.getElementById("cpills").innerHTML = CHAPS.map((c,i)=>`<button class="pill ${i===IDX?'active':''}" onclick="IDX=${i};renderView()">${c}</button>`).join("");
+  updateChromeText();
+  const cList = chaps();
+  document.getElementById("sbars").innerHTML = cList.map((c,i)=>`<button class="sbar ${i===IDX?'active':(i<IDX?'done':'')}" onclick="IDX=${i};renderView()" aria-label="${esc(c)}"></button>`).join("");
+  document.getElementById("cpills").innerHTML = cList.map((c,i)=>`<button class="pill ${i===IDX?'active':''}" onclick="IDX=${i};renderView()">${esc(c)}</button>`).join("");
   document.getElementById("yr-pills").innerHTML =
-    `<span class="muted" style="font-size:0.78rem;margin-right:4px">Year:</span>` +
-    `<button class="pill ${SEL_YEAR==='all'?'yr-active':''}" onclick="SEL_YEAR='all';resetQuiz();recompute()">All years</button>` +
+    `<span class="muted" style="font-size:0.78rem;margin-right:4px">${esc(t("year"))}</span>` +
+    `<button class="pill ${SEL_YEAR==='all'?'yr-active':''}" onclick="SEL_YEAR='all';resetQuiz();recompute()">${esc(t("all_years"))}</button>` +
     ALL_YEARS.map(y=>`<button class="pill ${SEL_YEAR===y?'yr-active':''}" onclick="SEL_YEAR='${y}';resetQuiz();recompute()">${y}</button>`).join("");
-  document.getElementById("hidden-note").innerHTML = HIDDEN_CHANNELS.size ? `${HIDDEN_CHANNELS.size} hidden &middot; <button class="pill" style="padding:3px 9px;font-size:0.74rem" onclick="unhideAll()">Restore</button>` : "";
+  document.getElementById("hidden-note").innerHTML = HIDDEN_CHANNELS.size ? `${HIDDEN_CHANNELS.size} ${esc(t("hidden_count"))} &middot; <button class="pill" style="padding:3px 9px;font-size:0.74rem" onclick="unhideAll()">${esc(t("restore"))}</button>` : "";
 
   const topA = ytm.topCreators[0] || {creator:"No music data",plays:0,vids:[]};
   const topC = yt.topCreators[0] || {creator:"No video data",plays:0,vids:[]};
   const totHrs = Math.round(yt.rawH + ytm.wallH);
   const v = document.getElementById("view");
+  const auditHtml = renderAuditPanel();
 
   if (IDX === 0) {
-    v.innerHTML = `<div class="panel">
+    v.innerHTML = auditHtml + `<div class="panel">
       <div class="hero-grid">
         <div>
           <div class="muted" style="font-size:0.84rem;font-weight:600;margin-bottom:8px">${esc(REPORT.spanLabel)}</div>
           <h2 class="display" style="font-size:clamp(2rem,4.4vw,3.15rem);margin:0 0 14px">~${totHrs.toLocaleString()} hours across YouTube and Music</h2>
           <p class="muted" style="font-size:0.95rem;max-width:560px;margin:0 0 16px">${esc(REPORT.blurb)}</p>
-          ${topics.length ? `<div style="display:flex;flex-wrap:wrap;gap:8px">${topics.slice(0,4).map(t=>`<button class="topic-chip" style="cursor:pointer" onclick="IDX=3;renderView()">${esc(t.name)} <span style="opacity:.75">${t.share}%</span></button>`).join("")}</div>` : ""}
+          ${topics.length ? `<div style="display:flex;flex-wrap:wrap;gap:8px">${topics.slice(0,4).map(tp=>`<button class="topic-chip" style="cursor:pointer" onclick="IDX=3;renderView()">${esc(tp.name)} <span style="opacity:.75">${tp.share}%</span></button>`).join("")}</div>` : ""}
         </div>
         <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start">
-          <div class="vinyl-link" style="cursor:pointer;min-width:0" onclick="openModal('artist','${topA.creator.replace(/'/g,"\\'")}')"><div class="vinyl-stage"><div class="vinyl-disc"></div>${sleeve(topA.creator,"",topA.vids,true,"a:"+topA.creator)}</div><div class="truncate" style="font-weight:700;font-size:0.88rem">${esc(topA.creator)}</div><div class="muted" style="font-size:0.75rem">Top artist</div></div>
-          <div style="cursor:pointer;min-width:0" onclick="openModal('channel','${topC.creator.replace(/'/g,"\\'")}')"><div style="margin-bottom:10px">${sleeve(topC.creator,"",topC.vids,true)}</div><div class="truncate" style="font-weight:700;font-size:0.88rem">${esc(topC.creator)}</div><div class="muted" style="font-size:0.75rem">Top channel</div></div>
+          <div class="vinyl-link" style="cursor:pointer;min-width:0" onclick="openModal('artist','${topA.creator.replace(/'/g,"\\'")}')"><div class="vinyl-stage"><div class="vinyl-disc"></div>${sleeve(topA.creator,"",topA.vids,true,"a:"+topA.creator)}</div><div class="truncate" style="font-weight:700;font-size:0.88rem">${esc(topA.creator)}</div><div class="muted" style="font-size:0.75rem">${esc(t("top_artist"))}</div></div>
+          <div style="cursor:pointer;min-width:0" onclick="openModal('channel','${topC.creator.replace(/'/g,"\\'")}')"><div style="margin-bottom:10px">${sleeve(topC.creator,"",topC.vids,true)}</div><div class="truncate" style="font-weight:700;font-size:0.88rem">${esc(topC.creator)}</div><div class="muted" style="font-size:0.75rem">${esc(t("top_channel"))}</div></div>
         </div>
       </div>
       <div class="stat-strip">
-        <div class="stat-box"><div class="stat-label">Average per active day</div><div class="stat-val" style="color:var(--blue-light)">${da.combDay}h</div><div class="stat-sub">${da.comb1xDay}h at 1x speed</div></div>
-        <div class="stat-box"><div class="stat-label">YouTube (${NO_SHORTS?'no Shorts':'all'})</div><div class="stat-val" style="color:var(--ice)">${yt.wallH}h</div><div class="stat-sub">${yt.avgHDay}h/day &bull; ${yt.total.toLocaleString()} videos</div></div>
-        <div class="stat-box"><div class="stat-label">YouTube Music</div><div class="stat-val">${ytm.wallH}h</div><div class="stat-sub">${ytm.avgHDay}h/day &bull; ${ytm.total.toLocaleString()} plays</div></div>
-        <div class="stat-box"><div class="stat-label">Saved by &gt;1x speed</div><div class="stat-val" style="color:var(--blue)">+${yt.savedH}h</div><div class="stat-sub">Busiest around ${da.peakLbl}</div></div>
+        <div class="stat-box"><div class="stat-label">${esc(t("avg_day"))}</div><div class="stat-val" style="color:var(--blue-light)">${da.combDay}h</div><div class="stat-sub">${da.comb1xDay}h ${esc(t("at_1x"))}</div></div>
+        <div class="stat-box"><div class="stat-label">${esc(t("yt_label"))} (${NO_SHORTS?'no Shorts':'all'})</div><div class="stat-val" style="color:var(--ice)">${yt.wallH}h</div><div class="stat-sub">${yt.avgHDay}h/day &bull; ${yt.total.toLocaleString()} videos</div></div>
+        <div class="stat-box"><div class="stat-label">${esc(t("ytm_label"))}</div><div class="stat-val">${ytm.wallH}h</div><div class="stat-sub">${ytm.avgHDay}h/day &bull; ${ytm.total.toLocaleString()} ${esc(t("plays"))}</div></div>
+        <div class="stat-box"><div class="stat-label">${esc(t("saved_speed"))}</div><div class="stat-val" style="color:var(--blue)">+${yt.savedH}h</div><div class="stat-sub">${esc(t("busiest_around"))} ${da.peakLbl}</div></div>
       </div>
     </div>`;
   } else if (IDX === 1) {
-    v.innerHTML = `<div class="panel"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px"><h2 class="display" style="font-size:1.65rem;margin:0">Top bands &amp; artists (${esc(REPORT.spanLabel)})</h2><input id="q-art" class="search-inp" value="${esc(Q_ART)}" placeholder="Search artists..." /></div><div id="artists-list"></div></div>
-    <div class="panel"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px"><h3 class="display" style="font-size:1.4rem;margin:0">Most played songs</h3><input id="q-song" class="search-inp" value="${esc(Q_SONG)}" placeholder="Search songs..." /></div><div id="songs-list"></div></div>`;
+    v.innerHTML = auditHtml + `<div class="panel"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px"><h2 class="display" style="font-size:1.65rem;margin:0">${esc(t("top_artists_heading"))} (${esc(REPORT.spanLabel)})</h2><input id="q-art" class="search-inp" value="${esc(Q_ART)}" placeholder="${esc(t("search_artists"))}" /></div><div id="artists-list"></div></div>
+    <div class="panel"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px"><h3 class="display" style="font-size:1.4rem;margin:0">${esc(t("most_played_songs"))}</h3><input id="q-song" class="search-inp" value="${esc(Q_SONG)}" placeholder="${esc(t("search_songs"))}" /></div><div id="songs-list"></div></div>`;
     renderArtistsList(); renderSongsList();
     document.getElementById("q-art").addEventListener("input", e=>{ Q_ART=e.target.value; renderArtistsList(); hydrateMusicCovers(); });
     document.getElementById("q-song").addEventListener("input", e=>{ Q_SONG=e.target.value; renderSongsList(); hydrateMusicCovers(); });
   } else if (IDX === 2) {
-    v.innerHTML = `<div class="panel"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px"><h2 class="display" style="font-size:1.65rem;margin:0">${NO_SHORTS?'Top YouTube channels (no Shorts)':'All YouTube channels'} (${esc(REPORT.spanLabel)})</h2><input id="q-ch" class="search-inp" value="${esc(Q_CH)}" placeholder="Search channels..." /></div><div class="muted" style="font-size:0.83rem;margin-bottom:16px">Click any channel to see its top videos, yearly breakdown, and links.</div><div id="channels-list"></div></div>`;
+    v.innerHTML = auditHtml + `<div class="panel"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px"><h2 class="display" style="font-size:1.65rem;margin:0">${NO_SHORTS?esc(t("top_yt_channels")):esc(t("all_yt_channels"))} (${esc(REPORT.spanLabel)})</h2><input id="q-ch" class="search-inp" value="${esc(Q_CH)}" placeholder="${esc(t("search_channels"))}" /></div><div class="muted" style="font-size:0.83rem;margin-bottom:16px">${esc(t("click_channel_hint"))}</div><div id="channels-list"></div></div>`;
     renderChannelsList();
     document.getElementById("q-ch").addEventListener("input", e=>{ Q_CH=e.target.value; renderChannelsList(); });
   } else if (IDX === 3) {
     const maxH = Math.max(1, ...Array.from({length:24},(_,h)=>(yt.hrs[h]||0)+(ytm.hrs[h]||0)));
-    const maxTH = Math.max(1, ...topics.map(t=>t.wallH));
-    v.innerHTML = `<div class="panel"><h2 class="display" style="font-size:1.6rem;margin:0 0 14px">What you're into (${esc(REPORT.spanLabel)})</h2>
-      ${topics.length ? `<div class="grid-2">${topics.map(t=>`<div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:15px 16px;min-width:0">
-        <div style="display:flex;justify-content:space-between;gap:8px"><div style="font-weight:700">${esc(t.name)}</div><span style="color:var(--blue-light);font-weight:700;font-size:0.8rem;flex-shrink:0">${t.share}% &bull; ~${t.wallH}h</span></div>
-        <div style="height:6px;background:rgba(148,192,240,0.1);border-radius:99px;overflow:hidden;margin:8px 0 10px"><div style="height:100%;width:${Math.max(4,Math.round(t.wallH/maxTH*100))}%;background:var(--blue)"></div></div>
-        <div style="font-size:0.82rem;margin-bottom:8px">${esc(t.summary)}</div>
-        ${t.subtopics.length?`<div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px">${t.subtopics.map(w=>`<span class="sub-chip">${esc(w)}</span>`).join("")}</div>`:""}
-        ${t.sample.map(s=>`<div class="muted truncate" style="font-size:0.75rem">&ldquo;${esc(s)}&rdquo;</div>`).join("")}
-      </div>`).join("")}</div>` : `<div class="muted">Not enough non-Short videos in ${esc(REPORT.spanLabel)} to group into topics.</div>`}
+    const maxTH = Math.max(1, ...topics.map(tp=>tp.wallH));
+    const maxNH = Math.max(1, ...niches.map(n=>n.wallH));
+    const shownTopics = topics.slice(0, LIM_TOPICS);
+    const shownNiches = niches.slice(0, LIM_NICHES);
+    const lr = REPORT.longRunningTopics || [];
+    const loy = REPORT.loyalty || {};
+    const sub = loy.subStats;
+    const durBuckets = REPORT.durationBuckets || {};
+    const bOrder = ["<1m","1-5m","5-15m","15-30m","30m+"];
+    const maxDurCnt = Math.max(1, ...bOrder.map(k=>durBuckets[k]||0));
+    const durSeries = (SEL_YEAR === "all" && (REPORT.avgDurByYear||[]).length >= 2) ? REPORT.avgDurByYear : (REPORT.avgDurByMonth || []);
+    const maxDurMin = Math.max(1, ...durSeries.map(d=>d.avgMin));
+    const yrTotals = REPORT.yearlyTotals || [];
+    const maxYrH = Math.max(1, ...yrTotals.map(y=>y.totalH));
+    const shYrs = REPORT.shortsByYear || [];
+    const showYrTrends = SEL_YEAR === "all" && yrTotals.length >= 2;
+    const wdOrder = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+    const maxWd = Math.max(1, ...wdOrder.map(d=>(yt.weekdayPlays?.[d]||0)+(ytm.weekdayPlays?.[d]||0)));
+    const nvr = loy.newVsReturningByYear || [];
+    const maxNvr = Math.max(1, ...nvr.map(x=>x.total));
+
+    const bumpSvg = SEL_YEAR === "all" ? renderBumpChart() : "";
+    const bg = REPORT.binges || { topSessions: [], dayMarathons: [], rabbitHoles: [] };
+    const cp = REPORT.contentProfile || { langMix: [], todMix: [], concentration: [] };
+
+    v.innerHTML = auditHtml +
+    `${SEL_YEAR === "all" && lr.length ? `<div class="panel">
+      <h2 class="display" style="font-size:1.5rem;margin:0 0 6px">${esc(t("long_running"))}</h2>
+      <div class="muted" style="font-size:0.8rem;margin-bottom:14px">Topics and niches watched across 2 or more years.</div>
+      <div class="grid-2">${lr.map(x => `<div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:12px 14px;min-width:0">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <b class="truncate" style="font-size:0.9rem">${esc(x.name)}</b>
+          <span class="sub-chip" style="color:var(--blue-light);border-color:rgba(124,196,250,0.35);flex-shrink:0">${x.activeYears} yrs</span>
+        </div>
+        <div class="muted" style="font-size:0.75rem;margin-top:4px">${esc(x.firstYear)}-${esc(x.lastYear)} &bull; ~${x.wallH}h &bull; ${x.plays} ${esc(t("plays"))}${x.peakYear?` &bull; Peak ${esc(x.peakYear)}`:""}</div>
+      </div>`).join("")}</div>
+    </div>` : ""}
+
+    <div class="panel"><h2 class="display" style="font-size:1.6rem;margin:0 0 14px">${esc(t("what_into"))} (${esc(REPORT.spanLabel)})</h2>
+      ${shownTopics.length ? `<div class="grid-2">${shownTopics.map(tp=>renderTopicCard(tp, "t:"+tp.name, maxTH, "var(--blue)", false)).join("")}</div>` : `<div class="muted">Not enough non-Short videos in ${esc(REPORT.spanLabel)} to group into topics.</div>`}
+      ${topics.length > 6 ? `<div class="more-row">${LIM_TOPICS < topics.length ? `<button class="pill" onclick="LIM_TOPICS=${topics.length};renderView()">${esc(t("show_more"))} (${topics.length-LIM_TOPICS} ${esc(t("left"))})</button>` : ""}${LIM_TOPICS > 6 ? `<button class="pill" onclick="LIM_TOPICS=6;renderView()">${esc(t("show_less"))}</button>` : ""}</div>` : ""}
     </div>
-    ${niches.length?`<div class="panel"><h3 class="display" style="font-size:1.35rem;margin:0 0 6px">Smaller &amp; niche interests</h3><div class="muted" style="font-size:0.8rem;margin-bottom:14px">More specific pockets inside your ${esc(REPORT.spanLabel)} watch history.</div><div class="grid-3">${niches.map(n=>`<div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:13px 15px;min-width:0"><div style="display:flex;justify-content:space-between;gap:8px"><div style="font-weight:700;font-size:0.92rem">${esc(n.name)}</div><span style="color:var(--ice);font-weight:700;font-size:0.76rem;flex-shrink:0">~${n.wallH}h</span></div><div class="muted" style="font-size:0.77rem;margin:4px 0 6px">${n.plays} plays${n.topCh.length?` &bull; ${esc(n.topCh.slice(0,2).join(", "))}`:""}</div>${n.sample?`<div class="muted truncate" style="font-size:0.74rem">&ldquo;${esc(n.sample)}&rdquo;</div>`:""}</div>`).join("")}</div></div>`:""}
-    ${notInto.length?`<div class="panel"><h3 class="display" style="font-size:1.35rem;margin:0 0 6px">What you're not into</h3><div class="muted" style="font-size:0.8rem;margin-bottom:14px">Mainstream categories with under 0.5% of your non-Short plays in ${esc(REPORT.spanLabel)}.</div><div style="display:flex;flex-wrap:wrap;gap:8px">${notInto.map(x=>`<span class="sub-chip" style="padding:6px 12px;font-size:0.79rem;color:var(--ink)">${esc(x.name)} <span class="muted">(${x.share}%)</span></span>`).join("")}</div></div>`:""}
-    <div class="panel"><h3 class="display" style="font-size:1.4rem;margin:0 0 14px">Daily rhythm (${esc(REPORT.spanLabel)})</h3>
+
+    ${niches.length ? `<div class="panel"><h3 class="display" style="font-size:1.35rem;margin:0 0 6px">${esc(t("smaller_niches"))}</h3><div class="muted" style="font-size:0.8rem;margin-bottom:14px">Preset niches and recurring keyword clusters inside your ${esc(REPORT.spanLabel)} watch history.</div>
+      <div class="grid-3">${shownNiches.map(n=>renderTopicCard(n, "n:"+n.name, maxNH, "var(--ice)", true)).join("")}</div>
+      ${niches.length > 6 ? `<div class="more-row">${LIM_NICHES < niches.length ? `<button class="pill" onclick="LIM_NICHES=${niches.length};renderView()">${esc(t("show_more"))} (${niches.length-LIM_NICHES} ${esc(t("left"))})</button>` : ""}${LIM_NICHES > 6 ? `<button class="pill" onclick="LIM_NICHES=6;renderView()">${esc(t("show_less"))}</button>` : ""}</div>` : ""}
+    </div>` : ""}
+
+    ${bumpSvg ? `<div class="panel">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px">
+        <h3 class="display" style="font-size:1.35rem;margin:0">${esc(t("rank_movement"))}</h3>
+        <div class="pills">
+          <button class="pill ${BUMP_MODE==='channels'?'active':''}" onclick="BUMP_MODE='channels';renderView()">${esc(t("channels"))}</button>
+          <button class="pill ${BUMP_MODE==='artists'?'active':''}" onclick="BUMP_MODE='artists';renderView()">${esc(t("artists"))}</button>
+          <button class="pill ${BUMP_MODE==='topics'?'active':''}" onclick="BUMP_MODE='topics';renderView()">${esc(t("topics"))}</button>
+        </div>
+      </div>
+      <div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:12px;overflow-x:auto">${bumpSvg}</div>
+    </div>` : ""}
+
+    <div class="panel">
+      <h3 class="display" style="font-size:1.35rem;margin:0 0 12px">${esc(t("binges_heading"))} (${esc(REPORT.spanLabel)})</h3>
+      <div class="grid-3">
+        <div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:14px;min-width:0">
+          <div style="font-weight:700;font-size:0.86rem;margin-bottom:8px">${esc(t("top_sessions"))}</div>
+          ${bg.topSessions.length ? bg.topSessions.map(s=>`<div style="font-size:0.78rem;padding:6px 0;border-bottom:1px solid var(--border)">
+            <div style="display:flex;justify-content:space-between;gap:6px"><b style="color:var(--blue-light)">${esc(s.date)}</b><span>${s.count} vids &bull; ${s.durMin}m</span></div>
+            <div class="muted truncate" style="font-size:0.73rem">${esc(s.startHm)}-${esc(s.endHm)} &bull; ${esc(s.topCh)}</div>
+          </div>`).join("") : `<div class="muted" style="font-size:0.78rem">No multi-video sessions found.</div>`}
+        </div>
+        <div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:14px;min-width:0">
+          <div style="font-weight:700;font-size:0.86rem;margin-bottom:8px">${esc(t("day_marathons"))}</div>
+          ${bg.dayMarathons.length ? bg.dayMarathons.map(d=>`<div style="font-size:0.78rem;padding:6px 0;border-bottom:1px solid var(--border)">
+            <div style="display:flex;justify-content:space-between;gap:6px"><b style="color:var(--ice)">${esc(d.date)}</b><span>${d.count} vids &bull; ${d.hours}h</span></div>
+            <div class="muted truncate" style="font-size:0.73rem">${esc(t("top_channel"))}: ${esc(d.topCh)}</div>
+          </div>`).join("") : `<div class="muted" style="font-size:0.78rem">No marathon days found.</div>`}
+        </div>
+        <div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:14px;min-width:0">
+          <div style="font-weight:700;font-size:0.86rem;margin-bottom:8px">${esc(t("rabbit_holes"))}</div>
+          ${bg.rabbitHoles.length ? bg.rabbitHoles.map(rh=>`<div style="font-size:0.78rem;padding:6px 0;border-bottom:1px solid var(--border)">
+            <div style="display:flex;justify-content:space-between;gap:6px"><b style="color:var(--blue-light)">${esc(rh.date)}</b><span>${rh.videos} vids &bull; ${rh.distinctTopics} topics</span></div>
+            <div class="muted" style="font-size:0.72rem;margin-top:2px">${rh.chain.map(c=>esc(c.split(/[&,]/)[0].trim())).join(" &rarr; ")}</div>
+          </div>`).join("") : `<div class="muted" style="font-size:0.78rem">Need sessions with 4+ videos and 3+ topics.</div>`}
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3 class="display" style="font-size:1.35rem;margin:0 0 12px">${esc(t("content_profile"))} (${esc(REPORT.spanLabel)})</h3>
+      <div class="grid-3">
+        <div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:14px">
+          <div style="font-weight:700;font-size:0.86rem;margin-bottom:8px">${esc(t("lang_mix"))}</div>
+          ${cp.langMix.map(x=>`<div class="bar-row"><span class="bar-label">${esc(x.label)}</span><div class="bar-track"><div class="bar-fill" style="width:${x.pct}%;background:var(--ice)"></div></div><span class="bar-val">${x.pct}%</span></div>`).join("")}
+        </div>
+        <div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:14px">
+          <div style="font-weight:700;font-size:0.86rem;margin-bottom:8px">${esc(t("tod_mix"))}</div>
+          ${cp.todMix.map(x=>`<div class="bar-row"><span class="bar-label" style="width:78px;font-size:0.72rem">${esc(x.label)}</span><div class="bar-track"><div class="bar-fill" style="width:${x.pct}%;background:var(--blue-light)"></div></div><span class="bar-val" style="min-width:48px">${x.pct}%</span></div>`).join("")}
+        </div>
+        <div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:14px">
+          <div style="font-weight:700;font-size:0.86rem;margin-bottom:8px">${esc(t("ch_conc"))}</div>
+          ${cp.concentration.map(x=>`<div class="bar-row"><span class="bar-label">${esc(x.label)}</span><div class="bar-track"><div class="bar-fill" style="width:${x.pct}%;background:var(--blue)"></div></div><span class="bar-val">${x.pct}%</span></div>`).join("")}
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3 class="display" style="font-size:1.4rem;margin:0 0 6px">${esc(t("video_length"))} (${esc(REPORT.spanLabel)})</h3>
+      <div class="muted" style="font-size:0.8rem;margin-bottom:14px">Estimated from gaps between consecutive YouTube plays.</div>
+      <div class="stat-strip" style="margin-top:0;padding-top:0;border-top:none;margin-bottom:18px">
+        <div class="stat-box"><div class="stat-label">${esc(t("avg_len"))}</div><div class="stat-val" style="color:var(--blue-light)">${REPORT.avgDurMin} min</div><div class="stat-sub">${yt.total.toLocaleString()} videos counted</div></div>
+        <div class="stat-box"><div class="stat-label">${esc(t("top_bucket"))}</div><div class="stat-val" style="color:var(--ice)">${esc(REPORT.topDurBucket)}</div><div class="stat-sub">${(durBuckets[REPORT.topDurBucket]||0).toLocaleString()} ${esc(t("plays"))}</div></div>
+      </div>
+      <div class="grid-2">
+        <div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:14px">
+          <div style="font-weight:700;font-size:0.86rem;margin-bottom:8px">${esc(t("avg_over_time"))} (${SEL_YEAR==='all'&&yrTotals.length>=2?'by year':'by month'})</div>
+          ${durSeries.length ? `<div class="vbar-chart">${durSeries.map(d=>`<div class="vbar-col" title="${esc(d.full||d.label)}: ${d.avgMin} min (${d.count} ${esc(t("plays"))})">
+            <span class="vbar-top">${d.avgMin}m</span>
+            <div class="vbar-stack" style="height:${Math.max(8,Math.round(d.avgMin/maxDurMin*76))}%;background:var(--ice)"></div>
+            <span class="vbar-lbl">${esc(d.label)}</span>
+          </div>`).join("")}</div>` : `<div class="muted" style="font-size:0.8rem">No duration data available.</div>`}
+        </div>
+        <div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:14px">
+          <div style="font-weight:700;font-size:0.86rem;margin-bottom:8px">${esc(t("dur_dist"))}</div>
+          ${bOrder.map(k => {
+            const cnt = durBuckets[k]||0;
+            const pct = +(cnt / Math.max(1, yt.total) * 100).toFixed(1);
+            return `<div class="bar-row"><span class="bar-label">${k}</span><div class="bar-track"><div class="bar-fill" style="width:${cnt?Math.max(3,Math.round(cnt/maxDurCnt*100)):0}%;background:${k===REPORT.topDurBucket?'var(--ice)':'var(--blue)'}"></div></div><span class="bar-val">${pct}% <span class="muted">(${cnt})</span></span></div>`;
+          }).join("")}
+        </div>
+      </div>
+    </div>
+
+    ${showYrTrends ? `<div class="panel">
+      <h3 class="display" style="font-size:1.4rem;margin:0 0 6px">${esc(t("yearly_trends"))}</h3>
+      <div class="muted" style="font-size:0.8rem;margin-bottom:14px">Yearly hours across YouTube and YT Music, plus Shorts share over time.</div>
+      <div class="grid-2">
+        <div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:14px">
+          <div style="font-weight:700;font-size:0.86rem;margin-bottom:6px">${esc(t("yearly_hours"))}</div>
+          <div class="vbar-chart">${yrTotals.map(y=>{
+            const totPct = Math.max(8, Math.round(y.totalH/maxYrH*78));
+            const ytShare = Math.round(y.ytH / Math.max(0.1, y.totalH) * 100);
+            return `<div class="vbar-col" title="${esc(y.year)}: YouTube ${y.ytH}h, YT Music ${y.ytmH}h">
+              <span class="vbar-top">${y.totalH}h</span>
+              <div class="vbar-stack" style="height:${totPct}%">
+                <div style="height:${100-ytShare}%;background:var(--blue)"></div>
+                <div style="height:${ytShare}%;background:var(--ice)"></div>
+              </div>
+              <span class="vbar-lbl">${esc(y.year)}</span>
+            </div>`;
+          }).join("")}</div>
+          <div class="legend-row"><span><span class="legend-dot" style="background:var(--ice)"></span>YouTube</span><span><span class="legend-dot" style="background:var(--blue)"></span>YT Music</span></div>
+        </div>
+        ${REPORT.totalShortsAllYears > 0 ? `<div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:14px">
+          <div style="font-weight:700;font-size:0.86rem;margin-bottom:6px">${esc(t("shorts_vs_long"))}</div>
+          <div class="vbar-chart">${shYrs.map(s=>`<div class="vbar-col" title="${esc(s.year)}: ${s.shortsPct}% Shorts (${s.shorts}), ${s.longPct}% Long-form (${s.long})">
+            <span class="vbar-top">${s.shortsPct}%</span>
+            <div class="vbar-stack" style="height:78%">
+              <div style="height:${s.shortsPct}%;background:var(--blue-light)"></div>
+              <div style="height:${s.longPct}%;background:var(--blue-deep)"></div>
+            </div>
+            <span class="vbar-lbl">${esc(s.year)}</span>
+          </div>`).join("")}</div>
+          <div class="legend-row"><span><span class="legend-dot" style="background:var(--blue-light)"></span>Shorts %</span><span><span class="legend-dot" style="background:var(--blue-deep)"></span>Long-form %</span></div>
+        </div>` : ""}
+      </div>
+    </div>` : ""}
+
+    <div class="panel">
+      <h3 class="display" style="font-size:1.4rem;margin:0 0 6px">${esc(t("loyalty_subs"))} (${esc(REPORT.spanLabel)})</h3>
+      <div class="muted" style="font-size:0.8rem;margin-bottom:14px">How concentrated your YouTube viewing is and how it compares to your subscriptions list.</div>
+      <div class="stat-strip" style="margin-top:0;padding-top:0;border-top:none;margin-bottom:18px">
+        <div class="stat-box"><div class="stat-label">${esc(t("repeat_share"))}</div><div class="stat-val" style="color:var(--blue-light)">${loy.repeatSharePct}%</div><div class="stat-sub">${esc(loy.loyaltyLabel)} (&ge;5 ${esc(t("plays"))})</div></div>
+        <div class="stat-box"><div class="stat-label">${esc(t("top10_conc"))}</div><div class="stat-val" style="color:var(--ice)">${loy.top10Pct}%</div><div class="stat-sub">Share of plays in top 10</div></div>
+        <div class="stat-box"><div class="stat-label">${esc(t("unique_channels"))}</div><div class="stat-val">${(loy.uniqueChannels||0).toLocaleString()}</div><div class="stat-sub">${yt.total.toLocaleString()} ${esc(t("plays"))}</div></div>
+        ${sub ? `<div class="stat-box"><div class="stat-label">${esc(t("subscribed_channels"))}</div><div class="stat-val" style="color:var(--blue)">${sub.subCount}</div><div class="stat-sub">${sub.ghostSubs.length} with 0 watches</div></div>` : ""}
+      </div>
+      ${sub ? `<div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:14px">
+        <div style="font-weight:700;font-size:0.86rem;margin-bottom:8px">${esc(t("sub_vs_disc"))}</div>
+        <div class="bar-row"><span class="bar-label">Plays</span><div class="bar-track"><div class="bar-fill" style="width:${sub.subPlaysPct}%;background:var(--ice)"></div><div class="bar-fill" style="width:${Math.max(0,100-sub.subPlaysPct)}%;background:var(--blue-deep)"></div></div><span class="bar-val" style="min-width:110px">${sub.subPlaysPct}% subscribed</span></div>
+        <div class="bar-row"><span class="bar-label">Hours</span><div class="bar-track"><div class="bar-fill" style="width:${sub.subHoursPct}%;background:var(--blue-light)"></div><div class="bar-fill" style="width:${Math.max(0,100-sub.subHoursPct)}%;background:var(--blue-deep)"></div></div><span class="bar-val" style="min-width:110px">${sub.subHoursPct}% subscribed</span></div>
+        <div class="legend-row"><span><span class="legend-dot" style="background:var(--ice)"></span>Subscribed</span><span><span class="legend-dot" style="background:var(--blue-deep)"></span>Discovery / unsubscribed</span></div>
+        <div class="grid-2" style="margin-top:12px">
+          <div><div class="muted" style="font-size:0.75rem;font-weight:700;margin-bottom:5px">${esc(t("top_unsub"))}</div>${sub.topUnsub.length ? `<div style="display:flex;flex-wrap:wrap;gap:5px">${sub.topUnsub.map(u=>`<span class="sub-chip" style="color:var(--ink)">${esc(u.channel)} <span class="muted">(${u.plays})</span></span>`).join("")}</div>` : `<div class="muted" style="font-size:0.76rem">All watched channels are subscribed.</div>`}</div>
+          <div><div class="muted" style="font-size:0.75rem;font-weight:700;margin-bottom:5px">${esc(t("ghost_subs"))}</div>${sub.ghostSubs.length ? `<div style="display:flex;flex-wrap:wrap;gap:5px">${sub.ghostSubs.slice(0,12).map(g=>`<span class="sub-chip">${esc(g)}</span>`).join("")}${sub.ghostSubs.length>12?`<span class="sub-chip">+${sub.ghostSubs.length-12} more</span>`:""}</div>` : `<div class="muted" style="font-size:0.76rem">Every subscribed channel was watched.</div>`}</div>
+        </div>
+      </div>` : `<div class="muted" style="font-size:0.8rem;margin-bottom:14px">Drop a Takeout <code>.zip</code> or <code>subscriptions.csv</code> to see subscribed vs. discovery watch share and ghost subscriptions.</div>`}
+      ${SEL_YEAR === "all" && nvr.length >= 2 ? `<div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:14px">
+        <div style="font-weight:700;font-size:0.86rem;margin-bottom:6px">${esc(t("new_vs_ret"))}</div>
+        <div class="vbar-chart">${nvr.map(x=>{
+          const totPct = Math.max(10, Math.round(x.total/maxNvr*78));
+          const retPct = Math.round(x.returningCh/Math.max(1,x.total)*100);
+          return `<div class="vbar-col" title="${esc(x.year)}: ${x.newCh} new, ${x.returningCh} returning">
+            <span class="vbar-top">${x.total} ch</span>
+            <div class="vbar-stack" style="height:${totPct}%">
+              <div style="height:${100-retPct}%;background:var(--ice)"></div>
+              <div style="height:${retPct}%;background:var(--blue)"></div>
+            </div>
+            <span class="vbar-lbl">${esc(x.year)}</span>
+          </div>`;
+        }).join("")}</div>
+        <div class="legend-row"><span><span class="legend-dot" style="background:var(--ice)"></span>New</span><span><span class="legend-dot" style="background:var(--blue)"></span>Returning</span></div>
+      </div>` : ""}
+      ${(loy.mainstays?.length || loy.fadedFavorites?.length) ? `<div class="grid-2">
+        <div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:14px">
+          <div style="font-weight:700;font-size:0.85rem;margin-bottom:6px">${esc(t("mainstays"))}</div>
+          ${loy.mainstays?.length ? loy.mainstays.map(m=>`<div style="display:flex;justify-content:space-between;font-size:0.8rem;padding:4px 0;border-bottom:1px solid var(--border)"><span class="truncate">${esc(m.creator)}</span><span class="muted" style="flex-shrink:0">${m.activeYears} yrs &bull; ${m.plays} ${esc(t("plays"))}</span></div>`).join("") : `<div class="muted" style="font-size:0.78rem">Need 2+ years of data.</div>`}
+        </div>
+        <div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:14px">
+          <div style="font-weight:700;font-size:0.85rem;margin-bottom:6px">${esc(t("faded_favs"))}</div>
+          ${loy.fadedFavorites?.length ? loy.fadedFavorites.map(f=>`<div style="display:flex;justify-content:space-between;font-size:0.8rem;padding:4px 0;border-bottom:1px solid var(--border)"><span class="truncate">${esc(f.creator)}</span><span class="muted" style="flex-shrink:0">Last ${esc(f.lastYear)} &bull; ${f.plays} plays</span></div>`).join("") : `<div class="muted" style="font-size:0.78rem">None faded out in the latest year.</div>`}
+        </div>
+      </div>` : ""}
+    </div>
+
+    ${notInto.length?`<div class="panel"><h3 class="display" style="font-size:1.35rem;margin:0 0 6px">${esc(t("not_into"))}</h3><div class="muted" style="font-size:0.8rem;margin-bottom:14px">Mainstream categories with under 0.5% of your ${NO_SHORTS?'non-Short plays':'plays'} in ${esc(REPORT.spanLabel)}.</div><div style="display:flex;flex-wrap:wrap;gap:8px">${notInto.map(x=>`<span class="sub-chip" style="padding:6px 12px;font-size:0.79rem;color:var(--ink)">${esc(x.name)} <span class="muted">(${x.share}%)</span></span>`).join("")}</div></div>`:""}
+
+    <div class="panel"><h3 class="display" style="font-size:1.4rem;margin:0 0 14px">${esc(t("daily_rhythm"))} (${esc(REPORT.spanLabel)})</h3>
       <div class="stat-strip" style="margin-top:0;padding-top:0;border-top:none;margin-bottom:18px">
         <div class="stat-box"><div class="stat-label">Combined / active day</div><div class="stat-val" style="color:var(--blue-light)">${da.combDay}h</div><div class="stat-sub">${da.comb1xDay}h at 1x</div></div>
         <div class="stat-box"><div class="stat-label">YouTube / active day</div><div class="stat-val" style="color:var(--ice)">${yt.avgHDay}h</div><div class="stat-sub">${yt.avg1xHDay}h at 1x</div></div>
         <div class="stat-box"><div class="stat-label">YT Music / active day</div><div class="stat-val">${ytm.avgHDay}h</div><div class="stat-sub">${ytm.activeDays} active days</div></div>
         <div class="stat-box"><div class="stat-label">Busiest hour</div><div class="stat-val" style="color:var(--blue)">${da.peakLbl}</div></div>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(24,1fr);gap:4px;height:122px;align-items:end;margin-bottom:10px">
-        ${Array.from({length:24},(_,h)=>{
-          const yv=yt.hrs[h]||0, mv=ytm.hrs[h]||0, tot=Math.max(8,Math.round((yv+mv)/maxH*100)), yp=Math.round(yv/Math.max(1,yv+mv)*100);
-          return `<div onclick="SEL_HR=${h};renderView()" style="height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;cursor:pointer"><div style="width:100%;height:${tot}%;border-radius:4px 4px 0 0;overflow:hidden;outline:${SEL_HR===h?'2px solid var(--ink)':'none'}"><div style="height:${100-yp}%;background:var(--blue)"></div><div style="height:${yp}%;background:var(--ice)"></div></div><span style="font-size:0.65rem;color:${SEL_HR===h?'var(--ink)':'var(--muted)'};margin-top:4px">${h}</span></div>`;
-        }).join("")}
+      <div class="grid-2" style="align-items:end">
+        <div>
+          <div style="font-weight:700;font-size:0.84rem;margin-bottom:8px">${esc(t("by_hour"))}</div>
+          <div style="display:grid;grid-template-columns:repeat(24,1fr);gap:3px;height:122px;align-items:end;margin-bottom:10px">
+            ${Array.from({length:24},(_,h)=>{
+              const yv=yt.hrs[h]||0, mv=ytm.hrs[h]||0, tot=Math.max(8,Math.round((yv+mv)/maxH*100)), yp=Math.round(yv/Math.max(1,yv+mv)*100);
+              return `<div onclick="SEL_HR=${h};renderView()" style="height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;cursor:pointer"><div style="width:100%;height:${tot}%;border-radius:4px 4px 0 0;overflow:hidden;outline:${SEL_HR===h?'2px solid var(--ink)':'none'}"><div style="height:${100-yp}%;background:var(--blue)"></div><div style="height:${yp}%;background:var(--ice)"></div></div><span style="font-size:0.62rem;color:${SEL_HR===h?'var(--ink)':'var(--muted)'};margin-top:4px">${h%3===0||SEL_HR===h?h:''}</span></div>`;
+            }).join("")}
+          </div>
+          <div style="background:var(--card-2);border:1px solid var(--border);border-radius:12px;padding:9px 12px;font-size:0.8rem;display:flex;justify-content:space-between"><b>${String(SEL_HR).padStart(2,'0')}:00-${String((SEL_HR+1)%24).padStart(2,'0')}:00</b><span><b style="color:var(--ice)">YT: ${yt.hrs[SEL_HR]||0}</b> &bull; <b style="color:var(--blue-light)">Music: ${ytm.hrs[SEL_HR]||0}</b></span></div>
+        </div>
+        <div>
+          <div style="font-weight:700;font-size:0.84rem;margin-bottom:8px">${esc(t("by_weekday"))}</div>
+          <div class="vbar-chart" style="height:122px">${wdOrder.map(d=>{
+            const yv = yt.weekdayPlays?.[d]||0, mv = ytm.weekdayPlays?.[d]||0, tot = yv+mv;
+            const pct = Math.max(8, Math.round(tot/maxWd*78)), yp = Math.round(yv/Math.max(1,tot)*100);
+            return `<div class="vbar-col" title="${d}: YouTube ${yv}, YT Music ${mv}">
+              <span class="vbar-top">${tot}</span>
+              <div class="vbar-stack" style="height:${pct}%">
+                <div style="height:${100-yp}%;background:var(--blue)"></div>
+                <div style="height:${yp}%;background:var(--ice)"></div>
+              </div>
+              <span class="vbar-lbl">${d}</span>
+            </div>`;
+          }).join("")}</div>
+          <div class="legend-row" style="margin-top:10px"><span><span class="legend-dot" style="background:var(--ice)"></span>YouTube</span><span><span class="legend-dot" style="background:var(--blue)"></span>YT Music</span></div>
+        </div>
       </div>
-      <div style="background:var(--card-2);border:1px solid var(--border);border-radius:12px;padding:10px 14px;font-size:0.84rem;display:flex;justify-content:space-between"><b>${String(SEL_HR).padStart(2,'0')}:00–${String((SEL_HR+1)%24).padStart(2,'0')}:00</b><span><b style="color:var(--ice)">YouTube: ${yt.hrs[SEL_HR]||0}</b> &bull; <b style="color:var(--blue-light)">YT Music: ${ytm.hrs[SEL_HR]||0}</b></span></div>
     </div>`;
   } else if (IDX === 4) {
     const allMos = Array.from(new Set([...Object.keys(yt.mChamp),...Object.keys(ytm.mChamp)])).sort().reverse();
     const shownMos = allMos.slice(0, LIM_MOS);
-    v.innerHTML = `<div class="panel"><h2 class="display" style="font-size:1.65rem;margin:0 0 16px">Month by month (${esc(REPORT.spanLabel)})</h2>
+    v.innerHTML = auditHtml + `<div class="panel"><h2 class="display" style="font-size:1.65rem;margin:0 0 16px">${esc(t("month_by_month"))} (${esc(REPORT.spanLabel)})</h2>
       <div class="grid-4">${shownMos.map(ym=>{
-        const a=ytm.mChamp[ym], c=yt.mChamp[ym], nm=a?.top||c?.top||"—";
-        return `<div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:10px;min-width:0"><div style="display:flex;justify-content:space-between;font-size:0.76rem;margin-bottom:6px"><b style="color:var(--blue-light)">${esc(ym)}</b><span class="muted">${(a?.plays||0)+(c?.plays||0)} plays</span></div>${sleeve(nm,"",a?.vids||c?.vids||[],true,a?.top?"a:"+a.top:"")}<div class="truncate" style="font-weight:700;font-size:0.8rem;margin-top:6px">${esc(nm)}</div><div class="truncate muted" style="font-size:0.73rem">YT: <b style="color:var(--ink)">${esc(c?.top||"—")}</b></div></div>`;
+        const a=ytm.mChamp[ym], c=yt.mChamp[ym], nm=a?.top||c?.top||"-";
+        return `<div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:10px;min-width:0"><div style="display:flex;justify-content:space-between;font-size:0.76rem;margin-bottom:6px"><b style="color:var(--blue-light)">${esc(ym)}</b><span class="muted">${(a?.plays||0)+(c?.plays||0)} ${esc(t("plays"))}</span></div>${sleeve(nm,"",a?.vids||c?.vids||[],true,a?.top?"a:"+a.top:"")}<div class="truncate" style="font-weight:700;font-size:0.8rem;margin-top:6px">${esc(nm)}</div><div class="truncate muted" style="font-size:0.73rem">YT: <b style="color:var(--ink)">${esc(c?.top||"-")}</b></div></div>`;
       }).join("")}</div>
-      ${allMos.length>18?`<div class="more-row">${LIM_MOS<allMos.length?`<button class="pill" onclick="LIM_MOS=${allMos.length};renderView()">Show all ${allMos.length} months</button>`:`<button class="pill" onclick="LIM_MOS=18;renderView()">Show less</button>`}</div>`:""}
+      ${allMos.length>18?`<div class="more-row">${LIM_MOS<allMos.length?`<button class="pill" onclick="LIM_MOS=${allMos.length};renderView()">${esc(t("show_more"))} (${allMos.length-LIM_MOS} ${esc(t("left"))})</button>`:`<button class="pill" onclick="LIM_MOS=18;renderView()">${esc(t("show_less"))}</button>`}</div>`:""}
     </div>`;
   } else {
     ensureQuiz();
-    v.innerHTML = `<div class="panel" id="quiz-panel"></div>
-    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:12px 18px;margin-bottom:16px">
-      <span style="font-size:0.86rem;font-weight:600">Download 1080&times;1350 PNG share cards (${esc(REPORT.spanLabel)})</span>
-      <div style="display:flex;flex-wrap:wrap;gap:8px">
-        <button class="pill active" onclick="downloadPng('music')">Download Music PNG</button>
-        <button class="pill shorts-on" onclick="downloadPng('youtube')">Download YouTube PNG</button>
+    v.innerHTML = auditHtml + `<div class="panel" id="quiz-panel"></div>
+    <div class="no-print" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:12px 18px;margin-bottom:16px">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
+        <span style="font-size:0.86rem;font-weight:600">${esc(t("export_heading"))} (${esc(REPORT.spanLabel)})</span>
+        <select id="png-ratio" class="pill" onchange="PNG_RATIO=this.value">
+          <option value="4:5" ${PNG_RATIO==='4:5'?'selected':''}>4:5 Post (1080&times;1350)</option>
+          <option value="9:16" ${PNG_RATIO==='9:16'?'selected':''}>9:16 Story (1080&times;1920)</option>
+          <option value="16:9" ${PNG_RATIO==='16:9'?'selected':''}>16:9 Slide (1920&times;1080)</option>
+        </select>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+        <button class="pill active" onclick="downloadPng('music')">${esc(t("dl_music_png"))}</button>
+        <button class="pill shorts-on" onclick="downloadPng('youtube')">${esc(t("dl_yt_png"))}</button>
+        <button class="pill" onclick="downloadCsv()">${esc(t("export_csv"))}</button>
+        <button class="pill" onclick="downloadReportJson()">${esc(t("export_json"))}</button>
+        <button class="pill" onclick="window.print()">${esc(t("print_pdf"))}</button>
       </div>
     </div>
     <div class="share-grid">
       <div class="share-card" style="background:linear-gradient(155deg,#133658 0%,#0b1a2e 100%);color:var(--ink)">
         <div style="display:flex;justify-content:space-between;gap:14px;min-width:0"><div style="min-width:0"><div style="font-size:0.78rem;font-weight:700;color:var(--blue-light)">YouTube Music recap</div><div class="display" style="font-size:2.1rem;margin-top:4px">${esc(REPORT.spanLabel)}</div></div><div style="width:92px;flex-shrink:0">${sleeve(topA.creator,"",topA.vids,true,"a:"+topA.creator)}</div></div>
         <div class="share-cols" style="border-top:1px solid var(--border-strong);padding-top:12px">
-          <div><div style="font-size:0.74rem;font-weight:700;color:var(--muted);margin-bottom:6px">Top artists</div>${ytm.topCreators.slice(0,5).map((a,i)=>`<div class="truncate" style="font-weight:700;font-size:0.86rem">${i+1}. ${esc(a.creator)}</div>`).join("")}</div>
-          <div><div style="font-size:0.74rem;font-weight:700;color:var(--muted);margin-bottom:6px">Top tracks</div>${ytm.topItems.slice(0,5).map((s,i)=>`<div class="truncate" style="font-weight:700;font-size:0.86rem">${i+1}. ${esc(s.title)}</div>`).join("")}</div>
+          <div><div style="font-size:0.74rem;font-weight:700;color:var(--muted);margin-bottom:6px">${esc(t("artists"))}</div>${ytm.topCreators.slice(0,5).map((a,i)=>`<div class="truncate" style="font-weight:700;font-size:0.86rem">${i+1}. ${esc(a.creator)}</div>`).join("")}</div>
+          <div><div style="font-size:0.74rem;font-weight:700;color:var(--muted);margin-bottom:6px">${esc(t("most_played_songs"))}</div>${ytm.topItems.slice(0,5).map((s,i)=>`<div class="truncate" style="font-weight:700;font-size:0.86rem">${i+1}. ${esc(s.title)}</div>`).join("")}</div>
         </div>
-        <div style="border-top:1px solid var(--border-strong);padding-top:12px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px"><div><div style="font-size:0.74rem;font-weight:700;color:var(--muted)">Listening time</div><div class="display" style="font-size:1.85rem">${Math.round(ytm.wallH*60).toLocaleString()} min</div></div><div class="muted" style="font-weight:700;font-size:0.82rem">~${ytm.avgHDay}h/day &bull; ${ytm.total.toLocaleString()} plays</div></div>
+        <div style="border-top:1px solid var(--border-strong);padding-top:12px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px"><div><div style="font-size:0.74rem;font-weight:700;color:var(--muted)">${esc(t("listening_time"))}</div><div class="display" style="font-size:1.85rem">${Math.round(ytm.wallH*60).toLocaleString()} min</div></div><div class="muted" style="font-weight:700;font-size:0.82rem">~${ytm.avgHDay}h/day &bull; ${ytm.total.toLocaleString()} ${esc(t("plays"))}</div></div>
       </div>
       <div class="share-card" style="background:var(--card);color:var(--ink);border-top:4px solid var(--ice)">
         <div style="display:flex;justify-content:space-between;gap:14px;min-width:0"><div style="min-width:0"><div style="font-size:0.78rem;font-weight:700;color:var(--ice)">YouTube ${NO_SHORTS?'(no Shorts)':'(all videos)'}</div><div class="display" style="font-size:2.1rem;margin-top:4px">${esc(REPORT.spanLabel)}</div></div><div style="width:120px;flex-shrink:0">${sleeve(topC.creator,"",topC.vids,false)}</div></div>
         <div class="share-cols" style="border-top:1px solid var(--border);padding-top:12px">
-          <div><div style="font-size:0.74rem;font-weight:700;color:var(--muted);margin-bottom:6px">Top channels</div>${yt.topCreators.slice(0,5).map((c,i)=>`<div class="truncate" style="font-weight:700;font-size:0.86rem">${i+1}. ${esc(c.creator)}</div>`).join("")}</div>
-          <div><div style="font-size:0.74rem;font-weight:700;color:var(--muted);margin-bottom:6px">${topics.length?'Top topics':'More channels'}</div>${(topics.length?topics.slice(0,5).map((t,i)=>`<div class="truncate" style="font-weight:700;font-size:0.86rem">${i+1}. ${esc(t.name)}</div>`):yt.topCreators.slice(5,10).map((c,i)=>`<div class="truncate" style="font-weight:700;font-size:0.86rem">${i+6}. ${esc(c.creator)}</div>`)).join("")}</div>
+          <div><div style="font-size:0.74rem;font-weight:700;color:var(--muted);margin-bottom:6px">${esc(t("channels"))}</div>${yt.topCreators.slice(0,5).map((c,i)=>`<div class="truncate" style="font-weight:700;font-size:0.86rem">${i+1}. ${esc(c.creator)}</div>`).join("")}</div>
+          <div><div style="font-size:0.74rem;font-weight:700;color:var(--muted);margin-bottom:6px">${topics.length?esc(t("topics")):esc(t("channels"))}</div>${(topics.length?topics.slice(0,5).map((tp,i)=>`<div class="truncate" style="font-weight:700;font-size:0.86rem">${i+1}. ${esc(tp.name)}</div>`):yt.topCreators.slice(5,10).map((c,i)=>`<div class="truncate" style="font-weight:700;font-size:0.86rem">${i+6}. ${esc(c.creator)}</div>`)).join("")}</div>
         </div>
-        <div style="border-top:1px solid var(--border);padding-top:12px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px"><div><div style="font-size:0.74rem;font-weight:700;color:var(--muted)">1x video hours</div><div class="display" style="font-size:1.85rem">${yt.rawH} hrs</div></div><div class="muted" style="font-weight:700;font-size:0.82rem">~${yt.avgHDay}h/day &bull; +${yt.savedH}h saved</div></div>
+        <div style="border-top:1px solid var(--border);padding-top:12px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px"><div><div style="font-size:0.74rem;font-weight:700;color:var(--muted)">${esc(t("video_hours_1x"))}</div><div class="display" style="font-size:1.85rem">${yt.rawH} hrs</div></div><div class="muted" style="font-weight:700;font-size:0.82rem">~${yt.avgHDay}h/day &bull; +${yt.savedH}h saved</div></div>
       </div>
     </div>`;
     renderQuizOnly();
@@ -896,22 +2507,107 @@ async function handleFiles(fileList) {
   const st = document.getElementById("status");
   st.textContent = "Reading locally...";
   try {
-    let watch = [];
+    const watchMap = new Map();
+    const searchMap = new Map();
+    const subsMap = new Map();
+    const idMap = new Map();
+    const plMap = new Map();
+    let liveChatMessages = 0;
+    let sourceCount = 0;
+
+    const addWatch = arr => {
+      if (!Array.isArray(arr) || !arr.length) return;
+      for (const x of arr) {
+        if (!x || typeof x !== "object") continue;
+        const k = `${x.header||""}|${x.time||""}|${x.titleUrl||""}||${x.title||""}`;
+        if (!watchMap.has(k)) watchMap.set(k, x);
+      }
+    };
+    const addSearches = arr => {
+      if (!Array.isArray(arr) || !arr.length) return;
+      for (const s of arr) {
+        if (!s || typeof s !== "object") continue;
+        const k = `${s.header||""}|${s.time||""}|${s.title||s.query||""}`;
+        if (!searchMap.has(k)) searchMap.set(k, s);
+      }
+    };
+    const ingestCsv = (nameLow, txt) => {
+      const rows = parseCsv(txt);
+      if (!rows.length) return;
+      if (nameLow.includes("subscriptions.csv") || nameLow.includes("abonnements.csv") || nameLow.includes("subskrypcje.csv") || nameLow.includes("suscripciones.csv") || nameLow.includes("abbonamenti.csv") || nameLow.includes("inscrições.csv")) {
+        for (const s of parseSubsRows(rows)) {
+          const sk = (s.id || s.title || "").toLowerCase();
+          if (sk && !subsMap.has(sk)) subsMap.set(sk, s);
+        }
+      } else if (nameLow.includes("playlists.csv") || nameLow.includes("playlist.csv")) {
+        for (const r of rows) {
+          const vis = getCsvField(r, /visibility|sichtbarkeit|widoczność|visibilité/i);
+          if (/private|privat|prywatn|privé|privado/i.test(vis)) {
+            const title = getCsvField(r, /title|titel|tytuł|titre/i, 1) || "Untitled";
+            const pk = title.toLowerCase();
+            if (!plMap.has(pk)) plMap.set(pk, title);
+          }
+        }
+      } else if (nameLow.includes("live chats.csv") || nameLow.includes("live-chats.csv") || nameLow.includes("livechats.csv") || nameLow.includes("czaty na żywo.csv")) {
+        liveChatMessages += rows.length;
+      } else if ((nameLow.includes("channel.csv") || nameLow.includes("channels.csv") || nameLow.includes("kanäle.csv") || nameLow.includes("kanały.csv")) && !nameLow.includes("channel urls")) {
+        for (const r of rows) {
+          const id = getCsvField(r, /channel\s*id|kanal.?id/i, 0);
+          const title = getCsvField(r, /channel\s*title|kanaltitel|title/i, 1);
+          const ik = `${id}|${title}`.toLowerCase();
+          if ((id || title) && !idMap.has(ik)) idMap.set(ik, { id, title });
+        }
+      }
+    };
+
     for (const f of fileList) {
       const low = f.name.toLowerCase();
+      let hadData = false;
       if (low.endsWith(".zip")) {
         const entries = await readZipEntries(await f.arrayBuffer());
         for (const [en, txt] of Object.entries(entries)) {
           const el = en.toLowerCase();
-          if (el.includes("watch-history.json") || el.includes("wiedergabeverlauf.json") || el.includes("historia oglądania.json")) watch = JSON.parse(txt);
-          else if ((el.includes("watch-history.html") || el.includes("wiedergabeverlauf.html")) && !watch.length) watch = parseTakeoutHtmlInBrowser(txt);
+          if (el.includes("watch-history.json") || el.includes("wiedergabeverlauf.json") || el.includes("historia oglądania.json")) {
+            addWatch(JSON.parse(txt)); hadData = true;
+          } else if (el.includes("watch-history.html") || el.includes("wiedergabeverlauf.html")) {
+            const parsed = parseTakeoutHtmlInBrowser(txt);
+            if (parsed.length) { addWatch(parsed); hadData = true; }
+          } else if (el.includes("search-history.json") || el.includes("suchverlauf.json") || el.includes("historia wyszukiwania.json")) {
+            try { addSearches(JSON.parse(txt)); hadData = true; } catch (_) {}
+          } else if (el.includes("search-history.html") || el.includes("suchverlauf.html")) {
+            const parsed = parseSearchHtmlInBrowser(txt);
+            if (parsed.length) { addSearches(parsed); hadData = true; }
+          } else if (el.endsWith(".csv")) {
+            ingestCsv(el, txt); hadData = true;
+          }
         }
-      } else if (low.endsWith(".json")) watch = JSON.parse(await f.text());
-      else if (low.endsWith(".html")) watch = parseTakeoutHtmlInBrowser(await f.text());
+      } else if (low.endsWith(".json")) {
+        const parsed = JSON.parse(await f.text());
+        if (low.includes("search") || low.includes("suchverlauf") || low.includes("wyszukiwania")) { addSearches(parsed); hadData = true; }
+        else if (Array.isArray(parsed)) { addWatch(parsed); hadData = true; }
+      } else if (low.endsWith(".html")) {
+        const txt = await f.text();
+        if (low.includes("search") || low.includes("suchverlauf")) { addSearches(parseSearchHtmlInBrowser(txt)); hadData = true; }
+        else { addWatch(parseTakeoutHtmlInBrowser(txt)); hadData = true; }
+      } else if (low.endsWith(".csv")) {
+        ingestCsv(low, await f.text()); hadData = true;
+      }
+      if (hadData) sourceCount++;
     }
+    const watch = Array.from(watchMap.values());
     if (!watch.length) throw new Error("No watch-history entries found.");
-    RAW_WATCH = watch; SEL_YEAR = "all"; resetQuiz();
-    st.textContent = `Loaded ${watch.length.toLocaleString()} records locally.`;
+    RAW_WATCH = watch;
+    RAW_SUBS = Array.from(subsMap.values());
+    RAW_SEARCHES = Array.from(searchMap.values());
+    RAW_PRIVACY = { channelIdentities: Array.from(idMap.values()), privatePlaylists: Array.from(plMap.values()), liveChatMessages };
+    SOURCE_COUNT = sourceCount;
+    SEL_YEAR = "all"; EXPANDED_TOPICS.clear(); LIM_TOPICS = 6; LIM_NICHES = 6; resetQuiz();
+    const extras = [];
+    if (sourceCount > 1) extras.push(`${sourceCount} merged files`);
+    if (RAW_SUBS.length) extras.push(`${RAW_SUBS.length} subs`);
+    if (RAW_SEARCHES.length) extras.push(`${RAW_SEARCHES.length} searches`);
+    if (RAW_PRIVACY.privatePlaylists.length) extras.push(`${RAW_PRIVACY.privatePlaylists.length} private playlists`);
+    st.textContent = `Loaded ${watch.length.toLocaleString()} deduplicated records locally${extras.length ? ` (${extras.join(", ")})` : ""}.`;
     recompute();
   } catch (e) { st.textContent = `Error: ${e.message}`; }
 }
@@ -924,58 +2620,501 @@ function downloadSanitized() {
   a.download = "watch-history-sanitized.json"; a.click();
 }
 
+function csvEsc(v) {
+  const s = String(v ?? "");
+  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+function downloadCsv() {
+  if (!REPORT) return;
+  const rows = [["category", "rank", "name", "secondary", "plays", "hours_or_share"]];
+  REPORT.yt.topCreators.forEach((c, i) => rows.push(["channel", i+1, c.creator, `${c.unique} videos`, c.plays, c.wallH]));
+  REPORT.ytm.topCreators.forEach((a, i) => rows.push(["artist", i+1, a.creator, `${a.unique} tracks`, a.plays, a.wallH]));
+  REPORT.ytm.topItems.forEach((s, i) => rows.push(["song", i+1, s.title, s.creator || "", s.plays, ""]));
+  REPORT.majorInterests.forEach((tp, i) => rows.push(["topic", i+1, tp.name, `${tp.firstYear}-${tp.lastYear}`, tp.plays, tp.share]));
+  const csv = rows.map(r => r.map(csvEsc).join(",")).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  a.download = `yt-rewind-${SEL_YEAR}.csv`; a.click();
+}
+
+function buildExportJson() {
+  if (!REPORT) return null;
+  return {
+    meta: {
+      generator: "yt-takeout-rewind-web",
+      version: "0.7.0",
+      span: REPORT.spanLabel,
+      year_filter: SEL_YEAR,
+      exclude_shorts: NO_SHORTS,
+      sources_merged: SOURCE_COUNT || 1
+    },
+    summary: {
+      youtube_wall_hours: REPORT.yt.wallH,
+      youtube_1x_hours: REPORT.yt.rawH,
+      ytm_hours: REPORT.ytm.wallH,
+      avg_hours_per_active_day: REPORT.da.combDay,
+      peak_hour: REPORT.da.peakLbl,
+      avg_video_minutes: REPORT.avgDurMin
+    },
+    youtube: {
+      total_plays: REPORT.yt.total,
+      top_channels: REPORT.yt.topCreators.slice(0, 30).map(c => ({ channel: c.creator, plays: c.plays, hours: c.wallH, unique: c.unique }))
+    },
+    youtube_music: {
+      total_plays: REPORT.ytm.total,
+      top_artists: REPORT.ytm.topCreators.slice(0, 30).map(a => ({ artist: a.creator, plays: a.plays, hours: a.wallH, unique: a.unique })),
+      top_songs: REPORT.ytm.topItems.slice(0, 30).map(s => ({ title: s.title, artist: s.creator, plays: s.plays }))
+    },
+    major_interests: REPORT.majorInterests.map(tp => ({ name: tp.name, plays: tp.plays, hours: tp.wallH, share: tp.share, first_year: tp.firstYear, last_year: tp.lastYear })),
+    niche_interests: REPORT.nicheInterests.map(n => ({ name: n.name, plays: n.plays, hours: n.wallH, source: n.source })),
+    yearly_totals: REPORT.yearlyTotals,
+    shorts_by_year: REPORT.shortsByYear,
+    loyalty: {
+      repeat_share_pct: REPORT.loyalty.repeatSharePct,
+      label: REPORT.loyalty.loyaltyLabel,
+      top10_pct: REPORT.loyalty.top10Pct,
+      unique_channels: REPORT.loyalty.uniqueChannels
+    },
+    content_profile: REPORT.contentProfile,
+    binges: REPORT.binges
+  };
+}
+
+function downloadReportJson() {
+  const payload = buildExportJson();
+  if (!payload) return;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
+  a.download = `yt-rewind-${SEL_YEAR}.json`; a.click();
+}
+
+function extractBlendProfile(raw, label="Friend") {
+  if (!raw || typeof raw !== "object") return { label, artists: [], channels: [], topics: [] };
+  // Case 1: exported yt-rewind JSON
+  if (raw.youtube?.top_channels || raw.youtube_music?.top_artists || raw.major_interests) {
+    return {
+      label: raw.meta?.label || label,
+      artists: (raw.youtube_music?.top_artists || []).map(x => typeof x === "string" ? x : (x.artist || x.creator || x.name)).filter(Boolean),
+      channels: (raw.youtube?.top_channels || []).map(x => typeof x === "string" ? x : (x.channel || x.creator || x.name)).filter(Boolean),
+      topics: (raw.major_interests || []).map(x => typeof x === "string" ? x : x.name).filter(Boolean)
+    };
+  }
+  // Case 2: raw watch-history JSON array
+  if (Array.isArray(raw)) {
+    const chC = {}, artC = {}, tpC = {};
+    for (const x of raw) {
+      if ((x.details||[]).some(d=>(d.name||"").includes("Google Ads"))) continue;
+      const url = x.titleUrl || "";
+      const [kind, ct] = classify(x.title, url);
+      if (kind === "post") continue;
+      const ch = x.subtitles?.[0]?.name || null;
+      if (x.header === "YouTube Music" || url.includes("music.youtube.com")) {
+        const art = ch ? ch.replace(/\s+Official\s*-\s*Topic$/i,"").replace(/\s*-\s*Topic$/i,"").replace(/\s+VEVO$/i,"").trim() : null;
+        if (art) artC[art] = (artC[art] || 0) + 1;
+      } else {
+        if (ch) chC[ch] = (chC[ch] || 0) + 1;
+        const txt = `${ct} ${ch||""}`;
+        for (const [nm, rx] of TOPICS) if (rx.test(txt)) tpC[nm] = (tpC[nm] || 0) + 1;
+      }
+    }
+    return {
+      label,
+      artists: Object.entries(artC).sort((a,b)=>b[1]-a[1]).slice(0,30).map(x=>x[0]),
+      channels: Object.entries(chC).sort((a,b)=>b[1]-a[1]).slice(0,30).map(x=>x[0]),
+      topics: Object.entries(tpC).sort((a,b)=>b[1]-a[1]).slice(0,12).map(x=>x[0])
+    };
+  }
+  return { label, artists: [], channels: [], topics: [] };
+}
+
+function jaccardCompare(arrA, arrB) {
+  const normMap = arr => {
+    const m = new Map();
+    for (const v of arr || []) {
+      const k = String(v || "").trim().toLowerCase();
+      if (k && !m.has(k)) m.set(k, String(v).trim());
+    }
+    return m;
+  };
+  const mA = normMap(arrA), mB = normMap(arrB);
+  const shared = [], onlyA = [], onlyB = [];
+  for (const [k, v] of mA.entries()) { if (mB.has(k)) shared.push(v); else onlyA.push(v); }
+  for (const [k, v] of mB.entries()) { if (!mA.has(k)) onlyB.push(v); }
+  const union = shared.length + onlyA.length + onlyB.length;
+  return { shared, onlyA, onlyB, score: union ? (shared.length / union) : 0 };
+}
+
+function computeBlend(friendProfile) {
+  if (!REPORT) return null;
+  const meArtists = REPORT.ytm.topCreators.slice(0, 30).map(x => x.creator);
+  const meChannels = REPORT.yt.topCreators.slice(0, 30).map(x => x.creator);
+  const meTopics = REPORT.majorInterests.slice(0, 12).map(x => x.name);
+  const art = jaccardCompare(meArtists, friendProfile.artists);
+  const ch = jaccardCompare(meChannels, friendProfile.channels);
+  const tp = jaccardCompare(meTopics, friendProfile.topics);
+  const weights = [];
+  if (meArtists.length || friendProfile.artists.length) weights.push([art.score, 0.35]);
+  if (meChannels.length || friendProfile.channels.length) weights.push([ch.score, 0.40]);
+  if (meTopics.length || friendProfile.topics.length) weights.push([tp.score, 0.25]);
+  const wSum = weights.reduce((a,[,w])=>a+w, 0) || 1;
+  const pct = Math.min(100, Math.round(weights.reduce((a,[s,w])=>a+s*w, 0) / wSum * 100));
+  return { friendLabel: friendProfile.label || "Friend", overlapPct: pct, art, ch, tp };
+}
+
+function loadSampleFriend() {
+  const sample = {
+    label: "Sample Friend",
+    artists: ["Khruangbin", "Nujabes", "Radiohead", "Daft Punk", "Tame Impala", "Boards of Canada", "Tycho"],
+    channels: ["Veritasium", "3Blue1Brown", "Not Just Bikes", "Astrum", "Kurzgesagt", "Numberphile", "Mark Rober"],
+    topics: ["Software, AI & Tech", "Science & Math", "Engineering & Hardware", "Travel, Food & Languages", "Film, Stories & Culture"]
+  };
+  BLEND_DATA = computeBlend(sample);
+  renderBlendModal();
+}
+
+async function handleBlendFile(file) {
+  if (!file) return;
+  try {
+    const low = file.name.toLowerCase();
+    let parsed = null;
+    if (low.endsWith(".zip")) {
+      const entries = await readZipEntries(await file.arrayBuffer());
+      for (const [en, txt] of Object.entries(entries)) {
+        const el = en.toLowerCase();
+        if (el.includes("watch-history.json") || el.includes("wiedergabeverlauf.json") || el.includes("historia oglądania.json")) {
+          parsed = JSON.parse(txt); break;
+        } else if (el.includes("watch-history.html") && !parsed) {
+          parsed = parseTakeoutHtmlInBrowser(txt);
+        }
+      }
+    } else if (low.endsWith(".json")) {
+      parsed = JSON.parse(await file.text());
+    } else if (low.endsWith(".html")) {
+      parsed = parseTakeoutHtmlInBrowser(await file.text());
+    }
+    if (!parsed) throw new Error("No valid JSON or watch history found.");
+    const label = file.name.replace(/\.(zip|json|html)$/i, "");
+    BLEND_DATA = computeBlend(extractBlendProfile(parsed, label));
+    renderBlendModal();
+  } catch (e) {
+    const errEl = document.getElementById("blend-err");
+    if (errEl) errEl.textContent = `Error: ${e.message}`;
+  }
+}
+
+function renderBlendModal() {
+  const m = document.getElementById("modal");
+  if (!m) return;
+  const b = BLEND_DATA;
+  const chips = (arr, hi=false) => arr.length
+    ? `<div style="display:flex;flex-wrap:wrap;gap:5px">${arr.slice(0,10).map(x=>`<span class="sub-chip" style="${hi?'color:var(--ice);border-color:rgba(100,210,232,0.35)':'color:var(--ink)'}">${esc(x)}</span>`).join("")}</div>`
+    : `<div class="muted" style="font-size:0.75rem">${esc(t("no_matches"))}</div>`;
+  m.innerHTML = `<div onclick="event.stopPropagation()" style="max-width:680px;width:100%;max-height:88vh;overflow-y:auto;background:var(--card);border:1px solid var(--border-strong);border-radius:20px;padding:22px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px">
+      <div>
+        <h3 class="display" style="font-size:1.4rem;margin:0">${esc(t("blend_title"))}</h3>
+        <div class="muted" style="font-size:0.82rem;margin-top:3px">${esc(t("blend_desc"))}</div>
+      </div>
+      <button class="pill" onclick="document.getElementById('modal').style.display='none'" aria-label="${esc(t("close"))}">&times;</button>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px">
+      <label class="pill active" style="display:inline-flex">
+        ${esc(t("blend_pick"))}
+        <input type="file" accept=".json,.zip,.html" style="display:none" onchange="handleBlendFile(this.files[0])" />
+      </label>
+      <button class="pill" onclick="loadSampleFriend()">${esc(t("blend_sample"))}</button>
+    </div>
+    <div id="blend-err" class="muted" style="font-size:0.78rem;margin-bottom:8px"></div>
+    ${b ? `<div style="background:linear-gradient(135deg,#133658 0%,#111622 100%);border:1px solid var(--border-strong);border-radius:16px;padding:16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <div>
+        <div class="muted" style="font-size:0.76rem;font-weight:700">${esc(t("overlap_score"))} vs. ${esc(b.friendLabel)}</div>
+        <div class="display" style="font-size:2.4rem;color:var(--ice)">${b.overlapPct}%</div>
+      </div>
+      <div class="muted" style="font-size:0.8rem;text-align:right">
+        ${esc(t("shared_artists"))}: <b style="color:var(--ink)">${b.art.shared.length}</b><br/>
+        ${esc(t("shared_channels"))}: <b style="color:var(--ink)">${b.ch.shared.length}</b><br/>
+        ${esc(t("shared_topics"))}: <b style="color:var(--ink)">${b.tp.shared.length}</b>
+      </div>
+    </div>
+    <div class="blend-cols">
+      <div class="blend-box"><div style="font-weight:700;font-size:0.82rem;margin-bottom:6px">${esc(t("shared_artists"))}</div>${chips(b.art.shared, true)}</div>
+      <div class="blend-box"><div style="font-weight:700;font-size:0.82rem;margin-bottom:6px">${esc(t("shared_channels"))}</div>${chips(b.ch.shared, true)}</div>
+      <div class="blend-box"><div style="font-weight:700;font-size:0.82rem;margin-bottom:6px">${esc(t("shared_topics"))}</div>${chips(b.tp.shared, true)}</div>
+    </div>
+    <div class="blend-cols">
+      <div class="blend-box"><div style="font-weight:700;font-size:0.82rem;margin-bottom:6px">${esc(t("unique_you"))} (${esc(t("channels"))})</div>${chips(b.ch.onlyA)}</div>
+      <div class="blend-box"><div style="font-weight:700;font-size:0.82rem;margin-bottom:6px">${esc(t("unique_friend"))} (${esc(t("channels"))})</div>${chips(b.ch.onlyB)}</div>
+    </div>` : ""}
+  </div>`;
+  m.style.display = "flex";
+}
+
+function openBlendModal() {
+  if (!REPORT) return;
+  renderBlendModal();
+}
+
 function downloadPng(kind) {
   if (!REPORT) return;
   const yt = REPORT.yt, ytm = REPORT.ytm, isM = kind === "music", topics = REPORT.majorInterests;
-  const c = document.createElement("canvas"); c.width = 1080; c.height = 1350;
+  const dims = PNG_RATIO === "9:16" ? [1080, 1920] : (PNG_RATIO === "16:9" ? [1920, 1080] : [1080, 1350]);
+  const W = dims[0], H = dims[1];
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
   const x = c.getContext("2d");
   if (isM) {
-    const g = x.createLinearGradient(0,0,1080,1350); g.addColorStop(0,"#123456"); g.addColorStop(1,"#0b1a2e");
-    x.fillStyle = g; x.fillRect(0,0,1080,1350); x.fillStyle = "#3b9ae1"; x.fillRect(0,0,1080,14);
+    const g = x.createLinearGradient(0,0,W,H); g.addColorStop(0,"#123456"); g.addColorStop(1,"#0b1a2e");
+    x.fillStyle = g; x.fillRect(0,0,W,H); x.fillStyle = "#3b9ae1"; x.fillRect(0,0,W,14);
   } else {
-    x.fillStyle = "#111622"; x.fillRect(0,0,1080,1350); x.fillStyle = "#64d2e8"; x.fillRect(0,0,1080,14);
+    x.fillStyle = "#111622"; x.fillRect(0,0,W,H); x.fillStyle = "#64d2e8"; x.fillRect(0,0,W,14);
   }
   const fg = "#edf2f8", sub = "rgba(237,242,248,0.68)", rule = "rgba(148,192,240,0.2)";
-  const pad = 72, colW = 440, col2X = 568;
-  x.fillStyle = isM ? "#7cc4fa" : "#64d2e8"; x.font = "700 26px Inter,system-ui,sans-serif";
-  x.fillText(fitText(x, isM ? "YouTube Music recap" : `YouTube recap ${NO_SHORTS?'(no Shorts)':'(all videos)'}`, 936), pad, 108, 936);
-  x.fillStyle = fg; x.font = "800 92px Inter,system-ui,sans-serif";
-  x.fillText(fitText(x, REPORT.spanLabel, 936), pad, 212, 936);
-  x.strokeStyle = rule; x.lineWidth = 2; x.beginPath(); x.moveTo(pad,336); x.lineTo(1080-pad,336); x.stroke();
-  x.fillStyle = sub; x.font = "700 22px Inter,system-ui,sans-serif";
-  x.fillText(isM ? "Top artists" : "Top channels", pad, 388, colW);
-  x.fillText(isM ? "Top tracks" : (topics.length?"Top topics":"More channels"), col2X, 388, colW);
+  const pad = W >= 1600 ? 88 : 72;
+  const innerW = W - pad * 2;
+  const wide = W > H;
+  const colW = wide ? Math.floor((innerW - 80) / 2) : Math.floor((innerW - 56) / 2);
+  const col2X = pad + colW + (wide ? 80 : 56);
+  const headerY = wide ? 96 : 112;
+  const titleY = wide ? 196 : 218;
+  const topRuleY = wide ? 250 : (H >= 1800 ? 410 : 336);
+  const colHdrY = topRuleY + 56;
+  const rowStep = wide ? 64 : (H >= 1800 ? 96 : 72);
+  const listStartY = colHdrY + 64;
+  const botRuleY = listStartY + 5 * rowStep + (wide ? 24 : 52);
+  x.fillStyle = isM ? "#7cc4fa" : "#64d2e8"; x.font = "700 28px Inter,system-ui,sans-serif";
+  x.fillText(fitText(x, isM ? "YouTube Music recap" : `YouTube recap ${NO_SHORTS?'(no Shorts)':'(all videos)'}`, innerW), pad, headerY, innerW);
+  x.fillStyle = fg; x.font = `800 ${wide?84:96}px Inter,system-ui,sans-serif`;
+  x.fillText(fitText(x, REPORT.spanLabel, innerW), pad, titleY, innerW);
+  x.strokeStyle = rule; x.lineWidth = 2; x.beginPath(); x.moveTo(pad,topRuleY); x.lineTo(W-pad,topRuleY); x.stroke();
+  x.fillStyle = sub; x.font = "700 24px Inter,system-ui,sans-serif";
+  x.fillText(isM ? t("top_artist") + " / " + t("artists") : t("channels"), pad, colHdrY, colW);
+  x.fillText(isM ? t("most_played_songs") : (topics.length?t("topics"):t("channels")), col2X, colHdrY, colW);
   const c1 = (isM ? ytm.topCreators : yt.topCreators).slice(0,5).map(i=>i.creator);
-  const c2 = isM ? ytm.topItems.slice(0,5).map(i=>i.title) : (topics.length?topics.slice(0,5).map(t=>t.name):yt.topCreators.slice(5,10).map(i=>i.creator));
-  x.fillStyle = fg; x.font = "700 30px Inter,system-ui,sans-serif";
-  c1.forEach((t,i)=>x.fillText(fitText(x,`${i+1}. ${t}`,colW), pad, 452+i*72, colW));
-  c2.forEach((t,i)=>x.fillText(fitText(x,`${i+1}. ${t}`,colW), col2X, 452+i*72, colW));
-  x.beginPath(); x.moveTo(pad,860); x.lineTo(1080-pad,860); x.stroke();
-  x.fillStyle = sub; x.font = "700 22px Inter,system-ui,sans-serif";
-  x.fillText(isM ? "Listening time" : "1x video content", pad, 920, 936);
-  x.fillStyle = fg; x.font = "800 78px Inter,system-ui,sans-serif";
-  x.fillText(fitText(x, isM ? `${Math.round(ytm.wallH*60).toLocaleString()} min` : `${yt.rawH} hrs`, 936), pad, 1008, 936);
+  const c2 = isM ? ytm.topItems.slice(0,5).map(i=>i.title) : (topics.length?topics.slice(0,5).map(tp=>tp.name):yt.topCreators.slice(5,10).map(i=>i.creator));
+  x.fillStyle = fg; x.font = `700 ${wide?32:30}px Inter,system-ui,sans-serif`;
+  c1.forEach((txt,i)=>x.fillText(fitText(x,`${i+1}. ${txt}`,colW), pad, listStartY+i*rowStep, colW));
+  c2.forEach((txt,i)=>x.fillText(fitText(x,`${i+1}. ${txt}`,colW), col2X, listStartY+i*rowStep, colW));
+  x.beginPath(); x.moveTo(pad,botRuleY); x.lineTo(W-pad,botRuleY); x.stroke();
+  x.fillStyle = sub; x.font = "700 24px Inter,system-ui,sans-serif";
+  x.fillText(isM ? t("listening_time") : t("video_hours_1x"), pad, botRuleY + 60, innerW);
+  x.fillStyle = fg; x.font = `800 ${wide?72:82}px Inter,system-ui,sans-serif`;
+  x.fillText(fitText(x, isM ? `${Math.round(ytm.wallH*60).toLocaleString()} min` : `${yt.rawH} hrs`, innerW), pad, botRuleY + 148, innerW);
   x.font = "600 28px Inter,system-ui,sans-serif";
-  x.fillText(fitText(x, isM ? `${ytm.total.toLocaleString()} tracks, ~${ytm.avgHDay}h per active day` : `${yt.wallH}h watched (+${yt.savedH}h saved), ~${yt.avgHDay}h per active day`, 936), pad, 1066, 936);
-  if (topics[0]) { x.fillStyle = sub; x.font = "600 24px Inter,system-ui,sans-serif"; x.fillText(fitText(x, `Top topic: ${topics[0].name}`, 936), pad, 1138, 936); }
-  const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.download = `wrapped-${kind}-${SEL_YEAR}.png`; a.click();
+  x.fillText(fitText(x, isM ? `${ytm.total.toLocaleString()} ${t("plays")}, ~${ytm.avgHDay}h/day` : `${yt.wallH}h watched (+${yt.savedH}h saved), ~${yt.avgHDay}h/day`, innerW), pad, botRuleY + 208, innerW);
+  if (topics[0]) { x.fillStyle = sub; x.font = "600 24px Inter,system-ui,sans-serif"; x.fillText(fitText(x, `${topics[0].name}`, innerW), pad, Math.min(H - 54, botRuleY + 266), innerW); }
+  const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.download = `wrapped-${kind}-${SEL_YEAR}-${PNG_RATIO.replace(":","x")}.png`; a.click();
 }
 
 function loadDemo() {
   const watch = [];
-  const start = new Date("2024-03-01T09:00:00Z").getTime();
-  const chs = [["Veritasium","JsBZOcqZerk","Science Physics Experiment"],["MIT OpenCourseWare","Y_Ac6KiQ1t0","Linear Algebra Lecture"],["Simplicissimus","iCf62MnNYuU","History Documentary Essay"],["Fireship","YrHsw4Oja7w","Rust Coding Software Guide"]];
-  const arts = [["Lorna Shore - Topic","ip5JHn2jONY","To the Hellfire"],["Orbit Culture - Topic","lkJ837kvw5M","North Star of Nija"],["Imminence - Topic","M9hoDCC4AoE","The Black"],["Draconian - Topic","mkdBmizyQfE","Sorrow of Sophia"]];
-  for (let d=0; d<360; d++) {
-    const t = start + d*86400000;
-    const [c, cv, title] = chs[d%chs.length];
-    watch.push({header:"YouTube",title:`Watched ${title} #${d%9}`,titleUrl:`https://www.youtube.com/watch?v=${cv}`,subtitles:[{name:c}],time:new Date(t).toISOString()});
-    for (let s=0; s<4; s++) {
-      const [a, av, tr] = arts[(d+s)%arts.length];
-      watch.push({header:"YouTube Music",title:`Watched ${tr}`,titleUrl:`https://music.youtube.com/watch?v=${av}`,subtitles:[{name:a}],time:new Date(t+28800000+s*240000).toISOString()});
+  const subUrl = id => `https://www.youtube.com/channel/${id}`;
+  // Channels spanning 2023-2025: mainstays, faded favorites, new additions, unsubscribed
+  const mainstays = [
+    ["Veritasium", "UCdemoVeritasium", "H1", [
+      "The Physics of Turbulent Water",
+      "Why Bridges Collapse Under Resonance",
+      "Quantum Tunneling and Entropy Explained",
+      "Deep Glacier Drilling Reveals Ancient Climate"
+    ]],
+    ["3Blue1Brown", "UCdemo3B1B", "H2", [
+      "Linear Algebra Projection Geometry",
+      "Fourier Series and Signal Decomposition",
+      "Probability Distributions Visualized",
+      "Eigenvalue Intuition and Subspaces"
+    ]],
+    ["Fireship", "UCdemoFireship", "H3", [
+      "Rust Ownership Model in Practice",
+      "TypeScript Compiler Performance Notes",
+      "Open Source LLM Tooling Overview",
+      "SQL Query Planner and Database Indexing"
+    ]],
+    ["J. Kenji Lopez-Alt", "UCdemoKenji", "H4", [
+      "Maillard Reaction and Cast Iron Searing",
+      "Sourdough Fermentation Science Test",
+      "Emulsion Control in Pan Sauces",
+      "Knife Skills and Stock Reduction Guide"
+    ]],
+    ["Practical Engineering", "UCdemoPracEng", "H5", [
+      "How Submarine Tunnels Stay Dry",
+      "Suspension Bridge Cable Tension Analysis",
+      "Stormwater Infrastructure and Urban Transit",
+      "Why Volcanic Ash Disrupts Turbines"
+    ]],
+    ["Not Just Bikes", "UCdemoNJB", "H6", [
+      "Regional Rail vs Highway Zoning",
+      "Walkable Streets and Tram Networks",
+      "High Speed Rail Station Architecture",
+      "Winter Cycling Infrastructure Design"
+    ]]
+  ];
+  const faded2023 = [
+    ["Scott Manley", "UCdemoManley", "F1", [
+      "Orbital Mechanics for Mars Rover Landings",
+      "Falcon 9 Reusability Heat Shield Notes",
+      "James Webb Telescope Mirror Alignment"
+    ]],
+    ["Thomas Flight", "UCdemoFlight", "F2", [
+      "Color Grading in Documentary Filmmaking",
+      "Lens Choice and Aperture Composition",
+      "Lighting Setup for Natural Interiors"
+    ]]
+  ];
+  const new2024 = [
+    ["Real Engineering", "UCdemoRealEng", "N1", [
+      "Submarine Hull Pressure Engineering",
+      "Semiconductor Lithography EUV Process",
+      "Volcano Geothermal Power Plant Design"
+    ]]
+  ];
+  const new2025 = [
+    ["Astrum", "UCdemoAstrum", "N2", [
+      "Volcanic Moons and Europa Ice Shells",
+      "Glacier Valleys Found on Ancient Mars",
+      "New Exoplanet Atmosphere Findings"
+    ]],
+    ["Plain Bagel", "UCdemoBagel", "N3", [
+      "Index Fund Allocation Basics",
+      "Bond Yield Curves and Inflation",
+      "Mortgage Rates and Asset Diversification"
+    ]]
+  ];
+  const arts = [
+    ["Khruangbin - Topic", "m1", "Time (You and I)"],
+    ["Nujabes - Topic", "m2", "Feather"],
+    ["Miles Davis - Topic", "m3", "So What"],
+    ["Bonobo - Topic", "m4", "Kerala"],
+    ["Daft Punk - Topic", "m5", "Voyager"],
+    ["GoGo Penguin - Topic", "m6", "Hopopono"],
+    ["Radiohead - Topic", "m7", "Weird Fishes"],
+    ["Japanese Breakfast - Topic", "m8", "Be Sweet"]
+  ];
+  const shortsClips = [
+    ["QuickClip Lab", "UCdemoShort1", "s1", "Volcano lava cooling fast #shorts"],
+    ["QuickClip Lab", "UCdemoShort1", "s2", "Glacier crack sound #shorts"],
+    ["Minute Science", "UCdemoShort2", "s3", "Simple gear ratio demo #shorts"],
+    ["Minute Science", "UCdemoShort2", "s4", "Bridge pendulum wave #shorts"]
+  ];
+
+  // Generate 3 years of synthetic activity (2023, 2024, 2025) with realistic day gaps and sleep windows
+  const yearSpecs = [
+    { yr: 2023, start: "2023-02-01", days: 60, shortsEvery: 2, bedHr: 23 },
+    { yr: 2024, start: "2024-02-01", days: 65, shortsEvery: 5, bedHr: 0 },
+    { yr: 2025, start: "2025-02-01", days: 60, shortsEvery: 8, bedHr: 1 }
+  ];
+  const gapPattern = [180, 420, 720, 1260, 2100]; // 3m, 7m, 12m, 21m, 35m
+
+  let seq = 0;
+  for (const spec of yearSpecs) {
+    const baseMs = new Date(`${spec.start}T08:00:00Z`).getTime();
+    for (let d = 0; d < spec.days; d++) {
+      const dayBase = baseMs + d * 86400000;
+      const wakeOffsetMin = 40 + ((d * 17 + spec.yr) % 60); // ~08:40-09:40
+      let cursor = dayBase + wakeOffsetMin * 60000;
+
+      // Build channel pool for this year
+      let pool = mainstays.slice();
+      if (spec.yr === 2023) pool = pool.concat(faded2023);
+      if (spec.yr === 2024) pool = pool.concat(new2024);
+      if (spec.yr === 2025) pool = pool.concat(new2024, new2025);
+
+      // Morning YouTube session (3-4 videos with varied durations)
+      const nVids = 3 + (d % 2);
+      for (let v = 0; v < nVids; v++) {
+        const [ch, cid, vidBase, titles] = pool[(d + v * 2) % pool.length];
+        const title = titles[(d + v) % titles.length];
+        const vid = `${vidBase}_${(d + v) % 4}`;
+        watch.push({
+          header: "YouTube",
+          title: `Watched ${title}`,
+          titleUrl: `https://www.youtube.com/watch?v=${vid}`,
+          subtitles: [{ name: ch, url: subUrl(cid) }],
+          time: new Date(cursor).toISOString()
+        });
+        const gapSec = gapPattern[(seq + v) % gapPattern.length];
+        cursor += gapSec * 1000;
+        seq++;
+      }
+
+      // Add Shorts bursts (heavier in 2023 so trend chart drops over time)
+      if (d % spec.shortsEvery === 0) {
+        let sCur = dayBase + 13 * 3600000;
+        const burst = spec.yr === 2023 ? 3 : 2;
+        for (let k = 0; k < burst; k++) {
+          const [sc, scid, svid, stitle] = shortsClips[(d + k) % shortsClips.length];
+          watch.push({
+            header: "YouTube",
+            title: `Watched ${stitle}`,
+            titleUrl: `https://www.youtube.com/shorts/${svid}_${k}`,
+            subtitles: [{ name: sc, url: subUrl(scid) }],
+            time: new Date(sCur).toISOString()
+          });
+          sCur += 42000; // 42s rapid gap
+        }
+      }
+
+      // Afternoon YouTube Music session (15:00-18:00 UTC)
+      let mCur = dayBase + (7 + (d % 3)) * 3600000;
+      for (let s = 0; s < 4; s++) {
+        const [a, av, tr] = arts[(d + s) % arts.length];
+        watch.push({
+          header: "YouTube Music",
+          title: `Watched ${tr}`,
+          titleUrl: `https://music.youtube.com/watch?v=${av}_${(d + s) % 3}`,
+          subtitles: [{ name: a }],
+          time: new Date(mCur).toISOString()
+        });
+        mCur += 225000;
+      }
+
+      // Late evening play to create realistic circadian quiet windows (~22:00-00:50 UTC)
+      const bedMin = ((d * 13) % 50);
+      const bedTime = dayBase + (spec.bedHr === 23 ? 14 : (spec.bedHr === 0 ? 15 : 16)) * 3600000 + bedMin * 60000;
+      const [lc, lcid, lvidBase, ltitles] = pool[(d + 1) % pool.length];
+      watch.push({
+        header: "YouTube",
+        title: `Watched ${ltitles[d % ltitles.length]}`,
+        titleUrl: `https://www.youtube.com/watch?v=${lvidBase}_n${d % 3}`,
+        subtitles: [{ name: lc, url: subUrl(lcid) }],
+        time: new Date(bedTime).toISOString()
+      });
     }
   }
-  RAW_WATCH = watch; SEL_YEAR = "all"; resetQuiz();
+
+  RAW_WATCH = watch;
+  RAW_SUBS = [
+    { id: "UCdemoVeritasium", title: "Veritasium" },
+    { id: "UCdemo3B1B", title: "3Blue1Brown" },
+    { id: "UCdemoFireship", title: "Fireship" },
+    { id: "UCdemoKenji", title: "J. Kenji Lopez-Alt" },
+    { id: "UCdemoGhost1", title: "Old Podcast Archive" },
+    { id: "UCdemoGhost2", title: "Spare Electronics Lab" },
+    { id: "UCdemoGhost3", title: "Weekend Sailing Log" }
+  ];
+  const funnelSeeds = watch.filter(w => w.header === "YouTube" && !w.titleUrl.includes("/shorts/"));
+  const pickSeed = idx => funnelSeeds[Math.min(idx, funnelSeeds.length - 1)];
+  const s1 = pickSeed(0), s2 = pickSeed(Math.floor(funnelSeeds.length * 0.4)), s3 = pickSeed(Math.floor(funnelSeeds.length * 0.8));
+  const beforeMin = (iso, m) => new Date(new Date(iso).getTime() - m * 60000).toISOString();
+  const qFrom = w => `Searched for ${(w.subtitles?.[0]?.name || "science").toLowerCase()} ${(w.title || "").replace(/^Watched\s+/i, "").split(/\s+/).slice(0,2).join(" ").toLowerCase()}`;
+  RAW_SEARCHES = [
+    { title: qFrom(s1), time: beforeMin(s1.time, 3) },
+    { title: qFrom(s2), time: beforeMin(s2.time, 5) },
+    { title: qFrom(s3), time: beforeMin(s3.time, 2) },
+    { title: "Searched for sleep schedule tips for jet lag", time: "2024-04-12T01:32:00Z" },
+    { title: "Searched for tendon pain recovery stretches", time: "2024-09-03T02:18:00Z" },
+    { title: "Searched for apartment lease checklist", time: "2023-08-21T14:05:00Z" },
+    { title: "Searched for index fund tax basics", time: "2025-02-14T19:44:00Z" },
+    { title: "Searched for linear algebra final exam review", time: "2023-05-19T22:10:00Z" },
+    { title: "Searched for sourdough starter temperature guide", time: "2024-02-10T11:20:00Z" },
+    { title: "Searched for flight delay baggage claim process", time: "2025-03-04T03:05:00Z" }
+  ];
+  RAW_PRIVACY = {
+    channelIdentities: [{ id: "UCsampleAccount001", title: "Sample Viewer" }],
+    privatePlaylists: ["Weekend Study Queue", "Trip Planning Notes"],
+    liveChatMessages: 14
+  };
+  SOURCE_COUNT = 1;
+  SEL_YEAR = "all"; EXPANDED_TOPICS.clear(); LIM_TOPICS = 6; LIM_NICHES = 6; resetQuiz();
+  document.getElementById("status").textContent = `Loaded ${watch.length.toLocaleString()} synthetic sample records locally (2023-2025).`;
   recompute();
 }
 
@@ -985,6 +3124,7 @@ dz.addEventListener("dragleave", () => dz.classList.remove("drag"));
 dz.addEventListener("drop", e => { e.preventDefault(); dz.classList.remove("drag"); handleFiles(e.dataTransfer.files); });
 document.getElementById("file-input").addEventListener("change", e => handleFiles(e.target.files));
 window.addEventListener("keydown", e => { if(e.target.tagName==="INPUT"||!REPORT) return; if(e.key==="ArrowRight"){IDX=(IDX+1)%6;renderView();} if(e.key==="ArrowLeft"){IDX=(IDX+5)%6;renderView();} if(e.key==="Escape") document.getElementById("modal").style.display="none"; });
+updateChromeText();
 </script>
 </body>
 </html>

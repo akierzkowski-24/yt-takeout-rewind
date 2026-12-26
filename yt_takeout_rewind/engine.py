@@ -15,7 +15,311 @@ from html.parser import HTMLParser
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-__version__ = "0.6.1"
+__version__ = "0.7.0"
+SUPPORTED_LANGS = ("en", "pl", "de", "es", "fr")
+
+MD_I18N: dict[str, dict[str, str]] = {
+    "en": {
+        "title": "YouTube Rewind & YouTube Music Recap",
+        "span": "Span",
+        "mode": "YouTube Filter Mode",
+        "mode_ns": "Long-Form Only (Shorts Excluded)",
+        "mode_all": "All Videos (Shorts Included)",
+        "speeds": "Playback Speeds Modeled",
+        "events": "Total Events",
+        "sources": "Sources Merged",
+        "paused": "Watch-History Paused/Gap Years Detected",
+        "daily_h": "Daily Averages (Hours / Day)",
+        "combined": "Combined (YT + YT Music)",
+        "active_day": "active day",
+        "cal_day": "calendar day",
+        "at_1x": "at 1x speed",
+        "peak_hour": "Peak Hour",
+        "interests_h": "Major Interests & Topics You Follow (Shorts Excluded)",
+        "long_run_h": "Long-Running Interests (Multi-Year)",
+        "loyalty_h": "Creator Loyalty & Subscriptions",
+        "loyalty_lbl": "Creator Loyalty",
+        "top10_lbl": "Top 10 Channels Share",
+        "from_subs": "From Subscriptions",
+        "yt_h": "Part I: Regular YouTube",
+        "ytm_h": "Part II: YouTube Music",
+        "videos_counted": "Videos Counted",
+        "removed": "since deleted/removed",
+        "wall_hours": "Wall-Clock Hours",
+        "content_1x": "Speed-Adjusted `1x` Content",
+        "compressed": "compressed",
+        "avg_len": "Average Video Length (Est.)",
+        "streak": "Longest Daily Streak",
+        "days": "days",
+        "yt_period_h": "YouTube Breakdown by",
+        "ytm_period_h": "YouTube Music Breakdown by",
+        "tracks_played": "Tracks Played",
+        "active_days": "Active Days",
+        "sync_bursts": "Offline Reconnect Sync Bursts",
+        "topic": "Topic",
+        "share": "Share",
+        "plays": "Plays",
+        "wall_h_col": "Wall Hours",
+        "top_channels": "Top Channels",
+        "interest": "Interest",
+        "type": "Type",
+        "years_active": "Years Active",
+        "peak_year": "Peak Year",
+        "year": "Year",
+        "rank": "Rank",
+        "artist": "Artist",
+        "unique_songs": "Unique Songs",
+        "binge_h": "Binge Sessions & Rabbit Holes",
+        "profile_h": "Content Profile",
+        "compare_title": "YouTube & Music Blend",
+        "overlap": "Overlap Score",
+        "shared_ch": "Shared Channels",
+        "shared_ar": "Shared Artists",
+        "shared_t": "Shared Topics",
+        "unique_to": "Unique to",
+        "none": "None",
+    },
+    "pl": {
+        "title": "Podsumowanie YouTube i YouTube Music",
+        "span": "Okres",
+        "mode": "Tryb filtra YouTube",
+        "mode_ns": "Tylko długie formy (bez Shorts)",
+        "mode_all": "Wszystkie filmy (ze Shorts)",
+        "speeds": "Prędkości odtwarzania",
+        "events": "Wszystkie zdarzenia",
+        "sources": "Połączone źródła",
+        "paused": "Lata z przerwą w historii oglądania",
+        "daily_h": "Średnie dzienne (godziny / dzień)",
+        "combined": "Łącznie (YT + YT Music)",
+        "active_day": "aktywny dzień",
+        "cal_day": "dzień kalendarzowy",
+        "at_1x": "przy prędkości 1x",
+        "peak_hour": "Najaktywniejsza godzina",
+        "interests_h": "Główne tematy i zainteresowania (bez Shorts)",
+        "long_run_h": "Wieloletnie zainteresowania",
+        "loyalty_h": "Lojalność wobec twórców i subskrypcje",
+        "loyalty_lbl": "Lojalność wobec twórców",
+        "top10_lbl": "Udział Top 10 kanałów",
+        "from_subs": "Z subskrypcji",
+        "yt_h": "Część I: Zwykły YouTube",
+        "ytm_h": "Część II: YouTube Music",
+        "videos_counted": "Policzonych filmów",
+        "removed": "usuniętych później",
+        "wall_hours": "Godziny rzeczywiste",
+        "content_1x": "Treść po przeliczeniu na `1x`",
+        "compressed": "zaoszczędzono",
+        "avg_len": "Średnia długość filmu (szac.)",
+        "streak": "Najdłuższa seria dzienna",
+        "days": "dni",
+        "yt_period_h": "Podział YouTube według",
+        "ytm_period_h": "Podział YouTube Music według",
+        "tracks_played": "Odtworzone utwory",
+        "active_days": "Aktywne dni",
+        "sync_bursts": "Serie synchronizacji offline",
+        "topic": "Temat",
+        "share": "Udział",
+        "plays": "Odtworzenia",
+        "wall_h_col": "Godziny",
+        "top_channels": "Top kanały",
+        "interest": "Zainteresowanie",
+        "type": "Typ",
+        "years_active": "Aktywne lata",
+        "peak_year": "Szczytowy rok",
+        "year": "Rok",
+        "rank": "Miejsce",
+        "artist": "Artysta",
+        "unique_songs": "Unikalne utwory",
+        "binge_h": "Maratony i królicze nory",
+        "profile_h": "Profil treści",
+        "compare_title": "Porównanie YouTube i Muzyki",
+        "overlap": "Wspólna część",
+        "shared_ch": "Wspólne kanały",
+        "shared_ar": "Wspólni artyści",
+        "shared_t": "Wspólne tematy",
+        "unique_to": "Wyłącznie u",
+        "none": "Brak",
+    },
+    "de": {
+        "title": "YouTube Rewind & YouTube Music Rückblick",
+        "span": "Zeitraum",
+        "mode": "YouTube-Filtermodus",
+        "mode_ns": "Nur Langform (ohne Shorts)",
+        "mode_all": "Alle Videos (mit Shorts)",
+        "speeds": "Modellierte Wiedergabegeschwindigkeit",
+        "events": "Gesamtereignisse",
+        "sources": "Zusammengeführte Quellen",
+        "paused": "Jahre mit pausiertem Wiedergabeverlauf",
+        "daily_h": "Tagesdurchschnitte (Stunden / Tag)",
+        "combined": "Kombiniert (YT + YT Music)",
+        "active_day": "aktiver Tag",
+        "cal_day": "Kalendertag",
+        "at_1x": "bei 1x Tempo",
+        "peak_hour": "Aktivste Stunde",
+        "interests_h": "Hauptinteressen & Themen (ohne Shorts)",
+        "long_run_h": "Langjährige Interessen (mehrjährig)",
+        "loyalty_h": "Kanaltreue & Abonnements",
+        "loyalty_lbl": "Kanaltreue",
+        "top10_lbl": "Anteil Top-10-Kanäle",
+        "from_subs": "Aus Abonnements",
+        "yt_h": "Teil I: Reguläres YouTube",
+        "ytm_h": "Teil II: YouTube Music",
+        "videos_counted": "Gezählte Videos",
+        "removed": "später gelöscht/entfernt",
+        "wall_hours": "Echte Stunden",
+        "content_1x": "Umgerechnete `1x`-Inhalte",
+        "compressed": "gespart",
+        "avg_len": "Durchschnittliche Videolänge (gesch.)",
+        "streak": "Längste Tagesserie",
+        "days": "Tage",
+        "yt_period_h": "YouTube-Aufschlüsselung nach",
+        "ytm_period_h": "YouTube-Music-Aufschlüsselung nach",
+        "tracks_played": "Gespielte Titel",
+        "active_days": "Aktive Tage",
+        "sync_bursts": "Offline-Synchronisationsschübe",
+        "topic": "Thema",
+        "share": "Anteil",
+        "plays": "Wiedergaben",
+        "wall_h_col": "Stunden",
+        "top_channels": "Top-Kanäle",
+        "interest": "Interesse",
+        "type": "Typ",
+        "years_active": "Aktive Jahre",
+        "peak_year": "Spitzenjahr",
+        "year": "Jahr",
+        "rank": "Rang",
+        "artist": "Künstler",
+        "unique_songs": "Einzelne Titel",
+        "binge_h": "Binge-Sessions & Themenwechsel",
+        "profile_h": "Inhaltsprofil",
+        "compare_title": "YouTube- & Musik-Vergleich",
+        "overlap": "Übereinstimmung",
+        "shared_ch": "Gemeinsame Kanäle",
+        "shared_ar": "Gemeinsame Künstler",
+        "shared_t": "Gemeinsame Themen",
+        "unique_to": "Nur bei",
+        "none": "Keine",
+    },
+    "es": {
+        "title": "Resumen de YouTube y YouTube Music",
+        "span": "Periodo",
+        "mode": "Modo de filtro de YouTube",
+        "mode_ns": "Solo formato largo (sin Shorts)",
+        "mode_all": "Todos los videos (con Shorts)",
+        "speeds": "Velocidades modeladas",
+        "events": "Eventos totales",
+        "sources": "Fuentes combinadas",
+        "paused": "Años con historial en pausa",
+        "daily_h": "Promedios diarios (horas / día)",
+        "combined": "Combinado (YT + YT Music)",
+        "active_day": "día activo",
+        "cal_day": "día calendario",
+        "at_1x": "a velocidad 1x",
+        "peak_hour": "Hora pico",
+        "interests_h": "Temas e intereses principales (sin Shorts)",
+        "long_run_h": "Intereses sostenidos (varios años)",
+        "loyalty_h": "Fidelidad a creadores y suscripciones",
+        "loyalty_lbl": "Fidelidad",
+        "top10_lbl": "Cuota de los 10 canales principales",
+        "from_subs": "Desde suscripciones",
+        "yt_h": "Parte I: YouTube regular",
+        "ytm_h": "Parte II: YouTube Music",
+        "videos_counted": "Videos contados",
+        "removed": "eliminados después",
+        "wall_hours": "Horas reales",
+        "content_1x": "Contenido ajustado a `1x`",
+        "compressed": "ahorradas",
+        "avg_len": "Duración media de video (est.)",
+        "streak": "Racha diaria más larga",
+        "days": "días",
+        "yt_period_h": "Desglose de YouTube por",
+        "ytm_period_h": "Desglose de YouTube Music por",
+        "tracks_played": "Canciones reproducidas",
+        "active_days": "Días activos",
+        "sync_bursts": "Ráfagas de sincronización offline",
+        "topic": "Tema",
+        "share": "Cuota",
+        "plays": "Reproducciones",
+        "wall_h_col": "Horas",
+        "top_channels": "Canales principales",
+        "interest": "Interés",
+        "type": "Tipo",
+        "years_active": "Años activos",
+        "peak_year": "Año pico",
+        "year": "Año",
+        "rank": "Puesto",
+        "artist": "Artista",
+        "unique_songs": "Canciones únicas",
+        "binge_h": "Sesiones largas y desvíos de tema",
+        "profile_h": "Perfil de contenido",
+        "compare_title": "Comparación de YouTube y Música",
+        "overlap": "Coincidencia",
+        "shared_ch": "Canales en común",
+        "shared_ar": "Artistas en común",
+        "shared_t": "Temas en común",
+        "unique_to": "Solo en",
+        "none": "Ninguno",
+    },
+    "fr": {
+        "title": "Rétrospective YouTube et YouTube Music",
+        "span": "Période",
+        "mode": "Mode de filtre YouTube",
+        "mode_ns": "Format long uniquement (sans Shorts)",
+        "mode_all": "Toutes les vidéos (avec Shorts)",
+        "speeds": "Vitesses de lecture modélisées",
+        "events": "Événements totaux",
+        "sources": "Sources fusionnées",
+        "paused": "Années avec historique en pause",
+        "daily_h": "Moyennes quotidiennes (heures / jour)",
+        "combined": "Combiné (YT + YT Music)",
+        "active_day": "jour actif",
+        "cal_day": "jour calendaire",
+        "at_1x": "à vitesse 1x",
+        "peak_hour": "Heure de pointe",
+        "interests_h": "Principaux sujets suivis (sans Shorts)",
+        "long_run_h": "Intérêts durables (pluriannuels)",
+        "loyalty_h": "Fidélité aux créateurs et abonnements",
+        "loyalty_lbl": "Fidélité",
+        "top10_lbl": "Part du Top 10 des chaînes",
+        "from_subs": "Depuis les abonnements",
+        "yt_h": "Partie I : YouTube classique",
+        "ytm_h": "Partie II : YouTube Music",
+        "videos_counted": "Vidéos comptées",
+        "removed": "supprimées depuis",
+        "wall_hours": "Heures réelles",
+        "content_1x": "Contenu ajusté à `1x`",
+        "compressed": "gagnées",
+        "avg_len": "Durée moyenne d'une vidéo (est.)",
+        "streak": "Plus longue série quotidienne",
+        "days": "jours",
+        "yt_period_h": "Répartition YouTube par",
+        "ytm_period_h": "Répartition YouTube Music par",
+        "tracks_played": "Titres écoutés",
+        "active_days": "Jours actifs",
+        "sync_bursts": "Rafales de synchronisation hors ligne",
+        "topic": "Sujet",
+        "share": "Part",
+        "plays": "Lectures",
+        "wall_h_col": "Heures",
+        "top_channels": "Chaînes principales",
+        "interest": "Intérêt",
+        "type": "Type",
+        "years_active": "Années actives",
+        "peak_year": "Année pic",
+        "year": "Année",
+        "rank": "Rang",
+        "artist": "Artiste",
+        "unique_songs": "Titres uniques",
+        "binge_h": "Sessions longues et changements de sujet",
+        "profile_h": "Profil de contenu",
+        "compare_title": "Comparaison YouTube et Musique",
+        "overlap": "Recoupement",
+        "shared_ch": "Chaînes en commun",
+        "shared_ar": "Artistes en commun",
+        "shared_t": "Sujets en commun",
+        "unique_to": "Uniquement chez",
+        "none": "Aucun",
+    },
+}
 
 # Channels that are overwhelmingly Shorts-first where the final clip of a swipe session
 # or occasional cross-post can otherwise leak through gap-based heuristics.
@@ -124,7 +428,7 @@ TOPIC_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
         re.I,
     )),
     ("University & Study", re.compile(
-        r"\b(lecture|course|tutorial|crash course|exam|study|studying|university|college|mit|stanford|harvard|tum|degree|notes|guide|how to learn|wykład|matura|egzamin|studia|uczelnia|vorlesung|klausur|studium|lernen|uni)\b",
+        r"\b(lecture|course|tutorial|crash course|exam|study|studying|university|college|mit|stanford|harvard|degree|notes|guide|how to learn|wykład|matura|egzamin|studia|uczelnia|vorlesung|klausur|studium|lernen|uni)\b",
         re.I,
     )),
     ("Engineering & Hardware", re.compile(
@@ -229,12 +533,44 @@ NICHE_TOPIC_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
         r"\b(veritasium|vsauce|the rest is science|uwaga! naukowy bełkot|3blue1brown|antimatter|entropy|quantum|relativity|topology|eigenvalue|black hole|evolution)\b",
         re.I,
     )),
-    ("Polish & European Politics/Media", re.compile(
-        r"\b(kanał zero|stanowski|mazurek|mentzen|konfederacja|tusk|pis|sejm|wybory|polityka|polski|polska|simplicissimus|bundestag|europa|geopolityka)\b",
+    ("World Politics & Current Affairs", re.compile(
+        r"\b(election|elections|parliament|senate|congress|geopolitics|foreign policy|diplomacy|nato|united nations|sanctions|trade war|referendum|summit|protest|current events|international news|political debate|europa|bundestag|sejm|polityka|geopolityka|wybory|kanał zero|simplicissimus)\b",
         re.I,
     )),
     ("Street Interviews & Internet Culture", re.compile(
         r"\b(subwaytakes|kareem rahma|lessons in meme culture|penguinz0|ludwig|internet drama|meme|nyc|hot take)\b",
+        re.I,
+    )),
+    ("Chess & Strategy Games", re.compile(
+        r"\b(chess|grandmaster|magnus carlsen|hikaru|gothamchess|stockfish|checkmate|elo|opening theory|civilization|europa universalis|starcraft|age of empires|strategy game)\b",
+        re.I,
+    )),
+    ("Spaceflight & Astronomy", re.compile(
+        r"\b(spacex|starship|falcon 9|nasa|james webb|jwst|exoplanet|mars rover|rocket launch|orbital|spaceflight|astronomy|telescope|astrophysics|artemis|blue origin)\b",
+        re.I,
+    )),
+    ("Urbanism & Transit", re.compile(
+        r"\b(urbanism|public transit|high.?speed rail|subway|metro|tram|walkable|bike lane|not just bikes|city planning|zoning|housing crisis|car.?centric|bullet train|commuter rail)\b",
+        re.I,
+    )),
+    ("Photography & Filmmaking", re.compile(
+        r"\b(photography|cinematography|filmmaking|camera lens|color grading|lighting setup|mirrorless|aperture|shutter speed|davinci resolve|film stock|35mm|director|screenplay)\b",
+        re.I,
+    )),
+    ("Personal Finance & Investing", re.compile(
+        r"\b(index fund|etf|dividend|compound interest|roth ira|401k|budgeting|net worth|real estate|mortgage|emergency fund|asset allocation|boglehead|fire movement|passive income)\b",
+        re.I,
+    )),
+    ("Culinary Technique & Food Science", re.compile(
+        r"\b(food science|maillard|fermentation|emulsion|knife skills|cast iron|sous vide|braising|umami|flavor pairing|ethnographic|kenji|adam ragusea|baking science|broth)\b",
+        re.I,
+    )),
+    ("Motorsport & F1", re.compile(
+        r"\b(formula 1|\bf1\b|grand prix|verstappen|hamilton|leclerc|ferrari|mclaren|red bull racing|motorsport|motogp|rally|wrc|indycar|le mans|endurance racing)\b",
+        re.I,
+    )),
+    ("Retro Tech & Restoration", re.compile(
+        r"\b(retro tech|restoration|crt|vhs|game boy|floppy disk|vintage computer|old mac|commodore|amiga|cassette|analog synth|recap|soldering|restored|restoring)\b",
         re.I,
     )),
 ]
@@ -250,28 +586,83 @@ ANTI_INTEREST_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("K-Pop & Mainstream Pop", re.compile(r"\b(k-pop|kpop|bts|blackpink|stray kids|twice|taylor swift|sabrina carpenter|ariana grande|justin bieber)\b", re.I)),
     ("DIY & Home Renovation", re.compile(r"\b(woodworking|renovation|remodel|plumbing|drywall|tile install|home depot|ikea hack|furniture build)\b", re.I)),
     ("Gardening & Crafts", re.compile(r"\b(gardening|houseplant|orchid|crochet|knitting|embroidery|pottery|origami|watercolor)\b", re.I)),
+    ("ASMR & Mukbang", re.compile(r"\b(asmr|mukbang|whispering|tapping|eating sounds|binge eating|food challenge|tingles)\b", re.I)),
+    ("Crypto & Day Trading", re.compile(r"\b(day trading|forex|options trading|altcoin|memecoin|shitcoin|pump and dump|technical analysis|candlestick|leverage trading|airdrop)\b", re.I)),
+    ("Travel Vlogs", re.compile(r"\b(travel vlog|backpacking|solo travel|airbnbs?|hotel tour|van life|digital nomad|trip report|resort review)\b", re.I)),
+    ("Board Games & Tabletop", re.compile(r"\b(board game|tabletop|dungeons and dragons|d&d|dnd|warhammer|magic the gathering|mtg|catan|kickstarter game|deckbuilder)\b", re.I)),
 ]
 
+_ORGANIC_NICHE_SKIP = STOPWORDS | {
+    "guide", "review", "reviews", "explained", "story", "stories", "watch", "worst", "build",
+    "building", "true", "history", "news", "music", "song", "songs", "game", "games", "gaming",
+    "channel", "podcast", "interview", "reaction", "reacts", "analysis", "breakdown", "deep",
+    "dive", "highlights", "documentary", "essay", "update", "updates", "series", "tier", "list",
+    "ranked", "ranking", "tips", "tricks", "mistake", "mistakes", "truth", "secret", "secrets",
+    "problem", "problems", "stop", "start", "tested", "testing", "worth", "buying", "hour", "hours",
+    "minute", "minutes", "week", "weeks", "month", "months", "today", "tomorrow", "night", "morning",
+    "talk", "talks", "show", "stream", "clips", "clip", "highlight", "trailer", "teaser", "behind",
+    "scenes", "questions", "answers", "facts", "fact", "reasons", "reason", "things", "stuff",
+    "actually", "literally", "totally", "insane", "crazy", "huge", "massive", "simple", "easy",
+    "hard", "fast", "slow", "good", "better", "great", "amazing", "wrong", "right", "free", "paid",
+    "money", "cost", "price", "cheap", "expensive", "modern", "future", "past", "learn", "learning",
+    "work", "works", "working", "using", "used", "take", "takes", "took", "give", "gave", "help",
+    "helps", "changed", "change", "changes", "become", "became", "turn", "turns", "turned", "happened",
+    "happens", "went", "gone", "come", "comes", "came", "find", "found", "keep", "keeps", "kept",
+    "need", "needs", "want", "wants", "try", "tried", "trying", "watch", "watching", "watched",
+    "lecture", "course", "tutorial", "introduction", "intro", "overview", "summary", "recap",
+    "part", "chapter", "lesson", "session", "class", "demo", "walkthrough", "playthrough",
+    "followup", "follow", "random", "quick", "check", "test", "tests", "program", "system", "systems",
+}
 
-def extract_niche_interests(long_vids: list[dict], speeds: dict[str, float], max_items: int = 8) -> list[dict]:
-    """Surface smaller, distinctive interest pockets (not just broad umbrellas)."""
+
+def _year_stats_fields(yr_counts: Counter) -> dict:
+    if not yr_counts:
+        return {
+            "by_year": {},
+            "first_year": None,
+            "last_year": None,
+            "active_years": 0,
+            "span_years": 0,
+            "peak_year": None,
+        }
+    years_sorted = sorted(yr_counts.keys())
+    first_y = int(years_sorted[0])
+    last_y = int(years_sorted[-1])
+    peak_y = int(max(yr_counts.items(), key=lambda kv: (kv[1], kv[0]))[0])
+    return {
+        "by_year": {str(y): yr_counts[y] for y in years_sorted},
+        "first_year": first_y,
+        "last_year": last_y,
+        "active_years": len(years_sorted),
+        "span_years": last_y - first_y + 1,
+        "peak_year": peak_y,
+    }
+
+
+def extract_niche_interests(long_vids: list[dict], speeds: dict[str, float], max_items: int = 16) -> list[dict]:
+    """Surface smaller, distinctive interest pockets (preset plus data-driven organic clusters)."""
     if not long_vids:
         return []
     buckets: dict[str, dict] = {
-        name: {"plays": 0, "wall_s": 0.0, "channels": Counter(), "titles": Counter()}
+        name: {"plays": 0, "wall_s": 0.0, "channels": Counter(), "titles": Counter(), "years": Counter(), "vid_idxs": set()}
         for name, _ in NICHE_TOPIC_PATTERNS
     }
+    rec_durs: list[float] = []
     for i, r in enumerate(long_vids):
         text = f"{r.get('title', '')} {r.get('channel') or ''}"
         gap = r["gap_s"] if ("gap_s" in r) else (
             (long_vids[i + 1]["dt"] - r["dt"]).total_seconds() if i + 1 < len(long_vids) else 480.0
         )
         dur = gap if 0 <= gap <= 1800 else 480.0
+        rec_durs.append(dur)
+        y = r["dt"].year
         for name, rx in NICHE_TOPIC_PATTERNS:
             if rx.search(text):
                 b = buckets[name]
                 b["plays"] += 1
                 b["wall_s"] += dur
+                b["years"][y] += 1
+                b["vid_idxs"].add(i)
                 if r.get("channel"):
                     b["channels"][r["channel"]] += 1
                 t = (r.get("title") or "").strip()
@@ -279,22 +670,137 @@ def extract_niche_interests(long_vids: list[dict], speeds: dict[str, float], max
                     b["titles"][t] += 1
 
     min_plays = 4 if len(long_vids) >= 80 else 2
-    out = []
+    preset_out: list[dict] = []
+    preset_covered_idxs: set[int] = set()
+    preset_words: set[str] = set()
     for name, b in buckets.items():
         if b["plays"] < min_plays:
             continue
-        top_ch = [ch for ch, _ in b["channels"].most_common(3)]
-        sample = b["titles"].most_common(1)[0][0] if b["titles"] else ""
+        preset_covered_idxs.update(b["vid_idxs"])
+        for w in _KW_TOKEN_RE.findall(name):
+            preset_words.add(w.lower())
+        top_ch = [ch for ch, _ in b["channels"].most_common(5)]
+        sample_titles = [t for t, _ in b["titles"].most_common(4)]
+        sample = sample_titles[0] if sample_titles else ""
         wall_h = round(b["wall_s"] / 3600, 1)
-        out.append({
+        entry = {
             "name": name,
             "plays": b["plays"],
             "wall_hours": wall_h,
             "top_channels": top_ch,
+            "sample_titles": sample_titles,
             "sample_title": sample,
-        })
-    out.sort(key=lambda x: (-x["wall_hours"], -x["plays"]))
-    return out[:max_items]
+            "source": "preset",
+        }
+        entry.update(_year_stats_fields(b["years"]))
+        preset_out.append(entry)
+    preset_out.sort(key=lambda x: (-x["wall_hours"], -x["plays"]))
+
+    # Also skip words that appear verbatim in matched preset niche regexes
+    matched_preset_names = {x["name"] for x in preset_out}
+    for name, rx in NICHE_TOPIC_PATTERNS:
+        if name in matched_preset_names:
+            for w in _KW_TOKEN_RE.findall(rx.pattern):
+                if len(w) >= 3:
+                    preset_words.add(w.lower())
+
+    # Discover up to 6 organic niche clusters from recurring distinctive keywords in titles
+    kw_vids: dict[str, set[int]] = defaultdict(set)
+    kw_disp: dict[str, str] = {}
+    channel_words: set[str] = set()
+    for r in long_vids:
+        ch = (r.get("channel") or "").strip()
+        if ch:
+            for w in _KW_TOKEN_RE.findall(ch):
+                channel_words.add(w.lower())
+
+    for i, r in enumerate(long_vids):
+        t = (r.get("title") or "").strip()
+        if not t or t.startswith("http"):
+            continue
+        seen: set[str] = set()
+        for raw_tok in _KW_TOKEN_RE.findall(t):
+            low = raw_tok.lower()
+            if len(low) < 4 and not (raw_tok.isupper() and len(raw_tok) == 3):
+                continue
+            if low in _ORGANIC_NICHE_SKIP or low in preset_words or low.isdigit():
+                continue
+            if low in seen:
+                continue
+            seen.add(low)
+            kw_vids[low].add(i)
+            if low not in kw_disp:
+                kw_disp[low] = raw_tok if (raw_tok.isupper() and len(raw_tok) <= 5) else raw_tok.title()
+
+    min_org = 3 if len(long_vids) >= 30 else 2
+    max_org_share = 0.45 if len(long_vids) >= 40 else 0.85
+    cand_kws: list[tuple[float, str, set[int]]] = []
+    for kw, idxs in kw_vids.items():
+        if len(idxs) < min_org:
+            continue
+        if len(idxs) / max(1, len(long_vids)) > max_org_share:
+            continue
+        # Skip keywords whose videos are already mostly covered by a matched preset niche
+        if preset_covered_idxs and (len(idxs & preset_covered_idxs) / len(idxs)) >= 0.70:
+            continue
+        # Require at least 2 distinct titles so a single rewatched video doesn't create a cluster
+        distinct_titles = {
+            (long_vids[i].get("title") or "").strip().lower()
+            for i in idxs
+            if (long_vids[i].get("title") or "").strip()
+        }
+        if len(distinct_titles) < 2:
+            continue
+        # Slight penalty for exact channel-name-only tokens
+        wall_s = sum(rec_durs[i] for i in idxs)
+        distinct_ch = len({long_vids[i].get("channel") for i in idxs if long_vids[i].get("channel")})
+        bonus = 1.15 if (distinct_ch >= 2 and kw not in channel_words) else (0.75 if kw in channel_words else 1.0)
+        score = (wall_s / 3600.0 + len(idxs) * 0.15) * bonus
+        cand_kws.append((score, kw, idxs))
+
+    cand_kws.sort(key=lambda x: (-x[0], -len(x[2]), x[1]))
+    discovered_out: list[dict] = []
+    used_idx_sets: list[set[int]] = []
+    for _, kw, idxs in cand_kws:
+        if len(discovered_out) >= 6:
+            break
+        # Avoid near-duplicate organic clusters overlapping heavily on the same videos
+        if any((len(idxs & prev) / max(1, min(len(idxs), len(prev)))) >= 0.60 for prev in used_idx_sets):
+            continue
+        used_idx_sets.append(idxs)
+        ch_c: Counter = Counter()
+        tit_c: Counter = Counter()
+        yr_c: Counter = Counter()
+        wall_s = 0.0
+        for i in idxs:
+            r = long_vids[i]
+            wall_s += rec_durs[i]
+            yr_c[r["dt"].year] += 1
+            if r.get("channel"):
+                ch_c[r["channel"]] += 1
+            t = (r.get("title") or "").strip()
+            if t and not t.startswith("http"):
+                tit_c[t] += 1
+        top_ch = [ch for ch, _ in ch_c.most_common(5)]
+        sample_titles = [t for t, _ in tit_c.most_common(4)]
+        entry = {
+            "name": kw_disp[kw],
+            "plays": len(idxs),
+            "wall_hours": round(wall_s / 3600, 1),
+            "top_channels": top_ch,
+            "sample_titles": sample_titles,
+            "sample_title": sample_titles[0] if sample_titles else "",
+            "source": "discovered",
+        }
+        entry.update(_year_stats_fields(yr_c))
+        discovered_out.append(entry)
+
+    # Combine presets (first) and discovered clusters while respecting max_items
+    preset_keep = max(0, max_items - len(discovered_out))
+    combined = preset_out[:preset_keep] + discovered_out
+    if len(combined) < max_items:
+        combined = preset_out[:max_items - len(discovered_out)] + discovered_out
+    return combined[:max_items]
 
 
 def extract_not_into(long_vids: list[dict], threshold_pct: float = 0.5) -> list[dict]:
@@ -312,7 +818,7 @@ def extract_not_into(long_vids: list[dict], threshold_pct: float = 0.5) -> list[
     return out
 
 
-def extract_major_interests(long_vids: list[dict], speeds: dict[str, float], max_topics: int = 8) -> list[dict]:
+def extract_major_interests(long_vids: list[dict], speeds: dict[str, float], max_topics: int = 16) -> list[dict]:
     """Classify Shorts-excluded YouTube watch history into specific multilingual interest groups."""
     if not long_vids:
         return []
@@ -327,7 +833,7 @@ def extract_major_interests(long_vids: list[dict], speeds: dict[str, float], max
             "titles": Counter(),
             "raw_titles": [],
             "title_vids": {},
-            "years": set(),
+            "years": Counter(),
         }
 
     for i, r in enumerate(long_vids):
@@ -352,7 +858,7 @@ def extract_major_interests(long_vids: list[dict], speeds: dict[str, float], max
                     b["raw_titles"].append(t)
                     if vid and t not in b["title_vids"]:
                         b["title_vids"][t] = vid
-                b["years"].add(r["dt"].year)
+                b["years"][r["dt"].year] += 1
 
     out = []
     min_plays = 3 if total_plays >= 30 else 1
@@ -362,10 +868,10 @@ def extract_major_interests(long_vids: list[dict], speeds: dict[str, float], max
         share = round(b["plays"] / max(1, total_plays) * 100, 1)
         if share < 1.0 and total_plays >= 100:
             continue
-        top_ch = [ch for ch, _ in b["channels"].most_common(3)]
+        top_ch = [ch for ch, _ in b["channels"].most_common(6)]
         sample_titles = [
             {"title": t, "plays": c, "vid": b["title_vids"].get(t, "")}
-            for t, c in b["titles"].most_common(3)
+            for t, c in b["titles"].most_common(6)
         ]
         # Extract concrete recurring keywords excluding generic words from the topic title
         name_words = {w.lower() for w in re.findall(r"[A-Za-z]+", name)}
@@ -381,6 +887,7 @@ def extract_major_interests(long_vids: list[dict], speeds: dict[str, float], max
             summary = f"{b['plays']:,} videos covering {', '.join(subtopics[:3])} ({wall_h}h)."
         else:
             summary = f"{b['plays']:,} videos ({wall_h}h watched)."
+        yr_fields = _year_stats_fields(b["years"])
         out.append({
             "name": name,
             "plays": b["plays"],
@@ -390,7 +897,13 @@ def extract_major_interests(long_vids: list[dict], speeds: dict[str, float], max
             "top_channels": top_ch,
             "subtopics": subtopics,
             "sample_titles": sample_titles,
-            "years": sorted(b["years"]),
+            "years": sorted(b["years"].keys()),
+            "by_year": yr_fields["by_year"],
+            "first_year": yr_fields["first_year"],
+            "last_year": yr_fields["last_year"],
+            "active_years": yr_fields["active_years"],
+            "span_years": yr_fields["span_years"],
+            "peak_year": yr_fields["peak_year"],
             "summary": summary,
         })
     out.sort(key=lambda x: (-x["wall_hours"], -x["plays"]))
@@ -454,23 +967,23 @@ HIGH_TEMPO_ANTHEM_ARTISTS = {
 
 OSINT_CATEGORIES = {
     "health_body_sleep": re.compile(
-        r"\b(pain|injur|tendon|sleep|insomnia|adhd|depress|anxiet|therapy|doctor|symptom|fever|boli|ból|lekarz|bezsenność|schlaf|arzt|schmerz)\b",
+        r"\b(pain|injur|tendon|sleep|insomnia|adhd|depress|anxiet|therapy|doctor|symptom|fever|boli|ból|lekarz|bezsenność|schlaf|arzt|schmerz|medical|diagnosis|medication)\b",
         re.I,
     ),
     "relationships_social": re.compile(
-        r"\b(dating|girlfriend|boyfriend|tinder|hinge|crush|breakup|relationship|flirt|kiss|dziewczyn|randk|związek|beziehung)\b",
+        r"\b(dating|girlfriend|boyfriend|tinder|hinge|crush|breakup|relationship|flirt|kiss|marriage|wedding|divorce|dziewczyn|randk|związek|beziehung)\b",
         re.I,
     ),
     "locations_travel_uni": re.compile(
-        r"\b(munich|münchen|tum|warszawa|warsaw|łódź|lodz|kraków|krakow|wrocław|gdańsk|poznań|berlin|london|paris|flight|airport|dorm|wohnung|akademik)\b",
+        r"\b(university|college|campus|dorm|apartment|rent|flight|airport|hotel|moving to|living in|near me|commute|transit|hostel|visa|passport|subway|train station)\b",
         re.I,
     ),
     "career_finance_crypto": re.compile(
-        r"\b(internship|praktikum|werkstudent|resume|interview|salary|bitcoin|crypto|blockchain|dune|etf|stocks|tax|podatek|praca|staż)\b",
+        r"\b(internship|resume|interview|salary|bitcoin|crypto|etf|stocks|tax|job|freelance|career|cv|mortgage|loan|budget|investing|remote work)\b",
         re.I,
     ),
     "exams_academics": re.compile(
-        r"\b(exam|klausur|matura|linear algebra|econometrics|calculus|algorithm|statistik|gpa|stypendium)\b",
+        r"\b(exam|midterm|final exam|linear algebra|econometrics|calculus|algorithm|statistics|gpa|scholarship|thesis|lecture|study guide|homework|sat|gre|lsat|mcat)\b",
         re.I,
     ),
 }
@@ -781,44 +1294,346 @@ def _period_key(dt: datetime, granularity: str) -> str:
     return str(dt.year)
 
 
+def _match_topics_for_record(r: dict) -> list[str]:
+    text = f"{r.get('title', '')} {r.get('channel') or ''}"
+    return [name for name, rx in TOPIC_PATTERNS if rx.search(text)]
+
+
+def compute_binge_sessions(yt_recs: list[dict], max_gap_s: int = 1800, tail_s: int = 480) -> dict:
+    """Group consecutive active YouTube plays separated by <= 1800s into sessions and rabbit holes."""
+    if not yt_recs:
+        return {"longest_sessions": [], "biggest_marathon_days": [], "rabbit_holes": []}
+
+    sessions: list[list[dict]] = []
+    cur = [yt_recs[0]]
+    for i in range(1, len(yt_recs)):
+        gap = (yt_recs[i]["dt"] - yt_recs[i - 1]["dt"]).total_seconds()
+        if 0 <= gap <= max_gap_s:
+            cur.append(yt_recs[i])
+        else:
+            sessions.append(cur)
+            cur = [yt_recs[i]]
+    sessions.append(cur)
+
+    sess_summaries = []
+    rabbit_holes = []
+    day_plays: Counter = Counter()
+    day_wall_s: Counter = Counter()
+    day_ch: dict[str, Counter] = defaultdict(Counter)
+
+    for i, r in enumerate(yt_recs):
+        dkey = r["dt"].date().isoformat()
+        gap = r["gap_s"] if ("gap_s" in r) else (
+            (yt_recs[i + 1]["dt"] - r["dt"]).total_seconds() if i + 1 < len(yt_recs) else tail_s
+        )
+        dur = gap if 0 <= gap <= max_gap_s else tail_s
+        day_plays[dkey] += 1
+        day_wall_s[dkey] += dur
+        if r.get("channel"):
+            day_ch[dkey][r["channel"]] += 1
+
+    for grp in sessions:
+        if len(grp) < 2:
+            continue
+        start_dt = grp[0]["dt"]
+        end_dt = grp[-1]["dt"]
+        span_min = round(((end_dt - start_dt).total_seconds() + tail_s) / 60.0, 1)
+        ch_c = Counter(r["channel"] for r in grp if r.get("channel"))
+        top_ch = ch_c.most_common(1)[0][0] if ch_c else ""
+        t_seen: list[str] = []
+        t_chain: list[str] = []
+        for r in grp:
+            matched = _match_topics_for_record(r)
+            for m in matched:
+                if m not in t_seen:
+                    t_seen.append(m)
+            if matched:
+                first_m = matched[0]
+                if not t_chain or t_chain[-1] != first_m:
+                    t_chain.append(first_m)
+        sess_summaries.append({
+            "date": start_dt.date().isoformat(),
+            "start_time": start_dt.strftime("%H:%M"),
+            "end_time": end_dt.strftime("%H:%M"),
+            "videos": len(grp),
+            "minutes": span_min,
+            "top_channel": top_ch,
+            "topics": t_seen[:5],
+        })
+        if len(grp) >= 4 and len(t_seen) >= 3:
+            rabbit_holes.append({
+                "date": start_dt.date().isoformat(),
+                "start_hour": start_dt.hour,
+                "videos": len(grp),
+                "minutes": span_min,
+                "topic_chain": t_chain[:6] if len(t_chain) >= 3 else t_seen[:6],
+            })
+
+    sess_summaries.sort(key=lambda s: (-s["minutes"], -s["videos"], s["date"]))
+    rabbit_holes.sort(key=lambda s: (-len(s["topic_chain"]), -s["videos"], -s["minutes"]))
+
+    marathon_days = [
+        {
+            "date": dkey,
+            "plays": p,
+            "wall_hours": round(day_wall_s[dkey] / 3600.0, 1),
+            "top_channel": day_ch[dkey].most_common(1)[0][0] if day_ch[dkey] else "",
+        }
+        for dkey, p in day_plays.most_common(5)
+    ]
+    return {
+        "longest_sessions": sess_summaries[:5],
+        "biggest_marathon_days": marathon_days,
+        "rabbit_holes": rabbit_holes[:5],
+    }
+
+
+def compute_content_profile(yt_recs: list[dict], max_gap_s: int = 1800, tail_s: int = 480) -> dict:
+    """Compute language mix, time-of-day distribution, and channel concentration."""
+    if not yt_recs:
+        return {
+            "language_mix": [],
+            "time_of_day": [],
+            "channel_concentration": {"top1_pct": 0.0, "top5_pct": 0.0, "top20_pct": 0.0, "long_tail_pct": 0.0},
+        }
+    total = len(yt_recs)
+    lang_p: Counter = Counter()
+    lang_s: Counter = Counter()
+    slot_p: Counter = Counter()
+    ch_p: Counter = Counter()
+    slots = (
+        "Morning (06-11)",
+        "Afternoon (12-17)",
+        "Evening (18-23)",
+        "Night (00-05)",
+    )
+    for i, r in enumerate(yt_recs):
+        gap = r["gap_s"] if ("gap_s" in r) else (
+            (yt_recs[i + 1]["dt"] - r["dt"]).total_seconds() if i + 1 < len(yt_recs) else tail_s
+        )
+        dur = gap if 0 <= gap <= max_gap_s else tail_s
+        lg = r.get("lang", "en")
+        lang_p[lg] += 1
+        lang_s[lg] += dur
+        hr = r["dt"].hour
+        if 6 <= hr <= 11:
+            slot_p[slots[0]] += 1
+        elif 12 <= hr <= 17:
+            slot_p[slots[1]] += 1
+        elif 18 <= hr <= 23:
+            slot_p[slots[2]] += 1
+        else:
+            slot_p[slots[3]] += 1
+        if r.get("channel"):
+            ch_p[r["channel"]] += 1
+
+    language_mix = [
+        {
+            "lang": lg,
+            "plays": c,
+            "wall_hours": round(lang_s[lg] / 3600.0, 1),
+            "share_pct": round(c / max(1, total) * 100, 1),
+        }
+        for lg, c in lang_p.most_common()
+    ]
+    time_of_day = [
+        {
+            "slot": sl,
+            "plays": slot_p[sl],
+            "share_pct": round(slot_p[sl] / max(1, total) * 100, 1),
+        }
+        for sl in slots
+    ]
+    tot_ch = max(1, sum(ch_p.values()))
+    counts = [c for _, c in ch_p.most_common()]
+    top1 = round(sum(counts[:1]) / tot_ch * 100, 1) if counts else 0.0
+    top5 = round(sum(counts[:5]) / tot_ch * 100, 1) if counts else 0.0
+    top20 = round(sum(counts[:20]) / tot_ch * 100, 1) if counts else 0.0
+    long_tail = round(max(0.0, 100.0 - top20), 1)
+    return {
+        "language_mix": language_mix,
+        "time_of_day": time_of_day,
+        "channel_concentration": {
+            "top1_pct": top1,
+            "top5_pct": top5,
+            "top20_pct": top20,
+            "long_tail_pct": long_tail,
+        },
+    }
+
+
+def compute_rank_movement(yt_recs: list[dict], ytm_recs: list[dict], major_interests: list[dict]) -> dict:
+    """Compute year-over-year rank movement for top channels, artists, and topics."""
+    yt_yr_cr: dict[int, Counter] = defaultdict(Counter)
+    ytm_yr_cr: dict[int, Counter] = defaultdict(Counter)
+    for r in yt_recs:
+        if r.get("channel"):
+            yt_yr_cr[r["dt"].year][r["channel"]] += 1
+    for r in ytm_recs:
+        if r.get("artist"):
+            ytm_yr_cr[r["dt"].year][r["artist"]] += 1
+
+    years = sorted(set(yt_yr_cr.keys()) | set(ytm_yr_cr.keys()))
+    if len(years) < 2:
+        return {"years": [str(y) for y in years], "channels": [], "artists": [], "topics": []}
+    yr_strs = [str(y) for y in years]
+
+    def _build_series(yr_counters: dict[int, Counter], top_n: int = 8) -> list[dict]:
+        totals: Counter = Counter()
+        rank_maps: dict[str, dict[str, int]] = {}
+        for y in years:
+            y_s = str(y)
+            c = yr_counters.get(y, Counter())
+            totals.update(c)
+            rank_maps[y_s] = {name: i + 1 for i, (name, _) in enumerate(c.most_common(40))}
+        latest_y = yr_strs[-1]
+        prev_y = yr_strs[-2]
+        out = []
+        for name, _ in totals.most_common(top_n):
+            ranks = {ys: rank_maps[ys].get(name) for ys in yr_strs}
+            lr = ranks.get(latest_y)
+            pr = ranks.get(prev_y)
+            delta = (pr - lr) if (lr is not None and pr is not None) else None
+            out.append({
+                "name": name,
+                "ranks": ranks,
+                "latest_rank": lr,
+                "delta": delta,
+            })
+        return out
+
+    # Topic ranks per year from major_interests[*].by_year
+    topic_yr_counts: dict[int, Counter] = defaultdict(Counter)
+    for t in major_interests:
+        for ys, cnt in (t.get("by_year") or {}).items():
+            if ys.isdigit():
+                topic_yr_counts[int(ys)][t["name"]] += cnt
+
+    return {
+        "years": yr_strs,
+        "channels": _build_series(yt_yr_cr, 8),
+        "artists": _build_series(ytm_yr_cr, 8),
+        "topics": _build_series(topic_yr_counts, 8),
+    }
+
+
 def analyze_takeout(
-    source_path: str | Path,
-    tz_name: str = "Europe/Warsaw",
+    source_path: str | Path | list[str | Path] | tuple[str | Path, ...],
+    tz_name: str = "UTC",
     speeds_spec: str = "en=1.0,pl=1.0,de=1.0",
     exclude_shorts: bool = False,
     granularity: str = "year",
     exclude_channels: set[str] | None = None,
+    lang: str = "en",
 ) -> dict:
+    lang = (lang or "en").lower()
+    if lang not in SUPPORTED_LANGS:
+        lang = "en"
     tz = ZoneInfo(tz_name)
     speeds = parse_speeds(speeds_spec)
-    src = TakeoutSource(source_path)
-    try:
-        wh, wh_file = load_history_records(src, "watch")
-        if not wh and not wh_file:
-            raise FileNotFoundError("Could not find watch-history.json or watch-history.html in Takeout source.")
-        sh, _ = load_history_records(src, "search")
+    sources = list(source_path) if isinstance(source_path, (list, tuple)) else [source_path]
+    if not sources:
+        raise ValueError("No Takeout source provided.")
 
-        _, subs_raw = src.read_text_matching("subscriptions/subscriptions.csv", "abonnements.csv", "subskrypcje.csv")
-        subs = list(csv.DictReader(io.StringIO(subs_raw))) if subs_raw else []
+    wh: list[dict] = []
+    sh: list[dict] = []
+    subs: list[dict] = []
+    live_chats: list[dict] = []
+    channels_meta: list[dict] = []
+    ch_urls_meta: list[dict] = []
+    playlists_meta: list[dict] = []
+    lib_songs: list[dict] = []
+    seen_wh: set[tuple[str, str, str]] = set()
+    seen_sh: set[tuple[str, str, str]] = set()
+    seen_sub_ids: set[str] = set()
+    seen_lc: set[tuple[str, ...]] = set()
+    seen_ch: set[str] = set()
+    seen_pl: set[str] = set()
+    seen_lib: set[tuple[str, ...]] = set()
+    wh_files: list[str] = []
+    file_count = 0
 
-        _, lc_raw = src.read_text_matching("live chats/live chats.csv")
-        live_chats = list(csv.DictReader(io.StringIO(lc_raw))) if lc_raw else []
+    for sp in sources:
+        src = TakeoutSource(sp)
+        try:
+            wh_part, wh_file = load_history_records(src, "watch")
+            if wh_file:
+                wh_files.append(wh_file)
+            for rec in wh_part:
+                k = (rec.get("header", ""), rec.get("time", ""), rec.get("titleUrl") or rec.get("title", ""))
+                if k in seen_wh:
+                    continue
+                seen_wh.add(k)
+                wh.append(rec)
 
-        _, ch_raw = src.read_text_matching("channels/channel.csv")
-        channels_meta = list(csv.DictReader(io.StringIO(ch_raw))) if ch_raw else []
+            sh_part, _ = load_history_records(src, "search")
+            for rec in sh_part:
+                k = (rec.get("header", ""), rec.get("time", ""), rec.get("title", ""))
+                if k in seen_sh:
+                    continue
+                seen_sh.add(k)
+                sh.append(rec)
 
-        _, ch_url_raw = src.read_text_matching("channels/channel url configs.csv")
-        ch_urls_meta = list(csv.DictReader(io.StringIO(ch_url_raw))) if ch_url_raw else []
+            _, subs_raw = src.read_text_matching("subscriptions/subscriptions.csv", "abonnements.csv", "subskrypcje.csv")
+            if subs_raw:
+                for row in csv.DictReader(io.StringIO(subs_raw)):
+                    cid = (row.get("Channel ID") or row.get("Kanal-ID") or "").strip()
+                    if cid and cid in seen_sub_ids:
+                        continue
+                    if cid:
+                        seen_sub_ids.add(cid)
+                    subs.append(row)
 
-        _, pl_raw = src.read_text_matching("playlists/playlists.csv")
-        playlists_meta = list(csv.DictReader(io.StringIO(pl_raw))) if pl_raw else []
+            _, lc_raw = src.read_text_matching("live chats/live chats.csv")
+            if lc_raw:
+                for row in csv.DictReader(io.StringIO(lc_raw)):
+                    rk = tuple(sorted((k, str(v)) for k, v in row.items()))
+                    if rk in seen_lc:
+                        continue
+                    seen_lc.add(rk)
+                    live_chats.append(row)
 
-        _, lib_raw = src.read_text_matching("music library songs.csv")
-        lib_songs = list(csv.DictReader(io.StringIO(lib_raw))) if lib_raw else []
+            _, ch_raw = src.read_text_matching("channels/channel.csv")
+            if ch_raw:
+                for row in csv.DictReader(io.StringIO(ch_raw)):
+                    cid = (row.get("Channel ID") or row.get("Channel title (Original)") or "").strip()
+                    if cid and cid in seen_ch:
+                        continue
+                    if cid:
+                        seen_ch.add(cid)
+                    channels_meta.append(row)
 
-        file_count = len(src.namelist())
-    finally:
-        src.close()
+            _, ch_url_raw = src.read_text_matching("channels/channel url configs.csv")
+            if ch_url_raw:
+                ch_urls_meta.extend(list(csv.DictReader(io.StringIO(ch_url_raw))))
+
+            _, pl_raw = src.read_text_matching("playlists/playlists.csv")
+            if pl_raw:
+                for row in csv.DictReader(io.StringIO(pl_raw)):
+                    pid = (row.get("Playlist ID") or row.get("Playlist title (original)") or "").strip()
+                    if pid and pid in seen_pl:
+                        continue
+                    if pid:
+                        seen_pl.add(pid)
+                    playlists_meta.append(row)
+
+            _, lib_raw = src.read_text_matching("music library songs.csv")
+            if lib_raw:
+                for row in csv.DictReader(io.StringIO(lib_raw)):
+                    lk = (row.get("Video ID") or row.get("Song Title") or "", row.get("Artist Name 1") or "")
+                    if any(lk) and lk in seen_lib:
+                        continue
+                    if any(lk):
+                        seen_lib.add(lk)
+                    lib_songs.append(row)
+
+            file_count += len(src.namelist())
+        finally:
+            src.close()
+
+    if not wh and not wh_files:
+        raise FileNotFoundError("Could not find watch-history.json or watch-history.html in Takeout source.")
+    wh_file = wh_files[0] if wh_files else None
 
     yt_vids_all: list[dict] = []
     yt_posts: list[dict] = []
@@ -911,12 +1726,29 @@ def analyze_takeout(
         if tot >= 8 and (long_ch_cts[ch] / tot) <= 0.25
     ][:15]
 
+    shorts_yr_counts: dict[int, list[int]] = defaultdict(lambda: [0, 0])
+    for r in yt_vids_filtered:
+        bucket = shorts_yr_counts[r["dt"].year]
+        if r["is_short"]:
+            bucket[0] += 1
+        else:
+            bucket[1] += 1
+    shorts_by_year = {
+        str(y): {
+            "shorts": sh_c,
+            "long_form": lf_c,
+            "shorts_pct": round(sh_c / max(1, sh_c + lf_c) * 100, 1),
+        }
+        for y, (sh_c, lf_c) in sorted(shorts_yr_counts.items())
+    }
+
     shorts_impact = {
         "total_videos_all": len(yt_vids_filtered),
         "shorts_count": len(shorts_only),
         "shorts_pct": round(len(shorts_only) / max(1, len(yt_vids_filtered)) * 100, 1),
         "long_form_count": len(long_only),
         "long_form_pct": round(len(long_only) / max(1, len(yt_vids_filtered)) * 100, 1),
+        "shorts_by_year": shorts_by_year,
         "top_long_form_channels": [
             {"channel": ch, "long_plays": c, "all_plays": all_ch_cts[ch]}
             for ch, c in long_ch_cts.most_common(20)
@@ -934,8 +1766,11 @@ def analyze_takeout(
                 "content_1x_hours": 0.0, "hours_saved": 0.0, "active_days": 0,
                 "span_days": 0, "avg_wall_hours_per_active_day": 0.0,
                 "avg_content_1x_hours_per_active_day": 0.0, "avg_wall_hours_per_calendar_day": 0.0,
+                "avg_duration_min": 0.0, "avg_duration_by_year": {}, "avg_duration_by_month": {},
+                "duration_buckets": {"<1m": 0, "1-5m": 0, "5-15m": 0, "15-30m": 0, "30m+": 0},
                 "longest_streak_days": 0, "longest_streak_range": [None, None],
                 "by_year": {}, "by_period": {}, "monthly_champions": [], "monthly_plays": {}, "hourly_plays": {},
+                "weekday_plays": {d: 0 for d in ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")},
                 "peak_days": [],
                 "top_creators": [], "top_items": [], "micro_eras": [],
                 "top_replay_ratios": [], "lowest_replay_ratios": [],
@@ -981,6 +1816,8 @@ def analyze_takeout(
         hr_cts = Counter()
         wd_cts = Counter()
         ym_cts = Counter()
+        ym_dur_s: Counter = Counter()
+        dur_buckets = {"<1m": 0, "1-5m": 0, "5-15m": 0, "15-30m": 0, "30m+": 0}
         day_cts = Counter()
         bursts = []
         cur_burst = [recs[0]]
@@ -995,6 +1832,18 @@ def analyze_takeout(
                 (recs[i + 1]["dt"] - dt).total_seconds() if i + 1 < len(recs) else tail_s
             )
             dur = gap if 0 <= gap <= max_gap_s else tail_s
+            ym_dur_s[ym] += dur
+            raw_dur = gap if 0 <= gap <= 5400 else tail_s
+            if raw_dur < 60:
+                dur_buckets["<1m"] += 1
+            elif raw_dur < 300:
+                dur_buckets["1-5m"] += 1
+            elif raw_dur < 900:
+                dur_buckets["5-15m"] += 1
+            elif raw_dur < 1800:
+                dur_buckets["15-30m"] += 1
+            else:
+                dur_buckets["30m+"] += 1
             lang = "en" if is_music else r.get("lang", "en")
             mult = 1.0 if is_music else speeds.get(lang, 1.0)
 
@@ -1231,6 +2080,16 @@ def analyze_takeout(
 
         tot_wall_h = sum(yr_wall.values()) / 3600
         tot_content_h = sum(yr_content.values()) / 3600
+        tot_dur_s = sum(yr_wall.values())
+        avg_dur_min = round((tot_dur_s / max(1, len(recs))) / 60.0, 1)
+        avg_dur_by_year = {
+            str(y): round((yr_wall[y] / max(1, yr_plays[y])) / 60.0, 1)
+            for y in years
+        }
+        avg_dur_by_month = {
+            ym: round((ym_dur_s[ym] / max(1, ym_cts[ym])) / 60.0, 1)
+            for ym in sorted(ym_cts.keys())
+        }
         active_d = len(dates)
         wd_names = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
         return {
@@ -1244,6 +2103,10 @@ def analyze_takeout(
             "avg_wall_hours_per_active_day": round(tot_wall_h / max(1, active_d), 2),
             "avg_content_1x_hours_per_active_day": round(tot_content_h / max(1, active_d), 2),
             "avg_wall_hours_per_calendar_day": round(tot_wall_h / max(1, span_days), 2),
+            "avg_duration_min": avg_dur_min,
+            "avg_duration_by_year": avg_dur_by_year,
+            "avg_duration_by_month": avg_dur_by_month,
+            "duration_buckets": dur_buckets,
             "longest_streak_days": best_s,
             "longest_streak_range": best_rng,
             "first_play": {"time": recs[0]["dt"].isoformat(), "title": recs[0]["title"], "creator": recs[0].get(key)},
@@ -1304,12 +2167,207 @@ def analyze_takeout(
         "peak_hour_label": f"{peak_hr:02d}:00",
     }
 
-    major_interests = extract_major_interests(long_only, speeds, max_topics=8)
-    niche_interests = extract_niche_interests(long_only, speeds, max_items=10)
-    not_into = extract_not_into(long_only)
+    def compute_loyalty(yt_recs: list[dict], ytm_recs: list[dict] | None = None) -> dict:
+        ch_plays: Counter = Counter()
+        ch_wall_s: Counter = Counter()
+        ch_years: dict[str, Counter] = defaultdict(Counter)
+        yr_ch_plays: dict[int, Counter] = defaultdict(Counter)
+        for i, r in enumerate(yt_recs):
+            ch = r.get("channel")
+            if not ch:
+                continue
+            gap = r["gap_s"] if ("gap_s" in r) else (
+                (yt_recs[i + 1]["dt"] - r["dt"]).total_seconds() if i + 1 < len(yt_recs) else 480.0
+            )
+            dur = gap if 0 <= gap <= 1800 else 480.0
+            y = r["dt"].year
+            ch_plays[ch] += 1
+            ch_wall_s[ch] += dur
+            ch_years[ch][y] += 1
+            yr_ch_plays[y][ch] += 1
+
+        tot_named_plays = sum(ch_plays.values())
+        tot_named_wall_s = sum(ch_wall_s.values())
+        top10_plays = sum(c for _, c in ch_plays.most_common(10))
+        top10_wall_s = sum(w for _, w in ch_wall_s.most_common(10))
+        repeat_plays = sum(c for c in ch_plays.values() if c >= 5)
+        repeat_pct = round(repeat_plays / max(1, tot_named_plays) * 100, 1) if tot_named_plays else 0.0
+        loyalty_lbl = "Focused" if repeat_pct >= 75.0 else ("Balanced" if repeat_pct >= 45.0 else "Explorer")
+
+        mainstays = []
+        for ch, c in ch_plays.items():
+            yrs_c = ch_years[ch]
+            if len(yrs_c) >= 2 and c >= 5:
+                ys = sorted(yrs_c.keys())
+                mainstays.append({
+                    "creator": ch,
+                    "first_year": int(ys[0]),
+                    "last_year": int(ys[-1]),
+                    "active_years": len(ys),
+                    "plays": c,
+                    "wall_hours": round(ch_wall_s[ch] / 3600, 1),
+                })
+        mainstays.sort(key=lambda x: (-x["active_years"], -x["plays"], x["creator"]))
+
+        music_mainstays = []
+        if ytm_recs:
+            ar_plays: Counter = Counter()
+            ar_wall_s: Counter = Counter()
+            ar_years: dict[str, set[int]] = defaultdict(set)
+            for i, r in enumerate(ytm_recs):
+                ar = r.get("artist")
+                if not ar:
+                    continue
+                gap = (ytm_recs[i + 1]["dt"] - r["dt"]).total_seconds() if i + 1 < len(ytm_recs) else 210.0
+                dur = gap if 0 <= gap <= 720 else 210.0
+                ar_plays[ar] += 1
+                ar_wall_s[ar] += dur
+                ar_years[ar].add(r["dt"].year)
+            for ar, c in ar_plays.items():
+                if len(ar_years[ar]) >= 2 and c >= 5:
+                    ys = sorted(ar_years[ar])
+                    music_mainstays.append({
+                        "creator": ar,
+                        "first_year": int(ys[0]),
+                        "last_year": int(ys[-1]),
+                        "active_years": len(ys),
+                        "plays": c,
+                        "wall_hours": round(ar_wall_s[ar] / 3600, 1),
+                    })
+            music_mainstays.sort(key=lambda x: (-x["active_years"], -x["plays"], x["creator"]))
+
+        faded_favorites = []
+        yt_yrs_sorted = sorted(yr_ch_plays.keys())
+        if len(yt_yrs_sorted) >= 2:
+            latest_yr = yt_yrs_sorted[-1]
+            for ch, c in ch_plays.items():
+                yrs_c = ch_years[ch]
+                if c >= 5 and yrs_c[latest_yr] == 0:
+                    active_ys = [y for y, cnt in yrs_c.items() if cnt > 0]
+                    if active_ys:
+                        peak_y = int(max(yrs_c.items(), key=lambda kv: (kv[1], kv[0]))[0])
+                        last_y = int(max(active_ys))
+                        faded_favorites.append({
+                            "creator": ch,
+                            "peak_year": peak_y,
+                            "last_year": last_y,
+                            "plays": c,
+                        })
+            faded_favorites.sort(key=lambda x: (-x["plays"], x["creator"]))
+
+        seen_ch: set[str] = set()
+        loy_by_year = {}
+        for y in yt_yrs_sorted:
+            cur_ch = set(yr_ch_plays[y].keys())
+            new_ch = cur_ch - seen_ch
+            ret_ch = cur_ch & seen_ch
+            yr_tot = sum(yr_ch_plays[y].values())
+            ret_plays = sum(yr_ch_plays[y][ch] for ch in ret_ch)
+            loy_by_year[str(y)] = {
+                "total_channels": len(cur_ch),
+                "new_channels": len(new_ch),
+                "returning_channels": len(ret_ch),
+                "returning_plays_pct": round(ret_plays / max(1, yr_tot) * 100, 1) if yr_tot else 0.0,
+            }
+            seen_ch.update(cur_ch)
+
+        return {
+            "unique_channels": len(ch_plays),
+            "top10_channel_plays_pct": round(top10_plays / max(1, tot_named_plays) * 100, 1) if tot_named_plays else 0.0,
+            "top10_channel_hours_pct": round(top10_wall_s / max(1, tot_named_wall_s) * 100, 1) if tot_named_wall_s else 0.0,
+            "repeat_creator_share_pct": repeat_pct,
+            "loyalty_label": loyalty_lbl,
+            "mainstays": mainstays[:8],
+            "music_mainstays": music_mainstays[:8],
+            "faded_favorites": faded_favorites[:8],
+            "by_year": loy_by_year,
+        }
+
+    major_interests = extract_major_interests(active_yt_vids, speeds, max_topics=16)
+    niche_interests = extract_niche_interests(active_yt_vids, speeds, max_items=16)
+    not_into = extract_not_into(active_yt_vids)
+    loyalty = compute_loyalty(active_yt_vids, ytm_tracks)
+    binge_sessions = compute_binge_sessions(active_yt_vids)
+    content_profile = compute_content_profile(active_yt_vids)
+    rank_movement = compute_rank_movement(active_yt_vids, ytm_tracks, major_interests)
+
+    long_running_topics = []
+    for t in major_interests:
+        if t.get("active_years", 0) >= 2:
+            long_running_topics.append({
+                "name": t["name"],
+                "kind": "topic",
+                "first_year": t["first_year"],
+                "last_year": t["last_year"],
+                "active_years": t["active_years"],
+                "wall_hours": t["wall_hours"],
+                "plays": t["plays"],
+                "peak_year": t["peak_year"],
+                "top_channels": t.get("top_channels", [])[:5],
+            })
+    for n in niche_interests:
+        if n.get("active_years", 0) >= 2:
+            long_running_topics.append({
+                "name": n["name"],
+                "kind": "niche",
+                "first_year": n["first_year"],
+                "last_year": n["last_year"],
+                "active_years": n["active_years"],
+                "wall_hours": n["wall_hours"],
+                "plays": n["plays"],
+                "peak_year": n["peak_year"],
+                "top_channels": n.get("top_channels", [])[:5],
+            })
+    long_running_topics.sort(key=lambda x: (-x["active_years"], -x["wall_hours"], -x["plays"]))
+    long_running_topics = long_running_topics[:10]
+
     span_start_iso = all_ts[0].isoformat() if all_ts else None
     span_end_iso = all_ts[-1].isoformat() if all_ts else None
     summary_blurb = build_summary_blurb(yt_stats, ytm_stats, daily_averages, major_interests, span_start_iso, span_end_iso)
+
+    sub_ids = {r.get("Channel ID") or r.get("Kanal-ID") or "": r.get("Channel title") or r.get("Kanaltitel") or "" for r in subs}
+    sub_ids.pop("", None)
+
+    def compute_subscriptions_paradox(yt_recs: list[dict]) -> dict:
+        ch_id_counts = Counter(r["ch_id"] for r in yt_recs if r.get("ch_id"))
+        ch_id_names = {r["ch_id"]: r["channel"] for r in yt_recs if r.get("ch_id") and r.get("channel")}
+        sub_plays = 0
+        unsub_plays = 0
+        sub_wall_s = 0.0
+        unsub_wall_s = 0.0
+        for i, r in enumerate(yt_recs):
+            cid = r.get("ch_id")
+            if not cid:
+                continue
+            gap = r["gap_s"] if ("gap_s" in r) else (
+                (yt_recs[i + 1]["dt"] - r["dt"]).total_seconds() if i + 1 < len(yt_recs) else 480.0
+            )
+            dur = gap if 0 <= gap <= 1800 else 480.0
+            if cid in sub_ids:
+                sub_plays += 1
+                sub_wall_s += dur
+            else:
+                unsub_plays += 1
+                unsub_wall_s += dur
+        tot_cid_plays = sub_plays + unsub_plays
+        tot_cid_wall_s = sub_wall_s + unsub_wall_s
+        unsub_top = [
+            {"channel": ch_id_names[cid], "plays": c}
+            for cid, c in ch_id_counts.most_common(40) if cid not in sub_ids
+        ][:12]
+        sub_ghosted = [name for cid, name in sub_ids.items() if ch_id_counts[cid] == 0]
+        return {
+            "has_subscriptions": bool(sub_ids),
+            "subscribed_count": len(sub_ids),
+            "subscribed_plays": sub_plays,
+            "unsubscribed_plays": unsub_plays,
+            "subscribed_plays_pct": round(sub_plays / max(1, tot_cid_plays) * 100, 1) if tot_cid_plays else 0.0,
+            "subscribed_wall_hours": round(sub_wall_s / 3600, 1),
+            "unsubscribed_wall_hours": round(unsub_wall_s / 3600, 1),
+            "subscribed_hours_pct": round(sub_wall_s / max(1e-9, tot_cid_wall_s) * 100, 1) if tot_cid_wall_s > 0 else 0.0,
+            "top_unsubscribed_binges": unsub_top,
+            "subscribed_zero_watches": sub_ghosted,
+        }
 
     # Compact per-year snapshots so the UI year selector updates topics, hours/day, rankings & trivia.
     # Covers/avatars are NOT duplicated here; the UI inherits them by name from the top-level arrays.
@@ -1343,9 +2401,13 @@ def analyze_takeout(
             "peak_hour": y_peak,
             "peak_hour_label": f"{y_peak:02d}:00",
         }
-        y_topics = extract_major_interests(yt_yr_long, speeds, max_topics=8)
-        y_niches = extract_niche_interests(yt_yr_long, speeds, max_items=8)
-        y_not_into = extract_not_into(yt_yr_long)
+        y_topics = extract_major_interests(yt_yr_recs, speeds, max_topics=16)
+        y_niches = extract_niche_interests(yt_yr_recs, speeds, max_items=16)
+        y_not_into = extract_not_into(yt_yr_recs)
+        y_loyalty = compute_loyalty(yt_yr_recs, ytm_yr_recs)
+        y_subp = compute_subscriptions_paradox(yt_yr_recs)
+        y_binges = compute_binge_sessions(yt_yr_recs)
+        y_profile = compute_content_profile(yt_yr_recs)
         y_blurb = build_summary_blurb(y_yt, y_ytm, y_da, y_topics, f"{yr}-01-01", f"{yr}-12-31")
         def _slim_cr(lst: list[dict]) -> list[dict]:
             return [
@@ -1367,6 +2429,10 @@ def analyze_takeout(
             "major_interests": y_topics,
             "niche_interests": y_niches,
             "not_into": y_not_into,
+            "loyalty": y_loyalty,
+            "subscriptions_paradox": y_subp,
+            "binge_sessions": y_binges,
+            "content_profile": y_profile,
             "youtube": {
                 "total_plays": y_yt["total_plays"],
                 "wall_hours": y_yt["wall_hours"],
@@ -1375,8 +2441,13 @@ def analyze_takeout(
                 "active_days": y_yt["active_days"],
                 "avg_wall_hours_per_active_day": y_yt["avg_wall_hours_per_active_day"],
                 "avg_content_1x_hours_per_active_day": y_yt["avg_content_1x_hours_per_active_day"],
+                "avg_duration_min": y_yt["avg_duration_min"],
+                "avg_duration_by_year": y_yt["avg_duration_by_year"],
+                "avg_duration_by_month": y_yt["avg_duration_by_month"],
+                "duration_buckets": y_yt["duration_buckets"],
                 "longest_streak_days": y_yt["longest_streak_days"],
                 "hourly_plays": y_yt["hourly_plays"],
+                "weekday_plays": y_yt["weekday_plays"],
                 "monthly_champions": y_yt["monthly_champions"],
                 "peak_days": y_yt.get("peak_days", [])[:3],
                 "top_creators": _slim_cr(y_yt["top_creators"]),
@@ -1390,6 +2461,7 @@ def analyze_takeout(
                 "avg_wall_hours_per_active_day": y_ytm["avg_wall_hours_per_active_day"],
                 "longest_streak_days": y_ytm["longest_streak_days"],
                 "hourly_plays": y_ytm["hourly_plays"],
+                "weekday_plays": y_ytm["weekday_plays"],
                 "monthly_champions": y_ytm["monthly_champions"],
                 "peak_days": y_ytm.get("peak_days", [])[:3],
                 "top_creators": _slim_cr(y_ytm["top_creators"]),
@@ -1456,15 +2528,31 @@ def analyze_takeout(
                 "past_1am_pct": round(sum(1 for b in bt if b >= 25.0) / len(bt) * 100, 1),
             }
 
-    sub_ids = {r.get("Channel ID") or r.get("Kanal-ID") or "": r.get("Channel title") or r.get("Kanaltitel") or "" for r in subs}
-    sub_ids.pop("", None)
-    ch_id_counts = Counter(r["ch_id"] for r in active_yt_vids if r.get("ch_id"))
-    ch_id_names = {r["ch_id"]: r["channel"] for r in active_yt_vids if r.get("ch_id") and r.get("channel")}
-    unsub_top = [
-        {"channel": ch_id_names[cid], "plays": c}
-        for cid, c in ch_id_counts.most_common(40) if cid not in sub_ids
-    ][:12]
-    sub_ghosted = [name for cid, name in sub_ids.items() if ch_id_counts[cid] == 0]
+    subscriptions_paradox = compute_subscriptions_paradox(active_yt_vids)
+
+    # Search-to-watch funnel (stripped in --shareable)
+    search_by_yr_str = {str(y): c for y, c in sorted(Counter(dt.year for dt, _ in yt_searches).items())}
+    lead_counts: Counter = Counter()
+    lead_sample: dict[str, str] = {}
+    if yt_searches and active_yt_vids:
+        sorted_yt_s = sorted(yt_searches, key=lambda pair: pair[0])
+        wi = 0
+        n_w = len(active_yt_vids)
+        for sdt, q in sorted_yt_s:
+            while wi < n_w and active_yt_vids[wi]["dt"] < sdt:
+                wi += 1
+            if wi < n_w:
+                cand = active_yt_vids[wi]
+                delta = (cand["dt"] - sdt).total_seconds()
+                if 0 <= delta <= 900 and cand.get("channel"):
+                    ch = cand["channel"]
+                    lead_counts[ch] += 1
+                    if ch not in lead_sample:
+                        lead_sample[ch] = q
+    search_to_channel_leads = [
+        {"channel": ch, "leads": c, "sample_query": lead_sample.get(ch, "")}
+        for ch, c in lead_counts.most_common(8)
+    ]
 
     private_pls = [
         p.get("Playlist title (original)") or "Untitled"
@@ -1486,6 +2574,8 @@ def analyze_takeout(
     return {
         "meta": {
             "generator_version": __version__,
+            "language": lang,
+            "sources_merged": len(sources),
             "watch_format": "html" if (wh_file and wh_file.lower().endswith(".html")) else "json",
             "timezone": tz_name,
             "speeds": speeds,
@@ -1504,7 +2594,12 @@ def analyze_takeout(
         "daily_averages": daily_averages,
         "major_interests": major_interests,
         "niche_interests": niche_interests,
+        "long_running_topics": long_running_topics,
         "not_into": not_into,
+        "loyalty": loyalty,
+        "binge_sessions": binge_sessions,
+        "rank_movement": rank_movement,
+        "content_profile": content_profile,
         "by_year_detail": by_year_detail,
         "youtube": yt_stats,
         "shorts_impact": shorts_impact,
@@ -1519,12 +2614,10 @@ def analyze_takeout(
             "ytm_total": len(ytm_searches),
             "ytm_top": Counter(q.lower() for _, q in ytm_searches).most_common(15),
             "ask_music_prompts": len(ask_music),
+            "by_year": search_by_yr_str,
+            "search_to_channel_leads": search_to_channel_leads,
         },
-        "subscriptions_paradox": {
-            "subscribed_count": len(sub_ids),
-            "top_unsubscribed_binges": unsub_top,
-            "subscribed_zero_watches": sub_ghosted,
-        },
+        "subscriptions_paradox": subscriptions_paradox,
         "sonic_palette_monthly": sonic_palette_monthly,
         "circadian": circadian,
         "privacy_audit": {
@@ -1625,24 +2718,145 @@ def sanitize_takeout(
     }
 
 
-def render_markdown(report: dict) -> str:
+def compare_reports(
+    rep_a: dict,
+    rep_b: dict,
+    label_a: str = "Person A",
+    label_b: str = "Person B",
+) -> dict:
+    """Compare two analysis reports to find shared and unique channels, artists, and topics."""
+    ch_a = {c["creator"]: c["plays"] for c in (rep_a.get("youtube", {}).get("top_creators") or []) if c.get("creator")}
+    ch_b = {c["creator"]: c["plays"] for c in (rep_b.get("youtube", {}).get("top_creators") or []) if c.get("creator")}
+    ar_a = {a["creator"]: a["plays"] for a in (rep_a.get("youtube_music", {}).get("top_creators") or []) if a.get("creator")}
+    ar_b = {a["creator"]: a["plays"] for a in (rep_b.get("youtube_music", {}).get("top_creators") or []) if a.get("creator")}
+    tp_a = {t["name"]: t["share_pct"] for t in (rep_a.get("major_interests") or []) if t.get("name")}
+    tp_b = {t["name"]: t["share_pct"] for t in (rep_b.get("major_interests") or []) if t.get("name")}
+
+    shared_ch_names = sorted(set(ch_a) & set(ch_b), key=lambda k: -(ch_a[k] + ch_b[k]))
+    shared_ar_names = sorted(set(ar_a) & set(ar_b), key=lambda k: -(ar_a[k] + ar_b[k]))
+    shared_tp_names = sorted(set(tp_a) & set(tp_b), key=lambda k: -(tp_a[k] + tp_b[k]))
+
+    def _jaccard(sa: set[str], sb: set[str]) -> float:
+        union = sa | sb
+        return (len(sa & sb) / len(union)) if union else 0.0
+
+    # Blend overlap score across available dimensions
+    scores = []
+    if ch_a or ch_b:
+        scores.append(_jaccard(set(ch_a), set(ch_b)))
+    if ar_a or ar_b:
+        scores.append(_jaccard(set(ar_a), set(ar_b)))
+    if tp_a or tp_b:
+        scores.append(_jaccard(set(tp_a), set(tp_b)))
+    overlap_pct = round((sum(scores) / len(scores) * 100.0), 1) if scores else 0.0
+
+    return {
+        "label_a": label_a,
+        "label_b": label_b,
+        "overlap_score_pct": overlap_pct,
+        "shared_channels": [
+            {"name": n, "plays_a": ch_a[n], "plays_b": ch_b[n]}
+            for n in shared_ch_names[:15]
+        ],
+        "shared_artists": [
+            {"name": n, "plays_a": ar_a[n], "plays_b": ar_b[n]}
+            for n in shared_ar_names[:15]
+        ],
+        "shared_topics": [
+            {"name": n, "share_a": tp_a[n], "share_b": tp_b[n]}
+            for n in shared_tp_names[:15]
+        ],
+        "unique_to_a": {
+            "channels": [n for n, _ in sorted(ch_a.items(), key=lambda kv: -kv[1]) if n not in ch_b][:10],
+            "artists": [n for n, _ in sorted(ar_a.items(), key=lambda kv: -kv[1]) if n not in ar_b][:10],
+        },
+        "unique_to_b": {
+            "channels": [n for n, _ in sorted(ch_b.items(), key=lambda kv: -kv[1]) if n not in ch_a][:10],
+            "artists": [n for n, _ in sorted(ar_b.items(), key=lambda kv: -kv[1]) if n not in ar_a][:10],
+        },
+    }
+
+
+def render_compare_markdown(blend: dict, lang: str = "en") -> str:
+    """Render a concise Markdown comparison between two YouTube/Music reports."""
+    lg = (lang or "en").lower()
+    if lg not in MD_I18N:
+        lg = "en"
+    t = MD_I18N[lg]
+    la = blend.get("label_a", "Person A")
+    lb = blend.get("label_b", "Person B")
+    lines = [
+        f"# {t['compare_title']}: {la} vs {lb}",
+        "",
+        f"- **{t['overlap']}:** `{blend.get('overlap_score_pct', 0.0)}%`",
+        "",
+        f"## {t['shared_ch']}",
+    ]
+    sch = blend.get("shared_channels") or []
+    if sch:
+        lines += [f"| {t['top_channels']} | {la} | {lb} |", "| :--- | ---: | ---: |"]
+        for c in sch:
+            lines.append(f"| **{c['name']}** | {c['plays_a']} | {c['plays_b']} |")
+    else:
+        lines.append(f"- {t['none']}")
+
+    lines += ["", f"## {t['shared_ar']}"]
+    sar = blend.get("shared_artists") or []
+    if sar:
+        lines += [f"| {t['artist']} | {la} | {lb} |", "| :--- | ---: | ---: |"]
+        for a in sar:
+            lines.append(f"| **{a['name']}** | {a['plays_a']} | {a['plays_b']} |")
+    else:
+        lines.append(f"- {t['none']}")
+
+    lines += ["", f"## {t['shared_t']}"]
+    stp = blend.get("shared_topics") or []
+    if stp:
+        lines += [f"| {t['topic']} | {la} | {lb} |", "| :--- | ---: | ---: |"]
+        for tp in stp:
+            lines.append(f"| **{tp['name']}** | {tp['share_a']}% | {tp['share_b']}% |")
+    else:
+        lines.append(f"- {t['none']}")
+
+    ua = blend.get("unique_to_a") or {}
+    ub = blend.get("unique_to_b") or {}
+    lines += [
+        "",
+        f"## {t['unique_to']} {la}",
+        f"- **{t['top_channels']}:** {', '.join(ua.get('channels')[:5]) or t['none']}",
+        f"- **{t['artist']}:** {', '.join(ua.get('artists')[:5]) or t['none']}",
+        "",
+        f"## {t['unique_to']} {lb}",
+        f"- **{t['top_channels']}:** {', '.join(ub.get('channels')[:5]) or t['none']}",
+        f"- **{t['artist']}:** {', '.join(ub.get('artists')[:5]) or t['none']}",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def render_markdown(report: dict, lang: str | None = None) -> str:
     yt = report["youtube"]
     ytm = report["youtube_music"]
     si = report["shorts_impact"]
     meta = report["meta"]
+    lg = (lang or meta.get("language") or "en").lower()
+    if lg not in MD_I18N:
+        lg = "en"
+    t = MD_I18N[lg]
     start = (meta["span_start"] or "")[:10]
     end = (meta["span_end"] or "")[:10]
-    mode_lbl = "Long-Form Only (Shorts Excluded)" if meta.get("exclude_shorts") else "All Videos (Shorts Included)"
+    mode_lbl = t["mode_ns"] if meta.get("exclude_shorts") else t["mode_all"]
     lines = [
-        "# YouTube Rewind & YouTube Music Recap",
+        f"# {t['title']}",
         "",
-        f"- **Span:** `{start}` to `{end}` (`{meta['timezone']}`, source: `{meta['watch_format'].upper()}`, granularity: `{meta['granularity']}`)",
-        f"- **YouTube Filter Mode:** `{mode_lbl}` (Dataset is `{si['shorts_pct']}%` Shorts / `{si['long_form_pct']}%` Long-Form)",
-        f"- **Playback Speeds Modeled:** `{meta['speeds']}`",
-        f"- **Total Events:** `{meta['total_watch_events']:,}` watch/view + `{meta['total_search_events']:,}` searches",
+        f"- **{t['span']}:** `{start}` to `{end}` (`{meta['timezone']}`, source: `{meta['watch_format'].upper()}`, granularity: `{meta['granularity']}`)",
+        f"- **{t['mode']}:** `{mode_lbl}` (Shorts: `{si['shorts_pct']}%` / Long-Form: `{si['long_form_pct']}%`)",
+        f"- **{t['speeds']}:** `{meta['speeds']}`",
+        f"- **{t['events']}:** `{meta['total_watch_events']:,}` watch/view + `{meta['total_search_events']:,}` searches",
     ]
+    if meta.get("sources_merged", 1) > 1:
+        lines.append(f"- **{t['sources']}:** `{meta['sources_merged']}`")
     if meta.get("paused_history_years_detected"):
-        lines.append(f"- **Watch-History Paused/Gap Years Detected:** `{meta['paused_history_years_detected']}` (search history remained active)")
+        lines.append(f"- **{t['paused']}:** `{meta['paused_history_years_detected']}`")
 
     if report.get("summary_blurb"):
         lines += ["", report["summary_blurb"]]
@@ -1651,35 +2865,80 @@ def render_markdown(report: dict) -> str:
     if da:
         lines += [
             "",
-            "## Daily Averages (Hours / Day)",
-            f"- **Combined (YT + YT Music):** `{da['combined_hours_per_active_day']} h` / active day (`{da['combined_content_1x_hours_per_active_day']} h` at 1x speed; `{da['combined_hours_per_calendar_day']} h` / calendar day)",
-            f"- **YouTube:** `{da['youtube_wall_hours_per_active_day']} h` wall / active day (`{da['youtube_content_1x_hours_per_active_day']} h` at 1x speed)",
-            f"- **YouTube Music:** `{da['youtube_music_hours_per_active_day']} h` / active day",
-            f"- **Peak Hour:** `{da['peak_hour_label']}`",
+            f"## {t['daily_h']}",
+            f"- **{t['combined']}:** `{da['combined_hours_per_active_day']} h` / {t['active_day']} (`{da['combined_content_1x_hours_per_active_day']} h` {t['at_1x']}; `{da['combined_hours_per_calendar_day']} h` / {t['cal_day']})",
+            f"- **YouTube:** `{da['youtube_wall_hours_per_active_day']} h` / {t['active_day']} (`{da['youtube_content_1x_hours_per_active_day']} h` {t['at_1x']})",
+            f"- **YouTube Music:** `{da['youtube_music_hours_per_active_day']} h` / {t['active_day']}",
+            f"- **{t['peak_hour']}:** `{da['peak_hour_label']}`",
         ]
 
     mi = report.get("major_interests") or []
     if mi:
         lines += [
             "",
-            "## Major Interests & Topics You Follow (Shorts Excluded)",
-            "| Topic | Share | Plays | Wall Hours | `1x` Hours | Top Channels |",
+            f"## {t['interests_h']}",
+            f"| {t['topic']} | {t['share']} | {t['plays']} | {t['wall_h_col']} | `1x` | {t['top_channels']} |",
             "| :--- | ---: | ---: | ---: | ---: | :--- |",
         ]
-        for t in mi:
+        for tp in mi:
             lines.append(
-                f"| **{t['name']}** | {t['share_pct']}% | {t['plays']:,} | {t['wall_hours']} h | {t['content_1x_hours']} h | {', '.join(t['top_channels'][:3]) or '—'} |"
+                f"| **{tp['name']}** | {tp['share_pct']}% | {tp['plays']:,} | {tp['wall_hours']} h | {tp['content_1x_hours']} h | {', '.join(tp['top_channels'][:3]) or '—'} |"
             )
+
+    lrt = report.get("long_running_topics") or []
+    if lrt:
+        lines += [
+            "",
+            f"## {t['long_run_h']}",
+            f"| {t['interest']} | {t['type']} | {t['years_active']} | {t['span']} | {t['wall_h_col']} | {t['peak_year']} |",
+            "| :--- | :--- | ---: | :--- | ---: | ---: |",
+        ]
+        for x in lrt:
+            lines.append(
+                f"| **{x['name']}** | {x['kind']} | {x['active_years']} | {x['first_year']}-{x['last_year']} | {x['wall_hours']} h | {x['peak_year']} |"
+            )
+
+    loy = report.get("loyalty") or {}
+    subp = report.get("subscriptions_paradox") or {}
+    if loy.get("unique_channels") or subp.get("has_subscriptions"):
+        lines += ["", f"## {t['loyalty_h']}"]
+        if loy.get("unique_channels"):
+            lines.append(
+                f"- **{t['loyalty_lbl']}:** `{loy['repeat_creator_share_pct']}%` (`{loy['loyalty_label']}`)"
+            )
+            lines.append(
+                f"- **{t['top10_lbl']}:** `{loy['top10_channel_plays_pct']}%` plays (`{loy['top10_channel_hours_pct']}%` h) / `{loy['unique_channels']}` channels"
+            )
+        if subp.get("has_subscriptions"):
+            lines.append(
+                f"- **{t['from_subs']}:** `{subp['subscribed_plays_pct']}%` plays (`{subp['subscribed_hours_pct']}%` h); "
+                f"`{len(subp.get('subscribed_zero_watches') or [])}` ghosted"
+            )
+
+    bs = report.get("binge_sessions") or {}
+    if bs.get("longest_sessions"):
+        top_s = bs["longest_sessions"][0]
+        lines += [
+            "",
+            f"## {t['binge_h']}",
+            f"- **{top_s['date']}** (`{top_s['start_time']}-{top_s['end_time']}`): `{top_s['videos']}` videos, `{top_s['minutes']}` min ({top_s['top_channel'] or '—'})",
+        ]
+
+    cp = report.get("content_profile") or {}
+    if cp.get("language_mix"):
+        mix_str = ", ".join(f"{x['lang'].upper()} {x['share_pct']}%" for x in cp["language_mix"][:4])
+        lines += ["", f"## {t['profile_h']}", f"- **Languages:** `{mix_str}`"]
 
     if yt.get("total_plays"):
         lines += [
             "",
-            f"## Part I: Regular YouTube ({mode_lbl})",
-            f"- **Videos Counted:** `{yt['total_plays']:,}` (`{yt['removed_count']:,}` since deleted/removed)",
-            f"- **Wall-Clock Hours:** `{yt['wall_hours']:,} h` -> **Speed-Adjusted `1x` Content:** `{yt['content_1x_hours']:,} h` (`+{yt['hours_saved']:,} h` compressed)",
-            f"- **Longest Daily Streak:** `{yt['longest_streak_days']}` days (`{yt['longest_streak_range'][0]}` .. `{yt['longest_streak_range'][1]}`)",
+            f"## {t['yt_h']} ({mode_lbl})",
+            f"- **{t['videos_counted']}:** `{yt['total_plays']:,}` (`{yt['removed_count']:,}` {t['removed']})",
+            f"- **{t['wall_hours']}:** `{yt['wall_hours']:,} h` -> **{t['content_1x']}:** `{yt['content_1x_hours']:,} h` (`+{yt['hours_saved']:,} h` {t['compressed']})",
+            f"- **{t['avg_len']}:** `{yt.get('avg_duration_min', 0.0)} min`",
+            f"- **{t['streak']}:** `{yt['longest_streak_days']}` {t['days']} (`{yt['longest_streak_range'][0]}` .. `{yt['longest_streak_range'][1]}`)",
             "",
-            "| Year | Plays | Wall Hours | `1x` Content Hours | Short-Form % | Long-Form % | Late-Night % | #1 Channel |",
+            f"| {t['year']} | {t['plays']} | {t['wall_h_col']} | `1x` | Short % | Long % | Night % | #1 |",
             "| :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- |",
         ]
         for y, st in yt["by_year"].items():
@@ -1692,8 +2951,8 @@ def render_markdown(report: dict) -> str:
         if meta.get("granularity") in ("month", "quarter"):
             lines += [
                 "",
-                f"### YouTube Breakdown by {meta['granularity'].title()}",
-                f"| {meta['granularity'].title()} | Plays | Wall Hours | `1x` Content Hours | #1 Channel |",
+                f"### {t['yt_period_h']} {meta['granularity'].title()}",
+                f"| {meta['granularity'].title()} | {t['plays']} | {t['wall_h_col']} | `1x` | #1 |",
                 "| :--- | ---: | ---: | ---: | :--- |",
             ]
             for pk, pst in yt["by_period"].items():
@@ -1703,12 +2962,12 @@ def render_markdown(report: dict) -> str:
     if ytm.get("total_plays"):
         lines += [
             "",
-            "## Part II: YouTube Music",
-            f"- **Tracks Played:** `{ytm['total_plays']:,}` (`~{ytm['wall_hours']:,} h`)",
-            f"- **Active Days:** `{ytm['active_days']}` (Longest streak: `{ytm['longest_streak_days']}` days)",
-            f"- **Offline Reconnect Sync Bursts:** `{ytm['offline_sync_bursts']['burst_count']}` bursts (`{ytm['offline_sync_bursts']['songs_in_bursts']}` songs flushed in <2s dumps)",
+            f"## {t['ytm_h']}",
+            f"- **{t['tracks_played']}:** `{ytm['total_plays']:,}` (`~{ytm['wall_hours']:,} h`)",
+            f"- **{t['active_days']}:** `{ytm['active_days']}` ({t['streak']}: `{ytm['longest_streak_days']}` {t['days']})",
+            f"- **{t['sync_bursts']}:** `{ytm['offline_sync_bursts']['burst_count']}` (`{ytm['offline_sync_bursts']['songs_in_bursts']}`)",
             "",
-            "| Rank | Artist | Total Plays | Unique Songs |",
+            f"| {t['rank']} | {t['artist']} | {t['plays']} | {t['unique_songs']} |",
             "| ---: | :--- | ---: | ---: |",
         ]
         for idx, a in enumerate(ytm["top_creators"][:15], 1):
@@ -1717,8 +2976,8 @@ def render_markdown(report: dict) -> str:
         if meta.get("granularity") in ("month", "quarter"):
             lines += [
                 "",
-                f"### YouTube Music Breakdown by {meta['granularity'].title()}",
-                f"| {meta['granularity'].title()} | Plays | Est. Hours | #1 Artist |",
+                f"### {t['ytm_period_h']} {meta['granularity'].title()}",
+                f"| {meta['granularity'].title()} | {t['plays']} | {t['wall_h_col']} | #1 |",
                 "| :--- | ---: | ---: | :--- |",
             ]
             for pk, pst in ytm["by_period"].items():
@@ -1739,13 +2998,21 @@ def strip_private_report_fields(report: dict) -> dict:
     return clean
 
 
-def render_standalone_html(report_all: dict, report_no_shorts: dict | None = None, shareable: bool = False) -> str:
-    """Generate a blue-vinyl Wrapped HTML page with year filtering, smooth decoupled search, Show more, channel logos, specific topics, and replayable content trivia."""
+def render_standalone_html(
+    report_all: dict,
+    report_no_shorts: dict | None = None,
+    shareable: bool = False,
+    lang: str | None = None,
+) -> str:
+    """Generate a blue-vinyl Wrapped HTML page with i18n, year filtering, smooth search, bump chart, binges, profile, exports, and replayable trivia."""
+    init_lang = (lang or report_all.get("meta", {}).get("language") or "en").lower()
+    if init_lang not in SUPPORTED_LANGS:
+        init_lang = "en"
     r_all = strip_private_report_fields(report_all) if shareable else report_all
     r_ns = strip_private_report_fields(report_no_shorts or report_all) if shareable else (report_no_shorts or report_all)
     payload = json.dumps({"all": r_all, "no_shorts": r_ns}, ensure_ascii=False).replace("</", "<\\/")
     return f"""<!DOCTYPE html>
-<html lang="en">
+<html lang="{init_lang}">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -1894,6 +3161,46 @@ def render_standalone_html(report_all: dict, report_no_shorts: dict | None = Non
   .search-inp:focus {{ outline: none; border-color: var(--blue-light); }}
   .muted {{ color: var(--muted); }}
   .more-row {{ display: flex; justify-content: center; gap: 8px; margin-top: 16px; }}
+  .audit-table {{ width: 100%; border-collapse: collapse; font-size: 0.8rem; margin-top: 10px; }}
+  .audit-table th, .audit-table td {{ padding: 6px 10px; border-bottom: 1px solid var(--border); text-align: left; }}
+  .audit-table th {{ color: var(--muted); font-weight: 600; }}
+  .mini-bar-wrap {{ display: flex; align-items: flex-end; gap: 6px; height: 118px; margin-top: 10px; }}
+  .mini-bar-col {{ flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }}
+  .mini-bar-lbl {{ font-size: 0.66rem; color: var(--muted); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }}
+  .mini-bar-val {{ font-size: 0.64rem; color: var(--ink); margin-bottom: 3px; white-space: nowrap; }}
+  .longevity-chip {{
+    display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+    font-size: 0.7rem; font-weight: 600; background: rgba(100,210,232,0.12);
+    color: var(--ice); border: 1px solid rgba(100,210,232,0.28);
+  }}
+  .disc-chip {{
+    display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px;
+    font-size: 0.68rem; font-weight: 600; background: rgba(124,196,250,0.14);
+    color: var(--blue-light); border: 1px solid rgba(124,196,250,0.28);
+  }}
+  .two-tone-bar {{ display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: rgba(148,192,240,0.12); margin: 10px 0 6px; }}
+  .detail-toggle {{
+    background: transparent; border: none; color: var(--blue-light); padding: 0;
+    font-size: 0.75rem; font-weight: 600; cursor: pointer; margin-top: 6px;
+  }}
+  .detail-toggle:hover {{ text-decoration: underline; }}
+  .bump-wrap {{ width: 100%; overflow-x: auto; }}
+  .quiz-opt {{
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    width: 100%; text-align: left; margin: 5px 0; padding: 8px 10px;
+    border-radius: 9px; border: 1px solid var(--border); background: rgba(148,192,240,0.05);
+    color: var(--ink); font-size: 0.8rem; cursor: pointer;
+  }}
+  .quiz-opt:disabled {{ cursor: default; }}
+  .quiz-opt-txt {{ min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
+  .quiz-badge-ok {{ background:#64d2e8; color:#090c12; padding:2px 8px; border-radius:99px; font-size:0.7rem; font-weight:800; flex-shrink:0; }}
+  .quiz-badge-no {{ background:rgba(148,163,184,0.28); color:var(--ink); padding:2px 8px; border-radius:99px; font-size:0.7rem; font-weight:700; flex-shrink:0; }}
+  @media print {{
+    body {{ background: #fff !important; color: #090c12 !important; }}
+    .story-bars, .nav-row, .filter-row, #modal, .more-row, .detail-toggle {{ display: none !important; }}
+    .panel, .stat-box, .share-card {{ background: #fff !important; color: #090c12 !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; }}
+    .muted {{ color: #475569 !important; }}
+  }}
   @media (max-width: 560px) {{
     .panel {{ padding: 18px; }}
     .share-cols {{ grid-template-columns: minmax(0, 1fr); }}
@@ -1905,7 +3212,8 @@ def render_standalone_html(report_all: dict, report_no_shorts: dict | None = Non
   <div class="story-bars" id="sbars"></div>
   <div class="nav-row">
     <div class="pills" id="cpills"></div>
-    <div style="display:flex;gap:6px;align-items:center">
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+      <span id="audit-btn-slot"></span>
       <button class="pill" id="shorts-btn" onclick="noShorts=!noShorts;resetQuiz();render()"></button>
       <button class="pill" onclick="idx=(idx+5)%6;render()" aria-label="Previous section">&lsaquo;</button>
       <button class="pill" onclick="idx=(idx+1)%6;render()" aria-label="Next section">&rsaquo;</button>
@@ -1920,14 +3228,134 @@ def render_standalone_html(report_all: dict, report_no_shorts: dict | None = Non
 <div id="modal" onclick="this.style.display='none'" style="display:none;position:fixed;inset:0;z-index:50;background:rgba(4,7,12,0.82);align-items:center;justify-content:center;padding:16px"></div>
 <script>
 const BUNDLE = {payload};
-const CHAPS = ["Overview", "Bands & Songs", "YouTube Channels", "What I'm Into", "By Month", "Trivia & Share"];
+const I18N = {{
+  en: {{
+    chaps: ["Overview", "Bands & Songs", "YouTube Channels", "What I'm Into", "By Month", "Trivia & Share"],
+    no_shorts_on: "No Shorts: ON", no_shorts_off: "No Shorts: OFF",
+    audit_on: "Privacy Audit: ON", audit_off: "Privacy Audit: OFF",
+    year: "Year:", all_years: "All years", show_more: "Show more", show_less: "Show less",
+    more_details: "More details", less: "Less", restore: "Restore", hide_channel: "Hide channel",
+    avg_active_day: "Average per active day", saved_speed: "Saved by >1x speed",
+    top_bands: "Top bands &amp; artists", most_songs: "Most played songs",
+    top_channels: "Top YouTube channels (no Shorts)", all_channels: "All YouTube channels",
+    into_h: "What you're into", niches_h: "Smaller &amp; niche interests", not_into_h: "What you're not into",
+    long_run_h: "Long-running interests", len_h: "Video length &amp; duration distribution",
+    trend_h: "Watch time &amp; Shorts trend by year", loy_h: "Loyalty &amp; subscriptions",
+    rhythm_h: "Daily rhythm", wd_h: "Day-of-week rhythm", by_month_h: "Month by month",
+    bump_h: "Year-over-year rank movement", binge_h: "Binge sessions &amp; rabbit holes",
+    profile_h: "Content profile", audit_h: "Privacy &amp; schedule audit (local only)",
+    search_funnel_h: "Search-to-watch funnel",
+    trivia_h: "Trivia", score: "Score", try_again: "Try again", new_round: "New round",
+    correct: "Correct", your_pick: "Your pick", wrong_feedback: "Not quite. Correct answer:",
+    export_pdf: "Print / Save PDF", export_csv: "Export CSV", export_json: "Export JSON",
+    ratio_45: "4:5 Post (1080×1350)", ratio_916: "9:16 Story (1080×1920)", ratio_169: "16:9 Slide (1920×1080)",
+    dl_music: "Download Music PNG", dl_yt: "Download YouTube PNG",
+    channels: "Channels", artists: "Artists", topics: "Topics",
+  }},
+  pl: {{
+    chaps: ["Przegląd", "Zespoły i utwory", "Kanały YouTube", "Co oglądasz", "Miesiącami", "Quiz i karty"],
+    no_shorts_on: "Bez Shorts: WŁ.", no_shorts_off: "Bez Shorts: WYŁ.",
+    audit_on: "Audyt prywatności: WŁ.", audit_off: "Audyt prywatności: WYŁ.",
+    year: "Rok:", all_years: "Wszystkie lata", show_more: "Pokaż więcej", show_less: "Pokaż mniej",
+    more_details: "Więcej szczegółów", less: "Mniej", restore: "Przywróć", hide_channel: "Ukryj kanał",
+    avg_active_day: "Średnia na aktywny dzień", saved_speed: "Zaoszczędzone dzięki >1x",
+    top_bands: "Top zespoły i artyści", most_songs: "Najczęściej grane utwory",
+    top_channels: "Top kanały YouTube (bez Shorts)", all_channels: "Wszystkie kanały YouTube",
+    into_h: "Co cię interesuje", niches_h: "Mniejsze i niszowe tematy", not_into_h: "Czego nie oglądasz",
+    long_run_h: "Wieloletnie zainteresowania", len_h: "Długość filmów i rozkład czasu",
+    trend_h: "Czas oglądania i udział Shorts", loy_h: "Lojalność i subskrypcje",
+    rhythm_h: "Rytm dnia", wd_h: "Rytm tygodnia", by_month_h: "Miesiąc po miesiącu",
+    bump_h: "Zmiany pozycji rok do roku", binge_h: "Maratony i królicze nory",
+    profile_h: "Profil treści", audit_h: "Audyt prywatności i harmonogramu (lokalnie)",
+    search_funnel_h: "Od wyszukiwania do kanału",
+    trivia_h: "Quiz", score: "Wynik", try_again: "Spróbuj ponownie", new_round: "Nowa runda",
+    correct: "Poprawnie", your_pick: "Twój wybór", wrong_feedback: "Nie tym razem. Poprawna odpowiedź:",
+    export_pdf: "Drukuj / Zapisz PDF", export_csv: "Eksport CSV", export_json: "Eksport JSON",
+    ratio_45: "4:5 Post (1080×1350)", ratio_916: "9:16 Story (1080×1920)", ratio_169: "16:9 Slajd (1920×1080)",
+    dl_music: "Pobierz PNG Muzyka", dl_yt: "Pobierz PNG YouTube",
+    channels: "Kanały", artists: "Artyści", topics: "Tematy",
+  }},
+  de: {{
+    chaps: ["Überblick", "Bands & Songs", "YouTube-Kanäle", "Interessen", "Monate", "Quiz & Teilen"],
+    no_shorts_on: "Ohne Shorts: AN", no_shorts_off: "Ohne Shorts: AUS",
+    audit_on: "Datenschutz-Audit: AN", audit_off: "Datenschutz-Audit: AUS",
+    year: "Jahr:", all_years: "Alle Jahre", show_more: "Mehr anzeigen", show_less: "Weniger anzeigen",
+    more_details: "Mehr Details", less: "Weniger", restore: "Wiederherstellen", hide_channel: "Kanal ausblenden",
+    avg_active_day: "Schnitt pro aktivem Tag", saved_speed: "Gespart durch >1x Tempo",
+    top_bands: "Top-Bands &amp; Künstler", most_songs: "Meistgespielte Songs",
+    top_channels: "Top-Kanäle (ohne Shorts)", all_channels: "Alle YouTube-Kanäle",
+    into_h: "Was dich interessiert", niches_h: "Kleinere Nischenthemen", not_into_h: "Was du kaum schaust",
+    long_run_h: "Langjährige Interessen", len_h: "Videolänge &amp; Verteilung",
+    trend_h: "Sehzeit &amp; Shorts-Anteil pro Jahr", loy_h: "Kanaltreue &amp; Abos",
+    rhythm_h: "Tagesrhythmus", wd_h: "Wochenrhythmus", by_month_h: "Monat für Monat",
+    bump_h: "Rangverlauf nach Jahren", binge_h: "Binge-Sessions &amp; Themenwechsel",
+    profile_h: "Inhaltsprofil", audit_h: "Datenschutz- &amp; Zeitplan-Audit (lokal)",
+    search_funnel_h: "Suche-zu-Kanal-Verlauf",
+    trivia_h: "Quiz", score: "Punkte", try_again: "Nochmal", new_round: "Neue Runde",
+    correct: "Richtig", your_pick: "Deine Wahl", wrong_feedback: "Knapp daneben. Richtige Antwort:",
+    export_pdf: "Drucken / PDF speichern", export_csv: "CSV exportieren", export_json: "JSON exportieren",
+    ratio_45: "4:5 Post (1080×1350)", ratio_916: "9:16 Story (1080×1920)", ratio_169: "16:9 Folie (1920×1080)",
+    dl_music: "Musik-PNG laden", dl_yt: "YouTube-PNG laden",
+    channels: "Kanäle", artists: "Künstler", topics: "Themen",
+  }},
+  es: {{
+    chaps: ["Resumen", "Bandas y canciones", "Canales", "Intereses", "Por mes", "Quiz y tarjetas"],
+    no_shorts_on: "Sin Shorts: SÍ", no_shorts_off: "Sin Shorts: NO",
+    audit_on: "Auditoría: SÍ", audit_off: "Auditoría: NO",
+    year: "Año:", all_years: "Todos los años", show_more: "Ver más", show_less: "Ver menos",
+    more_details: "Más detalles", less: "Menos", restore: "Restaurar", hide_channel: "Ocultar canal",
+    avg_active_day: "Promedio por día activo", saved_speed: "Ahorrado con >1x",
+    top_bands: "Principales bandas y artistas", most_songs: "Canciones más escuchadas",
+    top_channels: "Canales principales (sin Shorts)", all_channels: "Todos los canales",
+    into_h: "Lo que te interesa", niches_h: "Intereses más pequeños", not_into_h: "Lo que casi no ves",
+    long_run_h: "Intereses de varios años", len_h: "Duración y distribución",
+    trend_h: "Horas vistas y Shorts por año", loy_h: "Fidelidad y suscripciones",
+    rhythm_h: "Ritmo diario", wd_h: "Ritmo semanal", by_month_h: "Mes a mes",
+    bump_h: "Cambio de posición anual", binge_h: "Sesiones largas y desvíos",
+    profile_h: "Perfil de contenido", audit_h: "Auditoría de privacidad (local)",
+    search_funnel_h: "De búsqueda a canal",
+    trivia_h: "Quiz", score: "Puntos", try_again: "Reintentar", new_round: "Nueva ronda",
+    correct: "Correcto", your_pick: "Tu elección", wrong_feedback: "No es correcta. Respuesta:",
+    export_pdf: "Imprimir / PDF", export_csv: "Exportar CSV", export_json: "Exportar JSON",
+    ratio_45: "4:5 Post (1080×1350)", ratio_916: "9:16 Historia (1080×1920)", ratio_169: "16:9 Diapositiva (1920×1080)",
+    dl_music: "Descargar PNG Música", dl_yt: "Descargar PNG YouTube",
+    channels: "Canales", artists: "Artistas", topics: "Temas",
+  }},
+  fr: {{
+    chaps: ["Aperçu", "Artistes & titres", "Chaînes", "Centres d'intérêt", "Par mois", "Quiz & partage"],
+    no_shorts_on: "Sans Shorts : OUI", no_shorts_off: "Sans Shorts : NON",
+    audit_on: "Audit confidentialité : OUI", audit_off: "Audit confidentialité : NON",
+    year: "Année :", all_years: "Toutes les années", show_more: "Voir plus", show_less: "Voir moins",
+    more_details: "Plus de détails", less: "Moins", restore: "Restaurer", hide_channel: "Masquer la chaîne",
+    avg_active_day: "Moyenne par jour actif", saved_speed: "Gagné via >1x",
+    top_bands: "Meilleurs artistes", most_songs: "Titres les plus écoutés",
+    top_channels: "Meilleures chaînes (sans Shorts)", all_channels: "Toutes les chaînes",
+    into_h: "Ce que vous regardez", niches_h: "Intérêts plus précis", not_into_h: "Ce que vous évitez",
+    long_run_h: "Intérêts durables", len_h: "Durée et répartition",
+    trend_h: "Temps de visionnage et Shorts", loy_h: "Fidélité et abonnements",
+    rhythm_h: "Rythme quotidien", wd_h: "Rythme hebdomadaire", by_month_h: "Mois par mois",
+    bump_h: "Évolution du classement annuel", binge_h: "Sessions longues et digressions",
+    profile_h: "Profil de contenu", audit_h: "Audit de confidentialité (local)",
+    search_funnel_h: "Parcours recherche vers chaîne",
+    trivia_h: "Quiz", score: "Score", try_again: "Réessayer", new_round: "Nouvelle manche",
+    correct: "Correct", your_pick: "Votre choix", wrong_feedback: "Pas tout à fait. Bonne réponse :",
+    export_pdf: "Imprimer / PDF", export_csv: "Exporter CSV", export_json: "Exporter JSON",
+    ratio_45: "4:5 Post (1080×1350)", ratio_916: "9:16 Story (1080×1920)", ratio_169: "16:9 Diapo (1920×1080)",
+    dl_music: "PNG Musique", dl_yt: "PNG YouTube",
+    channels: "Chaînes", artists: "Artistes", topics: "Sujets",
+  }},
+}};
+const uiLang = "{init_lang}";
+const t = k => (I18N[uiLang]?.[k] ?? I18N.en[k] ?? k);
 const PALS = [["#132238","#3b9ae1"],["#102636","#64d2e8"],["#161f33","#7cc4fa"],["#112030","#2c7bb6"],["#142536","#4fa3d9"]];
 const LIVE_COVERS = {{}};
 const LIVE_BIOS = {{}};
 const HIDDEN_CHANNELS = new Set();
-let idx = 0, noShorts = true, selYear = "all", selHr = 12;
+let idx = 0, noShorts = true, selYear = "all", selHr = 12, showAudit = false, bumpKind = "channels", pngRatio = "4:5";
 let qArt = "", qSong = "", qCh = "";
 let limArt = 12, limSong = 12, limCh = 12, limMos = 18;
+let limTopics = 6, limNiches = 6;
+const expandedTopics = new Set();
 let quizPool = [], quizRound = 0, quizItems = [], quizAns = {{}}, quizSig = "";
 
 // Build lookup maps from the all-time reports so per-year views inherit embedded covers/avatars without duplication
@@ -1966,7 +3394,7 @@ function normTxt(s) {{
 
 function activeData() {{
   const base = noShorts ? BUNDLE.no_shorts : BUNDLE.all;
-  let yt, ytm, da, topics, niches, notInto, blurb, spanLabel;
+  let yt, ytm, da, topics, niches, notInto, loyalty, subp, binges, profile, blurb, spanLabel;
   if (selYear !== "all" && base.by_year_detail?.[selYear]) {{
     const yd = base.by_year_detail[selYear];
     yt = yd.youtube;
@@ -1975,6 +3403,10 @@ function activeData() {{
     topics = yd.major_interests || [];
     niches = yd.niche_interests || [];
     notInto = yd.not_into || [];
+    loyalty = yd.loyalty || base.loyalty || {{}};
+    subp = yd.subscriptions_paradox || base.subscriptions_paradox || {{}};
+    binges = yd.binge_sessions || base.binge_sessions || {{}};
+    profile = yd.content_profile || base.content_profile || {{}};
     blurb = yd.summary_blurb || "";
     spanLabel = selYear;
   }} else {{
@@ -1984,13 +3416,86 @@ function activeData() {{
     topics = base.major_interests || [];
     niches = base.niche_interests || [];
     notInto = base.not_into || [];
+    loyalty = base.loyalty || {{}};
+    subp = base.subscriptions_paradox || {{}};
+    binges = base.binge_sessions || {{}};
+    profile = base.content_profile || {{}};
     blurb = base.summary_blurb || "";
     const y1 = base.meta.span_start?.slice(0,4) || "";
     const y2 = base.meta.span_end?.slice(0,4) || "";
-    spanLabel = (y1 && y2 && y1 !== y2) ? `${{y1}}–${{y2}}` : (y1 || y2);
+    spanLabel = (y1 && y2 && y1 !== y2) ? `${{y1}}-${{y2}}` : (y1 || y2);
   }}
   const visCh = (yt.top_creators || []).filter(c => !HIDDEN_CHANNELS.has(c.creator));
-  return {{ base, yt: {{ ...yt, top_creators: visCh }}, ytm, da, topics, niches, notInto, blurb, spanLabel }};
+  const visLoyalty = {{
+    ...loyalty,
+    mainstays: (loyalty.mainstays || []).filter(m => !HIDDEN_CHANNELS.has(m.creator)),
+    faded_favorites: (loyalty.faded_favorites || []).filter(f => !HIDDEN_CHANNELS.has(f.creator)),
+  }};
+  const visSubp = {{
+    ...subp,
+    top_unsubscribed_binges: (subp.top_unsubscribed_binges || []).filter(x => !HIDDEN_CHANNELS.has(x.channel)),
+  }};
+  const visBinges = {{
+    ...binges,
+    longest_sessions: (binges.longest_sessions || []).filter(s => !HIDDEN_CHANNELS.has(s.top_channel)),
+    biggest_marathon_days: (binges.biggest_marathon_days || []).filter(d => !HIDDEN_CHANNELS.has(d.top_channel)),
+    rabbit_holes: binges.rabbit_holes || [],
+  }};
+  const rawRm = base.rank_movement || {{}};
+  const rankMovement = {{
+    ...rawRm,
+    channels: (rawRm.channels || []).filter(c => !HIDDEN_CHANNELS.has(c.name)),
+  }};
+  return {{ base, yt: {{ ...yt, top_creators: visCh }}, ytm, da, topics, niches, notInto, loyalty: visLoyalty, subp: visSubp, binges: visBinges, rankMovement, profile, blurb, spanLabel }};
+}}
+
+function toggleTopic(name) {{
+  if (expandedTopics.has(name)) expandedTopics.delete(name);
+  else expandedTopics.add(name);
+  render();
+}}
+
+function renderAuditPanel() {{
+  const pa = BUNDLE.all.privacy_audit;
+  if (!pa || BUNDLE.all.meta?.shareable_redacted) return "";
+  const cats = Object.entries(pa.sensitive_search_category_counts || {{}});
+  const circ = Object.entries(BUNDLE.all.circadian || {{}});
+  const pls = pa.private_playlists || [];
+  const ids = pa.channel_identities || [];
+  const leads = BUNDLE.all.searches?.search_to_channel_leads || [];
+  const sByYr = Object.entries(BUNDLE.all.searches?.by_year || {{}}).sort((a,b) => a[0].localeCompare(b[0]));
+  return `<div class="panel" style="border-color:var(--border-strong);background:linear-gradient(160deg,#111a2c 0%,#0f1522 100%)">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
+      <div>
+        <h2 class="display" style="font-size:1.3rem;margin:0">${{t("audit_h")}}</h2>
+        <div class="muted" style="font-size:0.78rem">Not included when you export with --shareable.</div>
+      </div>
+      <span class="longevity-chip">${{esc(pa.risk_level || "LOCAL")}}</span>
+    </div>
+    <div class="stat-strip" style="margin-top:10px;padding-top:12px">
+      <div class="stat-box"><div class="stat-label">Channel identities</div><div class="stat-val" style="color:var(--blue-light)">${{ids.length}}</div></div>
+      <div class="stat-box"><div class="stat-label">Private playlists</div><div class="stat-val">${{pls.length}}</div></div>
+      <div class="stat-box"><div class="stat-label">Live chat messages</div><div class="stat-val">${{(pa.live_chat_messages || 0).toLocaleString()}}</div></div>
+      <div class="stat-box"><div class="stat-label">Searches exposed</div><div class="stat-val" style="color:var(--ice)">${{(pa.search_queries_exposed || 0).toLocaleString()}}</div><div class="stat-sub">${{(pa.late_night_3am_5am_searches || 0).toLocaleString()}} between 02:00-05:00</div></div>
+    </div>
+    ${{pls.length ? `<div style="margin-top:12px;font-size:0.8rem"><b class="muted">Private playlists:</b> ${{pls.map(p => `<span class="sub-chip" style="margin:2px 4px 2px 0">${{esc(p)}}</span>`).join("")}}</div>` : ""}}
+    ${{cats.length ? `<div style="margin-top:12px">
+      <div class="muted" style="font-size:0.76rem;font-weight:600;margin-bottom:6px">Sensitive search category hits</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">${{cats.map(([k, v]) => `<span class="sub-chip" style="color:var(--ink)">${{esc(k.replace(/_/g, " "))}}: <b style="color:var(--blue-light)">${{v}}</b></span>`).join("")}}</div>
+    </div>` : ""}}
+    ${{(leads.length || sByYr.length) ? `<div style="margin-top:14px">
+      <div class="muted" style="font-size:0.76rem;font-weight:600;margin-bottom:6px">${{t("search_funnel_h")}}</div>
+      ${{sByYr.length ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">${{sByYr.map(([y,c]) => `<span class="sub-chip">${{esc(y)}}: <b style="color:var(--ink)">${{c}}</b></span>`).join("")}}</div>` : ""}}
+      ${{leads.length ? `<table class="audit-table"><thead><tr><th>Channel</th><th>Leads</th><th>Sample query</th></tr></thead><tbody>${{leads.map(l => `<tr><td><b>${{esc(l.channel)}}</b></td><td>${{l.leads}}</td><td class="muted">${{esc(l.sample_query)}}</td></tr>`).join("")}}</tbody></table>` : ""}}
+    </div>` : ""}}
+    ${{circ.length ? `<div style="margin-top:14px;overflow-x:auto">
+      <div class="muted" style="font-size:0.76rem;font-weight:600">Circadian median sleep/wake estimates by year</div>
+      <table class="audit-table">
+        <thead><tr><th>Year</th><th>Nights</th><th>Median quiet hrs</th><th>Median last play</th><th>Median first play</th><th>Past 01:00 %</th></tr></thead>
+        <tbody>${{circ.map(([yr, c]) => `<tr><td><b>${{esc(yr)}}</b></td><td>${{c.nights_measured}}</td><td>${{c.median_quiet_hours}}h</td><td>${{esc(c.median_last_play)}}</td><td>${{esc(c.median_first_play)}}</td><td>${{c.past_1am_pct}}%</td></tr>`).join("")}}</tbody>
+      </table>
+    </div>` : ""}}
+  </div>`;
 }}
 
 function availableYears() {{
@@ -2202,7 +3707,7 @@ async function openModal(kind, name) {{
           <div class="muted" style="font-size:0.76rem;margin-bottom:2px">Open on</div>
           ${{kind === "artist" ? musicLinks(it.creator) : channelLinks(it.creator, it.vid)}}
         </div>
-        ${{kind === "channel" ? `<button class="pill" style="margin-top:16px" onclick="hideChannel('${{name.replace(/'/g,"\\'")}}')">Hide channel</button>` : ""}}
+        ${{kind === "channel" ? `<button class="pill" style="margin-top:16px" onclick="hideChannel('${{name.replace(/'/g,"\\'")}}')">${{t("hide_channel")}}</button>` : ""}}
       </div>
     </div>`;
   }};
@@ -2237,71 +3742,133 @@ function fitText(ctx, text, maxWidth) {{
 function downloadPng(kind) {{
   const {{ yt, ytm, da, topics, spanLabel }} = activeData();
   const isM = kind === "music";
-  const c = document.createElement("canvas"); c.width = 1080; c.height = 1350;
+  const dims = pngRatio === "9:16" ? [1080, 1920] : (pngRatio === "16:9" ? [1920, 1080] : [1080, 1350]);
+  const [W, H] = dims;
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
   const x = c.getContext("2d");
   if (isM) {{
-    const grad = x.createLinearGradient(0, 0, 1080, 1350);
+    const grad = x.createLinearGradient(0, 0, W, H);
     grad.addColorStop(0, "#123456"); grad.addColorStop(1, "#0b1a2e");
-    x.fillStyle = grad; x.fillRect(0, 0, 1080, 1350);
-    x.fillStyle = "#3b9ae1"; x.fillRect(0, 0, 1080, 14);
+    x.fillStyle = grad; x.fillRect(0, 0, W, H);
+    x.fillStyle = "#3b9ae1"; x.fillRect(0, 0, W, 14);
   }} else {{
-    x.fillStyle = "#111622"; x.fillRect(0, 0, 1080, 1350);
-    x.fillStyle = "#64d2e8"; x.fillRect(0, 0, 1080, 14);
+    x.fillStyle = "#111622"; x.fillRect(0, 0, W, H);
+    x.fillStyle = "#64d2e8"; x.fillRect(0, 0, W, 14);
   }}
   const fg = "#edf2f8", sub = "rgba(237,242,248,0.68)", rule = "rgba(148,192,240,0.2)";
-  const pad = 72, colW = 440, col2X = 568;
+  const pad = W >= 1600 ? 96 : 72;
+  const colW = Math.floor((W - pad * 2 - 56) / 2);
+  const col2X = pad + colW + 56;
+  const isWide = W > H;
+  const div1Y = isWide ? 280 : (H > 1500 ? 420 : 336);
+  const listStartY = div1Y + 100;
+  const rowStep = isWide ? 62 : (H > 1500 ? 94 : 72);
+  const div2Y = listStartY + 5 * rowStep + 40;
 
   x.fillStyle = isM ? "#7cc4fa" : "#64d2e8"; x.font = "700 26px Inter,system-ui,sans-serif";
-  x.fillText(fitText(x, isM ? "YouTube Music recap" : `YouTube recap ${{noShorts?'(no Shorts)':'(all videos)'}}`, 660), pad, 108, 660);
-  x.fillStyle = fg; x.font = "800 92px Inter,system-ui,sans-serif";
-  x.fillText(fitText(x, spanLabel || "Recap", 660), pad, 212, 660);
+  x.fillText(fitText(x, isM ? "YouTube Music recap" : `YouTube recap ${{noShorts?'(no Shorts)':'(all videos)'}}`, W - pad * 2 - 260), pad, isWide ? 102 : 108, W - pad * 2 - 260);
+  x.fillStyle = fg; x.font = `800 ${{isWide ? 78 : 92}}px Inter,system-ui,sans-serif`;
+  x.fillText(fitText(x, spanLabel || "Recap", W - pad * 2 - 260), pad, isWide ? 196 : 212, W - pad * 2 - 260);
 
   x.strokeStyle = rule; x.lineWidth = 2;
-  x.beginPath(); x.moveTo(pad, 336); x.lineTo(1080 - pad, 336); x.stroke();
+  x.beginPath(); x.moveTo(pad, div1Y); x.lineTo(W - pad, div1Y); x.stroke();
 
   x.fillStyle = sub; x.font = "700 22px Inter,system-ui,sans-serif";
-  x.fillText(isM ? "Top artists" : "Top channels", pad, 388, colW);
-  x.fillText(isM ? "Top tracks" : (topics.length ? "Top topics" : "More channels"), col2X, 388, colW);
+  x.fillText(isM ? "Top artists" : "Top channels", pad, div1Y + 48, colW);
+  x.fillText(isM ? "Top tracks" : (topics.length ? "Top topics" : "More channels"), col2X, div1Y + 48, colW);
 
   const c1 = (isM ? ytm.top_creators : yt.top_creators).slice(0, 5).map(i => i.creator);
   const c2 = isM
     ? ytm.top_items.slice(0, 5).map(i => i.title)
-    : (topics.length ? topics.slice(0, 5).map(t => t.name) : yt.top_creators.slice(5, 10).map(i => i.creator));
+    : (topics.length ? topics.slice(0, 5).map(tp => tp.name) : yt.top_creators.slice(5, 10).map(i => i.creator));
   x.fillStyle = fg; x.font = "700 30px Inter,system-ui,sans-serif";
-  c1.forEach((t, i) => x.fillText(fitText(x, `${{i+1}}. ${{t}}`, colW), pad, 452 + i * 72, colW));
-  c2.forEach((t, i) => x.fillText(fitText(x, `${{i+1}}. ${{t}}`, colW), col2X, 452 + i * 72, colW));
+  c1.forEach((txt, i) => x.fillText(fitText(x, `${{i+1}}. ${{txt}}`, colW), pad, listStartY + i * rowStep, colW));
+  c2.forEach((txt, i) => x.fillText(fitText(x, `${{i+1}}. ${{txt}}`, colW), col2X, listStartY + i * rowStep, colW));
 
-  x.beginPath(); x.moveTo(pad, 860); x.lineTo(1080 - pad, 860); x.stroke();
+  x.beginPath(); x.moveTo(pad, div2Y); x.lineTo(W - pad, div2Y); x.stroke();
   x.fillStyle = sub; x.font = "700 22px Inter,system-ui,sans-serif";
-  x.fillText(isM ? "Listening time" : "1x video content", pad, 920, 936);
-  x.fillStyle = fg; x.font = "800 78px Inter,system-ui,sans-serif";
-  x.fillText(fitText(x, isM ? `${{Math.round((ytm.wall_hours||0)*60).toLocaleString()}} min` : `${{yt.content_1x_hours}} hrs`, 936), pad, 1008, 936);
+  x.fillText(isM ? "Listening time" : "1x video content", pad, div2Y + 56, W - pad * 2);
+  x.fillStyle = fg; x.font = "800 72px Inter,system-ui,sans-serif";
+  x.fillText(fitText(x, isM ? `${{Math.round((ytm.wall_hours||0)*60).toLocaleString()}} min` : `${{yt.content_1x_hours}} hrs`, W - pad * 2), pad, div2Y + 138, W - pad * 2);
   x.font = "600 28px Inter,system-ui,sans-serif";
   const subStat = isM
     ? `${{ytm.total_plays.toLocaleString()}} tracks, ~${{ytm.avg_wall_hours_per_active_day || 0}}h per active day`
     : `${{yt.wall_hours}}h watched (+${{yt.hours_saved}}h saved), ~${{yt.avg_wall_hours_per_active_day || 0}}h per active day`;
-  x.fillText(fitText(x, subStat, 936), pad, 1066, 936);
-  if (topics[0]) {{
+  x.fillText(fitText(x, subStat, W - pad * 2), pad, div2Y + 194, W - pad * 2);
+  if (topics[0] && div2Y + 250 < H - 40) {{
     x.fillStyle = sub; x.font = "600 24px Inter,system-ui,sans-serif";
-    x.fillText(fitText(x, `Top topic: ${{topics[0].name}}`, 936), pad, 1138, 936);
+    x.fillText(fitText(x, `Top topic: ${{topics[0].name}}`, W - pad * 2), pad, div2Y + 248, W - pad * 2);
   }}
-  if (da.peak_hour_label) {{
+  if (da.peak_hour_label && div2Y + 292 < H - 20) {{
     x.fillStyle = sub; x.font = "600 24px Inter,system-ui,sans-serif";
-    x.fillText(fitText(x, `Busiest hour: ${{da.peak_hour_label}}`, 936), pad, 1180, 936);
+    x.fillText(fitText(x, `Busiest hour: ${{da.peak_hour_label}}`, W - pad * 2), pad, div2Y + 290, W - pad * 2);
   }}
 
   const heroObj = isM ? ytm.top_creators?.[0] : yt.top_creators?.[0];
-  const finish = () => {{ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.download = `wrapped-${{kind}}-${{selYear}}.png`; a.click(); }};
+  const rSlug = pngRatio.replace(":", "x");
+  const finish = () => {{ const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.download = `wrapped-${{kind}}-${{selYear}}-${{rSlug}}.png`; a.click(); }};
   const src = heroObj ? lookupCover(isM ? "artist" : "channel", heroObj) : "";
   if (src && src.startsWith("data:")) {{
     const im = new Image();
+    const imgSize = isWide ? 186 : 232;
     im.onload = () => {{
-      x.save(); x.beginPath(); x.roundRect(776, 68, 232, 232, 20); x.clip();
-      x.drawImage(im, 776, 68, 232, 232); x.restore(); finish();
+      x.save(); x.beginPath(); x.roundRect(W - pad - imgSize, 56, imgSize, imgSize, 20); x.clip();
+      x.drawImage(im, W - pad - imgSize, 56, imgSize, imgSize); x.restore(); finish();
     }};
     im.onerror = finish;
     im.src = src;
   }} else finish();
+}}
+
+function exportCsv() {{
+  const {{ yt, ytm, topics, spanLabel }} = activeData();
+  const rows = [["type", "rank", "name", "plays", "wall_hours", "extra"]];
+  (yt.top_creators || []).forEach((c, i) => rows.push(["channel", i+1, c.creator, c.plays, c.wall_hours ?? "", c.unique ?? ""]));
+  (ytm.top_creators || []).forEach((a, i) => rows.push(["artist", i+1, a.creator, a.plays, a.wall_hours ?? "", a.unique ?? ""]));
+  (topics || []).forEach((tp, i) => rows.push(["topic", i+1, tp.name, tp.plays, tp.wall_hours ?? "", tp.share_pct + "%"]));
+  const csv = rows.map(r => r.map(v => `"${{String(v ?? "").replace(/"/g, '""')}}"`).join(",")).join("\\n");
+  const blob = new Blob([csv], {{ type: "text/csv;charset=utf-8" }});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `yt-rewind-${{spanLabel}}.csv`; a.click();
+}}
+
+function exportJson() {{
+  const {{ base, spanLabel }} = activeData();
+  const blob = new Blob([JSON.stringify(base, null, 2)], {{ type: "application/json;charset=utf-8" }});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `yt-rewind-${{spanLabel}}.json`; a.click();
+}}
+
+function renderBumpChart(rm) {{
+  const yrs = rm?.years || [];
+  const rows = rm?.[bumpKind] || [];
+  if (yrs.length < 2 || !rows.length) return "";
+  const W = 720, H = 250, padL = 150, padR = 34, padT = 26, padB = 34;
+  const colW = (W - padL - padR) / Math.max(1, yrs.length - 1);
+  const maxR = Math.max(3, ...rows.flatMap(r => Object.values(r.ranks || {{}}).filter(v => v != null)));
+  const yPos = rk => padT + ((rk - 1) / Math.max(1, maxR - 1)) * (H - padT - padB);
+  const colors = ["#3b9ae1", "#64d2e8", "#7cc4fa", "#2c7bb6", "#4fa3d9", "#93c5fd", "#38bdf8", "#8b9cb5"];
+  const grid = yrs.map((yr, i) => {{
+    const x = padL + i * colW;
+    return `<line x1="${{x}}" y1="${{padT}}" x2="${{x}}" y2="${{H-padB}}" stroke="rgba(148,192,240,0.14)" stroke-dasharray="3 3" />
+      <text x="${{x}}" y="${{H-10}}" fill="#8b9cb5" font-size="11" text-anchor="middle">${{esc(yr)}}</text>`;
+  }}).join("");
+  const lines = rows.slice(0, 8).map((r, idx) => {{
+    const col = colors[idx % colors.length];
+    const pts = [];
+    yrs.forEach((yr, i) => {{
+      const rk = r.ranks?.[yr];
+      if (rk != null) pts.push([padL + i * colW, yPos(rk), rk]);
+    }});
+    if (!pts.length) return "";
+    const path = pts.map((p, i) => `${{i===0?'M':'L'}}${{p[0].toFixed(1)}},${{p[1].toFixed(1)}}`).join(" ");
+    const dots = pts.map(p => `<circle cx="${{p[0].toFixed(1)}}" cy="${{p[1].toFixed(1)}}" r="4" fill="${{col}}" stroke="#090c12" stroke-width="1.5"><title>${{esc(r.name)}}: #${{p[2]}}</title></circle>`).join("");
+    const lblY = pts[0][1];
+    const shortName = r.name.length > 20 ? r.name.slice(0, 18) + "…" : r.name;
+    const dlt = r.delta != null ? (r.delta > 0 ? ` ↑${{r.delta}}` : (r.delta < 0 ? ` ↓${{Math.abs(r.delta)}}` : "")) : "";
+    return `<path d="${{path}}" fill="none" stroke="${{col}}" stroke-width="2.2" opacity="0.88" />
+      ${{dots}}
+      <text x="${{padL - 10}}" y="${{(lblY + 4).toFixed(1)}}" fill="#edf2f8" font-size="10.5" text-anchor="end">${{esc(shortName + dlt)}}</text>`;
+  }}).join("");
+  return `<div class="bump-wrap"><svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%;max-width:100%;height:auto">${{grid}}${{lines}}</svg></div>`;
 }}
 
 function shuffle(arr) {{
@@ -2363,7 +3930,7 @@ function buildQuizPool() {{
     pool.push({{ q: `Which song came up on more days?`, opts, ans: opts.indexOf(songs[0].title) }});
   }}
   if (topics.length >= 3) {{
-    const names = topics.map(t => t.name);
+    const names = topics.map(tp => tp.name);
     const opts = shuffle([names[0], ...shuffle(names.slice(1)).slice(0, 3)]);
     if (opts.length >= 2) pool.push({{ q: "Which topic took the most watch time?", opts, ans: opts.indexOf(names[0]) }});
   }}
@@ -2470,8 +4037,8 @@ function renderArtistsList() {{
         </div>
       </button>`).join("")}}</div>` : `<div class="muted">No matching artists.</div>`) +
     (all.length > 12 ? `<div class="more-row">
-      ${{limArt < all.length ? `<button class="pill" onclick="limArt=Math.min(${{all.length}}, limArt+13);renderArtistsList();hydrateMusicCovers()">Show more (${{all.length - limArt}} left)</button>` : ""}}
-      ${{limArt > 12 ? `<button class="pill" onclick="limArt=12;renderArtistsList()">Show less</button>` : ""}}
+      ${{limArt < all.length ? `<button class="pill" onclick="limArt=Math.min(${{all.length}}, limArt+13);renderArtistsList();hydrateMusicCovers()">${{t("show_more")}} (${{all.length - limArt}})</button>` : ""}}
+      ${{limArt > 12 ? `<button class="pill" onclick="limArt=12;renderArtistsList()">${{t("show_less")}}</button>` : ""}}
     </div>` : "");
 }}
 
@@ -2495,8 +4062,8 @@ function renderSongsList() {{
     </div>`;
   }}).join("")}}</div>` : `<div class="muted">No matching songs.</div>`) +
     (all.length > 12 ? `<div class="more-row">
-      ${{limSong < all.length ? `<button class="pill" onclick="limSong=Math.min(${{all.length}}, limSong+13);renderSongsList();hydrateMusicCovers()">Show more (${{all.length - limSong}} left)</button>` : ""}}
-      ${{limSong > 12 ? `<button class="pill" onclick="limSong=12;renderSongsList()">Show less</button>` : ""}}
+      ${{limSong < all.length ? `<button class="pill" onclick="limSong=Math.min(${{all.length}}, limSong+13);renderSongsList();hydrateMusicCovers()">${{t("show_more")}} (${{all.length - limSong}})</button>` : ""}}
+      ${{limSong > 12 ? `<button class="pill" onclick="limSong=12;renderSongsList()">${{t("show_less")}}</button>` : ""}}
     </div>` : "");
 }}
 
@@ -2539,8 +4106,8 @@ function renderChannelsList() {{
       </button>`;
     }}).join("")}}</div>` : `<div class="muted">No matching channels.</div>`) +
     (all.length > 12 ? `<div class="more-row">
-      ${{limCh < all.length ? `<button class="pill" onclick="limCh=Math.min(${{all.length}}, limCh+13);renderChannelsList()">Show more (${{all.length - limCh}} left)</button>` : ""}}
-      ${{limCh > 12 ? `<button class="pill" onclick="limCh=12;renderChannelsList()">Show less</button>` : ""}}
+      ${{limCh < all.length ? `<button class="pill" onclick="limCh=Math.min(${{all.length}}, limCh+13);renderChannelsList()">${{t("show_more")}} (${{all.length - limCh}})</button>` : ""}}
+      ${{limCh > 12 ? `<button class="pill" onclick="limCh=12;renderChannelsList()">${{t("show_less")}}</button>` : ""}}
     </div>` : "");
 }}
 
@@ -2550,50 +4117,80 @@ function renderQuizOnly() {{
   const sc = Object.entries(quizAns).filter(([k, v]) => quizItems[k]?.ans === v).length;
   el.innerHTML = `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px">
     <div>
-      <h2 class="display" style="font-size:1.55rem;margin:0">Trivia</h2>
+      <h2 class="display" style="font-size:1.55rem;margin:0">${{t("trivia_h")}}</h2>
       <div class="muted" style="font-size:0.8rem">Questions pull from your videos, tracks, and listening habits (${{quizPool.length}} in pool).</div>
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
-      <span class="pill">Score: ${{sc}} / ${{quizItems.length}}</span>
-      <button class="pill" onclick="retryQuizRound()">Try again</button>
-      <button class="pill active" onclick="newQuizRound()">New round</button>
+      <span class="pill">${{t("score")}}: ${{sc}} / ${{quizItems.length}}</span>
+      <button class="pill" onclick="retryQuizRound()">${{t("try_again")}}</button>
+      <button class="pill active" onclick="newQuizRound()">${{t("new_round")}}</button>
     </div>
   </div>
-  <div class="grid-2">${{quizItems.map((q, qi) => `<div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:14px;min-width:0">
-    <div style="font-weight:700;font-size:0.88rem;margin-bottom:10px">${{qi+1}}. ${{esc(q.q)}}</div>
-    ${{q.opts.map((o, oi) => {{
-      const p = quizAns[qi];
-      const bg = p === undefined ? "rgba(148,192,240,0.05)" : (oi === q.ans ? "rgba(59,154,225,0.28)" : (oi === p ? "rgba(210,95,95,0.28)" : "rgba(148,192,240,0.02)"));
-      return `<button ${{p !== undefined ? 'disabled' : ''}} onclick="quizAns[${{qi}}]=${{oi}};renderQuizOnly()" style="display:block;width:100%;text-align:left;margin:5px 0;padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:${{bg}};color:var(--ink);font-size:0.8rem;cursor:pointer" class="truncate">${{esc(o)}}</button>`;
-    }}).join("")}}</div>`).join("")}}</div>`;
+  <div class="grid-2">${{quizItems.map((q, qi) => {{
+    const p = quizAns[qi];
+    const isRight = p !== undefined && p === q.ans;
+    const fb = p === undefined ? "" : (isRight
+      ? `<div style="font-size:0.78rem;color:#64d2e8;font-weight:700;margin-top:8px">✓ ${{t("correct")}}</div>`
+      : `<div style="font-size:0.78rem;color:#94a3b8;margin-top:8px">✕ ${{t("wrong_feedback")}} <b style="color:#edf2f8">${{esc(q.opts[q.ans])}}</b></div>`);
+    return `<div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:14px;min-width:0">
+      <div style="font-weight:700;font-size:0.88rem;margin-bottom:10px">${{qi+1}}. ${{esc(q.q)}}</div>
+      ${{q.opts.map((o, oi) => {{
+        let st = "background:rgba(148,192,240,0.05);border:1px solid var(--border);color:var(--ink)";
+        let badge = "";
+        if (p !== undefined) {{
+          if (oi === q.ans) {{
+            st = "background:rgba(56,189,248,0.26);border:2px solid #64d2e8;box-shadow:0 0 0 1px rgba(100,210,232,0.35);font-weight:700;color:var(--ink)";
+            badge = `<span class="quiz-badge-ok">✓ ${{t("correct")}}</span>`;
+          }} else if (oi === p) {{
+            st = "background:rgba(148,163,184,0.22);border:2px dashed #94a3b8;color:#cbd5e1;text-decoration:line-through";
+            badge = `<span class="quiz-badge-no">✕ ${{t("your_pick")}}</span>`;
+          }} else {{
+            st = "opacity:0.42;background:rgba(148,192,240,0.02);border:1px solid var(--border);color:var(--muted)";
+          }}
+        }}
+        return `<button class="quiz-opt" ${{p !== undefined ? 'disabled' : ''}} onclick="quizAns[${{qi}}]=${{oi}};renderQuizOnly()" style="${{st}}"><span class="quiz-opt-txt">${{esc(o)}}</span>${{badge}}</button>`;
+      }}).join("")}}
+      ${{fb}}
+    </div>`;
+  }}).join("")}}</div>`;
 }}
 
 function render() {{
-  const {{ base, yt, ytm, da, topics, niches, notInto, blurb, spanLabel }} = activeData();
+  const {{ base, yt, ytm, da, topics, niches, notInto, loyalty, subp, binges, rankMovement, profile, blurb, spanLabel }} = activeData();
   const yrs = availableYears();
+  const chaps = t("chaps");
 
-  document.getElementById("sbars").innerHTML = CHAPS.map((c, i) => `<button class="sbar ${{i===idx?'active':(i<idx?'done':'')}}" onclick="idx=${{i}};render()" title="${{c}}" aria-label="${{c}}"></button>`).join("");
-  document.getElementById("cpills").innerHTML = CHAPS.map((c, i) => `<button class="pill ${{i===idx?'active':''}}" onclick="idx=${{i}};render()">${{c}}</button>`).join("");
+  document.getElementById("sbars").innerHTML = chaps.map((c, i) => `<button class="sbar ${{i===idx?'active':(i<idx?'done':'')}}" onclick="idx=${{i}};render()" title="${{esc(c)}}" aria-label="${{esc(c)}}"></button>`).join("");
+  document.getElementById("cpills").innerHTML = chaps.map((c, i) => `<button class="pill ${{i===idx?'active':''}}" onclick="idx=${{i}};render()">${{esc(c)}}</button>`).join("");
+  const canAudit = !BUNDLE.all.meta?.shareable_redacted && !!BUNDLE.all.privacy_audit;
+  const abSlot = document.getElementById("audit-btn-slot");
+  if (abSlot) {{
+    abSlot.innerHTML = canAudit
+      ? `<button class="pill ${{showAudit?'shorts-on':''}}" id="audit-btn" onclick="showAudit=!showAudit;render()">${{showAudit?t('audit_on'):t('audit_off')}}</button>`
+      : "";
+  }}
   const sb = document.getElementById("shorts-btn");
   sb.className = `pill ${{noShorts?'shorts-on':''}}`;
-  sb.textContent = noShorts ? "No Shorts: ON" : "No Shorts: OFF";
+  sb.textContent = noShorts ? t("no_shorts_on") : t("no_shorts_off");
 
   document.getElementById("yr-pills").innerHTML =
-    `<span class="muted" style="font-size:0.78rem;margin-right:4px">Year:</span>` +
-    `<button class="pill ${{selYear==='all'?'yr-active':''}}" onclick="selYear='all';resetQuiz();render()">All years</button>` +
+    `<span class="muted" style="font-size:0.78rem;margin-right:4px">${{t("year")}}</span>` +
+    `<button class="pill ${{selYear==='all'?'yr-active':''}}" onclick="selYear='all';resetQuiz();render()">${{t("all_years")}}</button>` +
     yrs.map(y => `<button class="pill ${{selYear===y?'yr-active':''}}" onclick="selYear='${{y}}';resetQuiz();render()">${{y}}</button>`).join("");
 
   document.getElementById("hidden-note").innerHTML = HIDDEN_CHANNELS.size
-    ? `${{HIDDEN_CHANNELS.size}} hidden &middot; <button class="pill" style="padding:3px 9px;font-size:0.74rem" onclick="unhideAll()">Restore</button>`
+    ? `${{HIDDEN_CHANNELS.size}} hidden &middot; <button class="pill" style="padding:3px 9px;font-size:0.74rem" onclick="unhideAll()">${{t("restore")}}</button>`
     : "";
 
   const st = document.getElementById("stage");
+  const auditHtml = (canAudit && showAudit) ? renderAuditPanel() : "";
   const topA = ytm.top_creators?.[0] || {{creator:"No music data",plays:0}};
   const topC = yt.top_creators?.[0] || {{creator:"No video data",plays:0}};
   const totHrs = Math.round((yt.content_1x_hours || 0) + (ytm.wall_hours || 0));
 
+  let bodyHtml = "";
   if (idx === 0) {{
-    st.innerHTML = `<div class="panel">
+    bodyHtml = `<div class="panel">
       <div class="hero-grid">
         <div>
           <div class="muted" style="font-size:0.84rem;font-weight:600;margin-bottom:8px">${{esc(spanLabel)}}</div>
@@ -2602,7 +4199,7 @@ function render() {{
           </h1>
           <p class="muted" style="font-size:0.95rem;max-width:560px;margin:0 0 16px">${{esc(blurb)}}</p>
           ${{topics.length ? `<div style="display:flex;flex-wrap:wrap;gap:8px">
-            ${{topics.slice(0,4).map(t => `<button class="topic-chip" style="cursor:pointer" onclick="idx=3;render()">${{esc(t.name)}} <span style="opacity:.75">${{t.share_pct}}%</span></button>`).join("")}}
+            ${{topics.slice(0,4).map(tp => `<button class="topic-chip" style="cursor:pointer" onclick="idx=3;render()">${{esc(tp.name)}} <span style="opacity:.75">${{tp.share_pct}}%</span></button>`).join("")}}
           </div>` : ""}}
         </div>
         <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start">
@@ -2620,7 +4217,7 @@ function render() {{
       </div>
       <div class="stat-strip">
         <div class="stat-box">
-          <div class="stat-label">Average per active day</div>
+          <div class="stat-label">${{t("avg_active_day")}}</div>
           <div class="stat-val" style="color:var(--blue-light)">${{da.combined_hours_per_active_day ?? 0}}h</div>
           <div class="stat-sub">${{da.combined_content_1x_hours_per_active_day ?? 0}}h at 1x speed</div>
         </div>
@@ -2642,98 +4239,318 @@ function render() {{
       </div>
     </div>`;
   }} else if (idx === 1) {{
-    st.innerHTML = `<div class="panel">
+    bodyHtml = `<div class="panel">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px">
-        <h2 class="display" style="font-size:1.65rem;margin:0">Top bands &amp; artists (${{esc(spanLabel)}})</h2>
+        <h2 class="display" style="font-size:1.65rem;margin:0">${{t("top_bands")}} (${{esc(spanLabel)}})</h2>
         <input id="q-art" class="search-inp" value="${{esc(qArt)}}" placeholder="Search artists..." />
       </div>
       <div id="artists-list"></div>
     </div>
     <div class="panel">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px">
-        <h3 class="display" style="font-size:1.4rem;margin:0">Most played songs</h3>
+        <h3 class="display" style="font-size:1.4rem;margin:0">${{t("most_songs")}}</h3>
         <input id="q-song" class="search-inp" value="${{esc(qSong)}}" placeholder="Search songs..." />
       </div>
       <div id="songs-list"></div>
     </div>`;
+    st.innerHTML = auditHtml + bodyHtml;
     renderArtistsList();
     renderSongsList();
     document.getElementById("q-art").addEventListener("input", e => {{ qArt = e.target.value; renderArtistsList(); hydrateMusicCovers(); }});
     document.getElementById("q-song").addEventListener("input", e => {{ qSong = e.target.value; renderSongsList(); hydrateMusicCovers(); }});
   }} else if (idx === 2) {{
-    st.innerHTML = `<div class="panel">
+    bodyHtml = `<div class="panel">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px">
-        <h2 class="display" style="font-size:1.65rem;margin:0">${{noShorts?'Top YouTube channels (no Shorts)':'All YouTube channels'}} (${{esc(spanLabel)}})</h2>
+        <h2 class="display" style="font-size:1.65rem;margin:0">${{noShorts?t("top_channels"):t("all_channels")}} (${{esc(spanLabel)}})</h2>
         <input id="q-ch" class="search-inp" value="${{esc(qCh)}}" placeholder="Search channels..." />
       </div>
       <div class="muted" style="font-size:0.83rem;margin-bottom:16px">Click any channel to see its top videos, yearly breakdown, and links.</div>
       <div id="channels-list"></div>
     </div>`;
+    st.innerHTML = auditHtml + bodyHtml;
     renderChannelsList();
     document.getElementById("q-ch").addEventListener("input", e => {{ qCh = e.target.value; renderChannelsList(); }});
   }} else if (idx === 3) {{
     const hrs = Array.from({{length:24}}, (_, h) => [yt.hourly_plays?.[h]||0, ytm.hourly_plays?.[h]||0]);
     const maxH = Math.max(1, ...hrs.map(x => x[0]+x[1]));
     const [curYt, curYtm] = hrs[selHr];
+    const wdOrder = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+    const wds = wdOrder.map(d => [d, yt.weekday_plays?.[d]||0, ytm.weekday_plays?.[d]||0]);
+    const maxWd = Math.max(1, ...wds.map(x => x[1]+x[2]));
     const eras = [...(yt.micro_eras||[]), ...(ytm.micro_eras||[])].sort((a,b)=>b.start.localeCompare(a.start)).slice(0,9);
-    const maxTopicH = Math.max(1, ...topics.map(t => t.wall_hours || 0));
-    st.innerHTML = `<div class="panel">
-      <h2 class="display" style="font-size:1.6rem;margin:0 0 14px">What you're into (${{esc(spanLabel)}})</h2>
-      ${{topics.length ? `<div class="grid-2">${{topics.map(t => `
-        <div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:15px 16px;min-width:0">
-          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
-            <div style="font-weight:700;font-size:0.98rem">${{esc(t.name)}}</div>
-            <span style="color:var(--blue-light);font-weight:700;font-size:0.8rem;flex-shrink:0">${{t.share_pct}}% &bull; ~${{t.wall_hours}}h</span>
+    const maxTopicH = Math.max(1, ...topics.map(tp => tp.wall_hours || 0));
+    const shownTopics = topics.slice(0, limTopics);
+    const shownNiches = niches.slice(0, limNiches);
+    const lrt = (selYear === "all") ? (base.long_running_topics || []) : [];
+
+    // Video length & duration distribution
+    const durBucketsOrder = ["<1m","1-5m","5-15m","15-30m","30m+"];
+    const durB = yt.duration_buckets || {{}};
+    const totDurB = Math.max(1, durBucketsOrder.reduce((s, k) => s + (durB[k] || 0), 0));
+    const maxDurB = Math.max(1, ...durBucketsOrder.map(k => durB[k] || 0));
+    const topDurEntry = durBucketsOrder.map(k => [k, durB[k] || 0]).sort((a,b) => b[1]-a[1])[0] || ["—", 0];
+    const avgLenEntries = selYear === "all"
+      ? Object.entries(yt.avg_duration_by_year || {{}})
+      : Object.entries(yt.avg_duration_by_month || {{}}).slice(-12);
+    const maxAvgLen = Math.max(1, ...avgLenEntries.map(x => x[1] || 0));
+
+    // Watch time & Shorts trend by year (all years, >= 2 yrs)
+    const ytByYr = base.youtube?.by_year || {{}};
+    const ytmByYr = base.youtube_music?.by_year || {{}};
+    const trendYrs = Array.from(new Set([...Object.keys(ytByYr), ...Object.keys(ytmByYr)])).sort();
+    const maxYrHrs = Math.max(1, ...trendYrs.map(y => (ytByYr[y]?.wall_hours || 0) + (ytmByYr[y]?.wall_hours || 0)));
+    const sByYr = base.shorts_impact?.shorts_by_year || {{}};
+    const hasAnyShorts = Object.values(sByYr).some(x => (x.shorts || 0) > 0);
+
+    // Loyalty & Subscriptions (uses year-scoped subp from activeData)
+    const loyByYr = Object.entries(loyalty.by_year || {{}}).sort((a,b) => a[0].localeCompare(b[0]));
+    const maxLoyCh = Math.max(1, ...loyByYr.map(([,v]) => (v.new_channels||0) + (v.returning_channels||0)));
+    const mainstays = (selYear === "all") ? (loyalty.mainstays || []) : [];
+    const faded = (selYear === "all") ? (loyalty.faded_favorites || []) : [];
+
+    bodyHtml = `<div class="panel">
+      <h2 class="display" style="font-size:1.6rem;margin:0 0 14px">${{t("into_h")}} (${{esc(spanLabel)}})</h2>
+      ${{shownTopics.length ? `<div class="grid-2">${{shownTopics.map(tp => {{
+        const isExp = expandedTopics.has(tp.name);
+        const canExp = (tp.top_channels?.length > 2) || (tp.sample_titles?.length > 2);
+        const lonLbl = (tp.active_years >= 2 && tp.first_year && tp.last_year) ? `${{tp.first_year}}-${{tp.last_year}} &middot; ${{tp.active_years}} yrs` : "";
+        const chShown = isExp ? (tp.top_channels || []).slice(0, 6) : (tp.top_channels || []).slice(0, 2);
+        const titShown = isExp ? (tp.sample_titles || []).slice(0, 6) : (tp.sample_titles || []).slice(0, 2);
+        const yrEntries = Object.entries(tp.by_year || {{}}).sort((a,b) => a[0].localeCompare(b[0]));
+        return `<div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:15px 16px;min-width:0">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap">
+            <div style="font-weight:700;font-size:0.98rem">${{esc(tp.name)}}</div>
+            <span style="color:var(--blue-light);font-weight:700;font-size:0.8rem;flex-shrink:0">${{tp.share_pct}}% &bull; ~${{tp.wall_hours}}h</span>
           </div>
+          ${{lonLbl ? `<div style="margin-top:5px"><span class="longevity-chip">${{lonLbl}}</span></div>` : ""}}
           <div style="height:6px;background:rgba(148,192,240,0.1);border-radius:99px;overflow:hidden;margin:8px 0 10px">
-            <div style="height:100%;width:${{Math.max(4, Math.round((t.wall_hours||0)/maxTopicH*100))}}%;background:var(--blue)"></div>
+            <div style="height:100%;width:${{Math.max(4, Math.round((tp.wall_hours||0)/maxTopicH*100))}}%;background:var(--blue)"></div>
           </div>
-          <div style="font-size:0.82rem;margin-bottom:8px">${{esc(t.summary)}}</div>
-          ${{t.subtopics?.length ? `<div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px">${{t.subtopics.map(sw => `<span class="sub-chip">${{esc(sw)}}</span>`).join("")}}</div>` : ""}}
-          ${{t.sample_titles?.length ? `<div style="display:flex;flex-direction:column;gap:4px">
-            ${{t.sample_titles.slice(0,2).map(s => `<div class="muted truncate" style="font-size:0.75rem">&ldquo;${{esc(s.title)}}&rdquo;</div>`).join("")}}
+          <div style="font-size:0.82rem;margin-bottom:8px">${{esc(tp.summary)}}</div>
+          ${{tp.subtopics?.length ? `<div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px">${{tp.subtopics.map(sw => `<span class="sub-chip">${{esc(sw)}}</span>`).join("")}}</div>` : ""}}
+          ${{isExp && chShown.length ? `<div style="margin-bottom:8px;font-size:0.76rem"><b class="muted">Channels:</b> ${{chShown.map(c => `<span class="sub-chip" style="color:var(--ink);margin:2px 4px 2px 0">${{esc(c)}}</span>`).join("")}}</div>` : ""}}
+          ${{titShown.length ? `<div style="display:flex;flex-direction:column;gap:4px">
+            ${{titShown.map(s => `<div class="muted truncate" style="font-size:0.75rem">&ldquo;${{esc(s.title)}}&rdquo;</div>`).join("")}}
           </div>` : ""}}
-        </div>`).join("")}}</div>` : `<div class="muted">Not enough non-Short videos in ${{esc(spanLabel)}} to group into topics.</div>`}}
+          ${{isExp && yrEntries.length ? `<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px">${{yrEntries.map(([y,cnt]) => `<span class="sub-chip">${{esc(y)}}: <b style="color:var(--ink)">${{cnt}}</b></span>`).join("")}}</div>` : ""}}
+          ${{canExp ? `<button class="detail-toggle" onclick="toggleTopic('${{tp.name.replace(/'/g,"\\'")}}')">${{isExp ? t("less") : t("more_details")}}</button>` : ""}}
+        </div>`;
+      }}).join("")}}</div>` : `<div class="muted">Not enough non-Short videos in ${{esc(spanLabel)}} to group into topics.</div>`}}
+      ${{topics.length > 6 ? `<div class="more-row">
+        ${{limTopics < topics.length ? `<button class="pill" onclick="limTopics=Math.min(${{topics.length}}, limTopics+6);render()">${{t("show_more")}} (${{topics.length - limTopics}})</button>` : ""}}
+        ${{limTopics > 6 ? `<button class="pill" onclick="limTopics=6;render()">${{t("show_less")}}</button>` : ""}}
+      </div>` : ""}}
     </div>
-    ${{niches.length ? `<div class="panel">
-      <h3 class="display" style="font-size:1.35rem;margin:0 0 6px">Smaller &amp; niche interests</h3>
-      <div class="muted" style="font-size:0.8rem;margin-bottom:14px">More specific pockets inside your ${{esc(spanLabel)}} watch history.</div>
-      <div class="grid-3">${{niches.map(n => `<div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:13px 15px;min-width:0">
-        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
-          <div style="font-weight:700;font-size:0.92rem">${{esc(n.name)}}</div>
-          <span style="color:var(--ice);font-weight:700;font-size:0.76rem;flex-shrink:0">~${{n.wall_hours}}h</span>
+    ${{lrt.length ? `<div class="panel">
+      <h3 class="display" style="font-size:1.35rem;margin:0 0 6px">${{t("long_run_h")}}</h3>
+      <div class="muted" style="font-size:0.8rem;margin-bottom:14px">Topics and niches active across two or more years.</div>
+      <div class="grid-3">${{lrt.map(x => `<div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:12px 14px;min-width:0">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px">
+          <div style="font-weight:700;font-size:0.9rem" class="truncate">${{esc(x.name)}}</div>
+          <span class="longevity-chip">${{x.first_year}}-${{x.last_year}}</span>
         </div>
-        <div class="muted" style="font-size:0.77rem;margin:4px 0 6px">${{n.plays}} plays${{n.top_channels?.length ? ` &bull; ${{esc(n.top_channels.slice(0,2).join(", "))}}` : ""}}</div>
-        ${{n.sample_title ? `<div class="muted truncate" style="font-size:0.74rem">&ldquo;${{esc(n.sample_title)}}&rdquo;</div>` : ""}}
+        <div class="muted" style="font-size:0.76rem;margin-top:4px">${{x.active_years}} yrs &bull; ~${{x.wall_hours}}h &bull; ${{x.plays}} plays &bull; peak ${{x.peak_year}}</div>
       </div>`).join("")}}</div>
     </div>` : ""}}
+    ${{shownNiches.length ? `<div class="panel">
+      <h3 class="display" style="font-size:1.35rem;margin:0 0 6px">${{t("niches_h")}}</h3>
+      <div class="muted" style="font-size:0.8rem;margin-bottom:14px">More specific pockets inside your ${{esc(spanLabel)}} watch history.</div>
+      <div class="grid-3">${{shownNiches.map(n => {{
+        const lonLbl = (n.active_years >= 2 && n.first_year && n.last_year) ? `${{n.first_year}}-${{n.last_year}} &middot; ${{n.active_years}} yrs` : "";
+        return `<div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:13px 15px;min-width:0">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
+            <div style="font-weight:700;font-size:0.92rem">${{esc(n.name)}}</div>
+            <span style="color:var(--ice);font-weight:700;font-size:0.76rem;flex-shrink:0">~${{n.wall_hours}}h</span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:5px">
+            ${{lonLbl ? `<span class="longevity-chip">${{lonLbl}}</span>` : ""}}
+            ${{n.source === "discovered" ? `<span class="disc-chip">Discovered</span>` : ""}}
+          </div>
+          <div class="muted" style="font-size:0.77rem;margin:5px 0 6px">${{n.plays}} plays${{n.top_channels?.length ? ` &bull; ${{esc(n.top_channels.slice(0,2).join(", "))}}` : ""}}</div>
+          ${{n.sample_title ? `<div class="muted truncate" style="font-size:0.74rem">&ldquo;${{esc(n.sample_title)}}&rdquo;</div>` : ""}}
+        </div>`;
+      }}).join("")}}</div>
+      ${{niches.length > 6 ? `<div class="more-row">
+        ${{limNiches < niches.length ? `<button class="pill" onclick="limNiches=Math.min(${{niches.length}}, limNiches+6);render()">${{t("show_more")}} (${{niches.length - limNiches}})</button>` : ""}}
+        ${{limNiches > 6 ? `<button class="pill" onclick="limNiches=6;render()">${{t("show_less")}}</button>` : ""}}
+      </div>` : ""}}
+    </div>` : ""}}
     ${{notInto.length ? `<div class="panel">
-      <h3 class="display" style="font-size:1.35rem;margin:0 0 6px">What you're not into</h3>
-      <div class="muted" style="font-size:0.8rem;margin-bottom:14px">Mainstream categories with under 0.5% of your non-Short plays in ${{esc(spanLabel)}}.</div>
+      <h3 class="display" style="font-size:1.35rem;margin:0 0 6px">${{t("not_into_h")}}</h3>
+      <div class="muted" style="font-size:0.8rem;margin-bottom:14px">Mainstream categories with under 0.5% of your ${{noShorts ? "non-Short plays" : "plays"}} in ${{esc(spanLabel)}}.</div>
       <div style="display:flex;flex-wrap:wrap;gap:8px">${{notInto.map(x => `<span class="sub-chip" style="padding:6px 12px;font-size:0.79rem;color:var(--ink)">${{esc(x.name)}} <span class="muted">(${{x.share_pct}}%)</span></span>`).join("")}}</div>
     </div>` : ""}}
     <div class="panel">
-      <h3 class="display" style="font-size:1.4rem;margin:0 0 14px">Daily rhythm (${{esc(spanLabel)}})</h3>
+      <h3 class="display" style="font-size:1.35rem;margin:0 0 12px">${{t("len_h")}} (${{esc(spanLabel)}})</h3>
+      <div class="stat-strip" style="margin-top:0;padding-top:0;border-top:none;margin-bottom:16px">
+        <div class="stat-box"><div class="stat-label">Avg video length</div><div class="stat-val" style="color:var(--ice)">${{yt.avg_duration_min ?? 0}} min</div><div class="stat-sub">Estimated from session gaps</div></div>
+        <div class="stat-box"><div class="stat-label">Top length bucket</div><div class="stat-val" style="color:var(--blue-light)">${{esc(topDurEntry[0])}}</div><div class="stat-sub">${{Math.round(topDurEntry[1] / totDurB * 100)}}% of plays</div></div>
+      </div>
+      <div class="grid-2">
+        <div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:14px;min-width:0">
+          <div style="font-size:0.82rem;font-weight:700;margin-bottom:4px">Average length over time</div>
+          <div class="muted" style="font-size:0.74rem;margin-bottom:6px">${{selYear === "all" ? "Minutes per play by year" : "Minutes per play by month"}}</div>
+          ${{avgLenEntries.length ? `<div class="mini-bar-wrap">${{avgLenEntries.map(([lbl, val]) => {{
+            const hPct = Math.max(8, Math.round((val || 0) / maxAvgLen * 100));
+            return `<div class="mini-bar-col">
+              <div class="mini-bar-val">${{val}}</div>
+              <div style="width:100%;max-width:34px;height:${{hPct}}%;background:var(--ice);border-radius:4px 4px 0 0"></div>
+              <div class="mini-bar-lbl">${{esc(selYear === "all" ? lbl : lbl.slice(5))}}</div>
+            </div>`;
+          }}).join("")}}</div>` : `<div class="muted" style="font-size:0.78rem">No duration data yet.</div>`}}
+        </div>
+        <div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:14px;min-width:0">
+          <div style="font-size:0.82rem;font-weight:700;margin-bottom:8px">Duration distribution</div>
+          ${{durBucketsOrder.map(k => {{
+            const cnt = durB[k] || 0;
+            const pct = Math.round(cnt / totDurB * 100);
+            const wPct = cnt ? Math.max(3, Math.round(cnt / maxDurB * 100)) : 0;
+            return `<div style="display:flex;align-items:center;gap:8px;font-size:0.78rem;margin:7px 0">
+              <span style="width:48px;color:var(--muted);flex-shrink:0">${{k}}</span>
+              <div style="flex:1;height:9px;background:rgba(148,192,240,0.1);border-radius:99px;overflow:hidden"><div style="height:100%;width:${{wPct}}%;background:var(--blue)"></div></div>
+              <span style="width:74px;text-align:right;flex-shrink:0"><b>${{pct}}%</b> <span class="muted">(${{cnt}})</span></span>
+            </div>`;
+          }}).join("")}}
+        </div>
+      </div>
+    </div>
+    ${{(selYear === "all" && trendYrs.length >= 2) ? `<div class="panel">
+      <h3 class="display" style="font-size:1.35rem;margin:0 0 12px">${{t("trend_h")}}</h3>
+      <div class="grid-2">
+        <div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:14px;min-width:0">
+          <div style="font-size:0.82rem;font-weight:700;margin-bottom:4px">Yearly watch time (hours)</div>
+          <div class="muted" style="font-size:0.74rem;margin-bottom:6px">YouTube (ice) and YT Music (blue)</div>
+          <div class="mini-bar-wrap">${{trendYrs.map(y => {{
+            const yh = ytByYr[y]?.wall_hours || 0;
+            const mh = ytmByYr[y]?.wall_hours || 0;
+            const tot = yh + mh;
+            const hPct = tot ? Math.max(8, Math.round(tot / maxYrHrs * 100)) : 0;
+            const yp = Math.round(yh / Math.max(0.1, tot) * 100);
+            return `<div class="mini-bar-col">
+              <div class="mini-bar-val">${{Math.round(tot)}}h</div>
+              <div style="width:100%;max-width:40px;height:${{hPct}}%;border-radius:4px 4px 0 0;overflow:hidden">
+                <div style="height:${{100-yp}}%;background:var(--blue)"></div>
+                <div style="height:${{yp}}%;background:var(--ice)"></div>
+              </div>
+              <div class="mini-bar-lbl">${{esc(y)}}</div>
+            </div>`;
+          }}).join("")}}</div>
+        </div>
+        ${{hasAnyShorts ? `<div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:14px;min-width:0">
+          <div style="font-size:0.82rem;font-weight:700;margin-bottom:4px">Shorts % vs. Long-form %</div>
+          <div class="muted" style="font-size:0.74rem;margin-bottom:6px">Shorts (light blue) and Long-form (deep blue)</div>
+          <div class="mini-bar-wrap">${{Object.entries(sByYr).sort((a,b)=>a[0].localeCompare(b[0])).map(([y, sv]) => {{
+            const sp = Math.round(sv.shorts_pct || 0);
+            return `<div class="mini-bar-col">
+              <div class="mini-bar-val">${{sp}}%</div>
+              <div style="width:100%;max-width:40px;height:100%;border-radius:4px 4px 0 0;overflow:hidden;border:1px solid var(--border)">
+                <div style="height:${{100-sp}}%;background:var(--blue-deep)"></div>
+                <div style="height:${{sp}}%;background:var(--blue-light)"></div>
+              </div>
+              <div class="mini-bar-lbl">${{esc(y)}}</div>
+            </div>`;
+          }}).join("")}}</div>
+        </div>` : ""}}
+      </div>
+    </div>` : ""}}
+    ${{(loyalty.unique_channels || subp.has_subscriptions) ? `<div class="panel">
+      <h3 class="display" style="font-size:1.35rem;margin:0 0 12px">${{t("loy_h")}} (${{esc(spanLabel)}})</h3>
+      <div class="stat-strip" style="margin-top:0;padding-top:0;border-top:none;margin-bottom:14px">
+        <div class="stat-box"><div class="stat-label">Creator loyalty</div><div class="stat-val" style="color:var(--blue-light)">${{loyalty.repeat_creator_share_pct ?? 0}}%</div><div class="stat-sub">${{esc(loyalty.loyalty_label || "")}} (5+ plays)</div></div>
+        <div class="stat-box"><div class="stat-label">Top 10 channels</div><div class="stat-val" style="color:var(--ice)">${{loyalty.top10_channel_plays_pct ?? 0}}%</div><div class="stat-sub">${{loyalty.top10_channel_hours_pct ?? 0}}% of watch hours</div></div>
+        <div class="stat-box"><div class="stat-label">Unique channels</div><div class="stat-val">${{(loyalty.unique_channels || 0).toLocaleString()}}</div></div>
+        ${{subp.has_subscriptions ? `<div class="stat-box"><div class="stat-label">From subscriptions</div><div class="stat-val" style="color:var(--blue)">${{subp.subscribed_plays_pct ?? 0}}%</div><div class="stat-sub">${{subp.subscribed_hours_pct ?? 0}}% of hours</div></div>` : ""}}
+      </div>
+      ${{subp.has_subscriptions ? `<div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:13px 15px;margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;font-size:0.78rem;font-weight:600">
+          <span style="color:var(--blue-light)">Subscribed: ${{subp.subscribed_plays_pct ?? 0}}% (${{(subp.subscribed_plays || 0).toLocaleString()}} plays)</span>
+          <span style="color:var(--ice)">Discovery: ${{Math.max(0, Math.round((100 - (subp.subscribed_plays_pct || 0)) * 10) / 10)}}% (${{(subp.unsubscribed_plays || 0).toLocaleString()}} plays)</span>
+        </div>
+        <div class="two-tone-bar">
+          <div style="width:${{subp.subscribed_plays_pct ?? 0}}%;background:var(--blue)"></div>
+          <div style="flex:1;background:var(--ice);opacity:0.65"></div>
+        </div>
+        <div class="muted" style="font-size:0.76rem">
+          ${{(subp.subscribed_zero_watches || []).length}} subscribed channels with 0 watches.${{subp.top_unsubscribed_binges?.[0] ? ` Most watched unsubscribed channel: ${{esc(subp.top_unsubscribed_binges[0].channel)}} (${{subp.top_unsubscribed_binges[0].plays}} plays).` : ""}}
+        </div>
+      </div>` : ""}}
+      ${{(selYear === "all" && loyByYr.length >= 2) ? `<div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:14px">
+        <div style="font-size:0.82rem;font-weight:700;margin-bottom:4px">New vs. returning channels by year</div>
+        <div class="muted" style="font-size:0.74rem;margin-bottom:6px">Returning (blue) and New (ice)</div>
+        <div class="mini-bar-wrap">${{loyByYr.map(([y, v]) => {{
+          const tot = (v.new_channels || 0) + (v.returning_channels || 0);
+          const hPct = tot ? Math.max(8, Math.round(tot / maxLoyCh * 100)) : 0;
+          const rp = Math.round((v.returning_channels || 0) / Math.max(1, tot) * 100);
+          return `<div class="mini-bar-col">
+            <div class="mini-bar-val">${{v.returning_plays_pct}}%</div>
+            <div style="width:100%;max-width:40px;height:${{hPct}}%;border-radius:4px 4px 0 0;overflow:hidden">
+              <div style="height:${{100-rp}}%;background:var(--ice)"></div>
+              <div style="height:${{rp}}%;background:var(--blue)"></div>
+            </div>
+            <div class="mini-bar-lbl">${{esc(y)}}</div>
+          </div>`;
+        }}).join("")}}</div>
+      </div>` : ""}}
+      ${{(mainstays.length || faded.length) ? `<div class="grid-2">
+        ${{mainstays.length ? `<div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:13px 15px;min-width:0">
+          <div style="font-size:0.82rem;font-weight:700;margin-bottom:8px">Multi-year mainstays</div>
+          <div style="display:flex;flex-direction:column;gap:5px">${{mainstays.slice(0,6).map(m => `<div style="display:flex;justify-content:space-between;gap:8px;font-size:0.78rem">
+            <span class="truncate"><b>${{esc(m.creator)}}</b></span>
+            <span class="muted" style="flex-shrink:0">${{m.first_year}}-${{m.last_year}} &middot; ${{m.plays}}</span>
+          </div>`).join("")}}</div>
+        </div>` : ""}}
+        ${{faded.length ? `<div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:13px 15px;min-width:0">
+          <div style="font-size:0.82rem;font-weight:700;margin-bottom:8px">Faded favorites</div>
+          <div style="display:flex;flex-direction:column;gap:5px">${{faded.slice(0,6).map(f => `<div style="display:flex;justify-content:space-between;gap:8px;font-size:0.78rem">
+            <span class="truncate"><b>${{esc(f.creator)}}</b></span>
+            <span class="muted" style="flex-shrink:0">peak ${{f.peak_year}} &middot; ${{f.plays}}</span>
+          </div>`).join("")}}</div>
+        </div>` : ""}}
+      </div>` : ""}}
+    </div>` : ""}}
+    <div class="panel">
+      <h3 class="display" style="font-size:1.4rem;margin:0 0 14px">${{t("rhythm_h")}} (${{esc(spanLabel)}})</h3>
       <div class="stat-strip" style="margin-top:0;padding-top:0;border-top:none;margin-bottom:18px">
         <div class="stat-box"><div class="stat-label">Combined / active day</div><div class="stat-val" style="color:var(--blue-light)">${{da.combined_hours_per_active_day||0}}h</div><div class="stat-sub">${{da.combined_hours_per_calendar_day||0}}h / calendar day</div></div>
         <div class="stat-box"><div class="stat-label">YouTube / active day</div><div class="stat-val" style="color:var(--ice)">${{da.youtube_wall_hours_per_active_day||0}}h</div><div class="stat-sub">${{da.youtube_content_1x_hours_per_active_day||0}}h at 1x speed</div></div>
         <div class="stat-box"><div class="stat-label">YT Music / active day</div><div class="stat-val">${{da.youtube_music_hours_per_active_day||0}}h</div><div class="stat-sub">${{ytm.active_days||0}} active music days</div></div>
         <div class="stat-box"><div class="stat-label">Busiest hour</div><div class="stat-val" style="color:var(--blue)">${{esc(da.peak_hour_label||'—')}}</div><div class="stat-sub">Combined plays</div></div>
       </div>
-      <div class="muted" style="font-size:0.79rem;margin-bottom:8px">Click an hour to compare YouTube (ice) and YT Music (blue).</div>
-      <div style="display:grid;grid-template-columns:repeat(24,1fr);gap:4px;height:122px;align-items:end;margin-bottom:10px">
-        ${{hrs.map(([yv,mv], h) => {{
-          const tot = Math.max(8, Math.round((yv+mv)/maxH*100));
-          const yp = Math.round(yv/Math.max(1,yv+mv)*100);
-          return `<div onclick="selHr=${{h}};render()" style="height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;cursor:pointer">
-            <div style="width:100%;height:${{tot}}%;border-radius:4px 4px 0 0;overflow:hidden;outline:${{selHr===h?'2px solid var(--ink)':'none'}}">
-              <div style="height:${{100-yp}}%;background:var(--blue)"></div><div style="height:${{yp}}%;background:var(--ice)"></div>
-            </div><span style="font-size:0.65rem;color:${{selHr===h?'var(--ink)':'var(--muted)'}};margin-top:4px">${{h}}</span></div>`;
-        }}).join("")}}
-      </div>
-      <div style="background:var(--card-2);border:1px solid var(--border);border-radius:12px;padding:10px 14px;font-size:0.84rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px">
-        <b>${{String(selHr).padStart(2,'0')}}:00–${{String((selHr+1)%24).padStart(2,'0')}}:00</b>
-        <span><b style="color:var(--ice)">YouTube: ${{curYt.toLocaleString()}}</b> &bull; <b style="color:var(--blue-light)">YT Music: ${{curYtm.toLocaleString()}}</b></span>
+      <div class="grid-2" style="align-items:end">
+        <div style="min-width:0">
+          <div class="muted" style="font-size:0.79rem;margin-bottom:8px">Click an hour to compare YouTube (ice) and YT Music (blue).</div>
+          <div style="display:grid;grid-template-columns:repeat(24,1fr);gap:4px;height:122px;align-items:end;margin-bottom:10px">
+            ${{hrs.map(([yv,mv], h) => {{
+              const tot = Math.max(8, Math.round((yv+mv)/maxH*100));
+              const yp = Math.round(yv/Math.max(1,yv+mv)*100);
+              return `<div onclick="selHr=${{h}};render()" style="height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;cursor:pointer">
+                <div style="width:100%;height:${{tot}}%;border-radius:4px 4px 0 0;overflow:hidden;outline:${{selHr===h?'2px solid var(--ink)':'none'}}">
+                  <div style="height:${{100-yp}}%;background:var(--blue)"></div><div style="height:${{yp}}%;background:var(--ice)"></div>
+                </div><span style="font-size:0.65rem;color:${{selHr===h?'var(--ink)':'var(--muted)'}};margin-top:4px">${{h}}</span></div>`;
+            }}).join("")}}
+          </div>
+          <div style="background:var(--card-2);border:1px solid var(--border);border-radius:12px;padding:10px 14px;font-size:0.84rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px">
+            <b>${{String(selHr).padStart(2,'0')}}:00-${{String((selHr+1)%24).padStart(2,'0')}}:00</b>
+            <span><b style="color:var(--ice)">YouTube: ${{curYt.toLocaleString()}}</b> &bull; <b style="color:var(--blue-light)">YT Music: ${{curYtm.toLocaleString()}}</b></span>
+          </div>
+        </div>
+        <div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:14px;min-width:0">
+          <div style="font-size:0.82rem;font-weight:700;margin-bottom:4px">${{t("wd_h")}}</div>
+          <div class="muted" style="font-size:0.74rem;margin-bottom:6px">Mon-Sun plays (YouTube ice, YT Music blue)</div>
+          <div class="mini-bar-wrap" style="height:122px">${{wds.map(([d, yv, mv]) => {{
+            const tot = yv + mv;
+            const hPct = tot ? Math.max(8, Math.round(tot / maxWd * 100)) : 0;
+            const yp = Math.round(yv / Math.max(1, tot) * 100);
+            return `<div class="mini-bar-col">
+              <div class="mini-bar-val">${{tot}}</div>
+              <div style="width:100%;max-width:34px;height:${{hPct}}%;border-radius:4px 4px 0 0;overflow:hidden">
+                <div style="height:${{100-yp}}%;background:var(--blue)"></div>
+                <div style="height:${{yp}}%;background:var(--ice)"></div>
+              </div>
+              <div class="mini-bar-lbl">${{d}}</div>
+            </div>`;
+          }}).join("")}}</div>
+        </div>
       </div>
     </div>
     ${{eras.length ? `<div class="panel">
@@ -2743,14 +4560,67 @@ function render() {{
         <div style="font-size:0.74rem;color:var(--blue-light);font-weight:700">${{esc(e.start)}} to ${{esc(e.end)}}</div>
         <div style="font-weight:700;font-size:0.94rem;margin:4px 0">${{esc(e.creator)}}</div>
         <div class="muted" style="font-size:0.78rem">${{e.burst_plays}} of ${{e.total_plays}} plays (${{e.concentration}}%)</div></div>`).join("")}}</div>
+    </div>` : ""}}
+    ${{(selYear === "all" && (rankMovement?.years || []).length >= 2) ? `<div class="panel">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
+        <h3 class="display" style="font-size:1.35rem;margin:0">${{t("bump_h")}}</h3>
+        <div class="pills">
+          <button class="pill ${{bumpKind==='channels'?'active':''}}" onclick="bumpKind='channels';render()">${{t("channels")}}</button>
+          <button class="pill ${{bumpKind==='artists'?'active':''}}" onclick="bumpKind='artists';render()">${{t("artists")}}</button>
+          <button class="pill ${{bumpKind==='topics'?'active':''}}" onclick="bumpKind='topics';render()">${{t("topics")}}</button>
+        </div>
+      </div>
+      ${{renderBumpChart(rankMovement)}}
+    </div>` : ""}}
+    ${{((binges?.longest_sessions || []).length || (binges?.rabbit_holes || []).length) ? `<div class="panel">
+      <h3 class="display" style="font-size:1.35rem;margin:0 0 12px">${{t("binge_h")}} (${{esc(spanLabel)}})</h3>
+      <div class="grid-2">
+        ${{(binges?.longest_sessions || []).length ? `<div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:13px 15px;min-width:0">
+          <div style="font-size:0.82rem;font-weight:700;margin-bottom:8px">Longest sessions</div>
+          ${{binges.longest_sessions.map(s => `<div style="display:flex;justify-content:space-between;gap:8px;font-size:0.78rem;padding:4px 0;border-bottom:1px solid var(--border)">
+            <span class="truncate"><b>${{esc(s.date)}}</b> (${{esc(s.start_time)}}-${{esc(s.end_time)}})</span>
+            <span class="muted" style="flex-shrink:0">${{s.videos}} vids &middot; ${{s.minutes}}m</span>
+          </div>`).join("")}}
+        </div>` : ""}}
+        ${{(binges?.rabbit_holes || []).length ? `<div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:13px 15px;min-width:0">
+          <div style="font-size:0.82rem;font-weight:700;margin-bottom:8px">Rabbit holes</div>
+          ${{binges.rabbit_holes.map(r => `<div style="padding:5px 0;border-bottom:1px solid var(--border);font-size:0.77rem">
+            <div style="display:flex;justify-content:space-between;gap:8px"><b>${{esc(r.date)}}</b><span class="muted">${{r.videos}} vids &middot; ${{r.minutes}}m</span></div>
+            <div class="muted truncate">${{esc((r.topic_chain || []).join(" -> "))}}</div>
+          </div>`).join("")}}
+        </div>` : ""}}
+      </div>
+    </div>` : ""}}
+    ${{((profile?.language_mix || []).length || (profile?.time_of_day || []).length) ? `<div class="panel">
+      <h3 class="display" style="font-size:1.35rem;margin:0 0 12px">${{t("profile_h")}} (${{esc(spanLabel)}})</h3>
+      <div class="grid-3">
+        ${{(profile.language_mix || []).length ? `<div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:13px 15px;min-width:0">
+          <div style="font-size:0.82rem;font-weight:700;margin-bottom:8px">Language mix</div>
+          ${{profile.language_mix.map(l => `<div style="display:flex;justify-content:space-between;font-size:0.78rem;margin:5px 0"><span><b>${{esc(l.lang.toUpperCase())}}</b></span><span class="muted">${{l.share_pct}}% (${{l.wall_hours}}h)</span></div>`).join("")}}
+        </div>` : ""}}
+        ${{(profile.time_of_day || []).length ? `<div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:13px 15px;min-width:0">
+          <div style="font-size:0.82rem;font-weight:700;margin-bottom:8px">Time of day</div>
+          ${{profile.time_of_day.map(s => `<div style="display:flex;justify-content:space-between;font-size:0.78rem;margin:5px 0"><span>${{esc(s.slot)}}</span><span class="muted"><b>${{s.share_pct}}%</b></span></div>`).join("")}}
+        </div>` : ""}}
+        ${{profile.channel_concentration ? `<div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:13px 15px;min-width:0">
+          <div style="font-size:0.82rem;font-weight:700;margin-bottom:8px">Channel concentration</div>
+          <div style="font-size:0.78rem;display:flex;flex-direction:column;gap:5px">
+            <div style="display:flex;justify-content:space-between"><span>Top 1</span><b>${{profile.channel_concentration.top1_pct}}%</b></div>
+            <div style="display:flex;justify-content:space-between"><span>Top 5</span><b>${{profile.channel_concentration.top5_pct}}%</b></div>
+            <div style="display:flex;justify-content:space-between"><span>Top 20</span><b>${{profile.channel_concentration.top20_pct}}%</b></div>
+            <div style="display:flex;justify-content:space-between"><span class="muted">Long tail</span><span class="muted">${{profile.channel_concentration.long_tail_pct}}%</span></div>
+          </div>
+        </div>` : ""}}
+      </div>
     </div>` : ""}}`;
+    st.innerHTML = auditHtml + bodyHtml;
   }} else if (idx === 4) {{
     const ytM = Object.fromEntries((yt.monthly_champions||[]).map(x=>[x.month,x]));
     const ytmM = Object.fromEntries((ytm.monthly_champions||[]).map(x=>[x.month,x]));
     const allMos = Array.from(new Set([...Object.keys(ytM),...Object.keys(ytmM)])).sort().reverse();
     const shownMos = allMos.slice(0, limMos);
-    st.innerHTML = `<div class="panel">
-      <h2 class="display" style="font-size:1.65rem;margin:0 0 16px">Month by month (${{esc(spanLabel)}})</h2>
+    bodyHtml = `<div class="panel">
+      <h2 class="display" style="font-size:1.65rem;margin:0 0 16px">${{t("by_month_h")}} (${{esc(spanLabel)}})</h2>
       <div class="grid-4">${{shownMos.map(ym => {{
         const a = ytmM[ym], c = ytM[ym];
         const heroName = a?.top_creator && a.top_creator !== "—" ? a.top_creator : (c?.top_creator || "—");
@@ -2764,9 +4634,10 @@ function render() {{
         </div>`;
       }}).join("")}}</div>
       ${{allMos.length > 18 ? `<div class="more-row">
-        ${{limMos < allMos.length ? `<button class="pill" onclick="limMos=${{allMos.length}};render()">Show all ${{allMos.length}} months</button>` : `<button class="pill" onclick="limMos=18;render()">Show less</button>`}}
+        ${{limMos < allMos.length ? `<button class="pill" onclick="limMos=${{allMos.length}};render()">${{t("show_more")}} (${{allMos.length - limMos}})</button>` : `<button class="pill" onclick="limMos=18;render()">${{t("show_less")}}</button>`}}
       </div>` : ""}}
     </div>`;
+    st.innerHTML = auditHtml + bodyHtml;
   }} else {{
     ensureQuiz();
     const deepCuts = [];
@@ -2775,10 +4646,10 @@ function render() {{
     const topWiped = base.shorts_impact?.shorts_heavy_channels_filtered?.[0];
     if (topWiped) deepCuts.push(["Shorts channel filtered", `${{topWiped.channel}} (${{topWiped.shorts_pct}}% Shorts)`]);
     if (base.youtube_music?.top_replay_ratios?.[0]) deepCuts.push(["Most replayed artist", `${{base.youtube_music.top_replay_ratios[0].creator}} (${{base.youtube_music.top_replay_ratios[0].ratio}}x avg)`]);
-    deepCuts.push(["Average per active day", `~${{da.combined_hours_per_active_day||0}}h`]);
+    deepCuts.push([t("avg_active_day"), `~${{da.combined_hours_per_active_day||0}}h`]);
     if (yt.longest_streak_days) deepCuts.push(["Longest YouTube streak", `${{yt.longest_streak_days}} days`]);
 
-    st.innerHTML = `<div class="panel" id="quiz-panel"></div>
+    bodyHtml = `<div class="panel" id="quiz-panel"></div>
     <div class="panel">
       <div style="font-size:0.84rem;font-weight:700;color:var(--muted);margin-bottom:10px">Quick facts (${{esc(spanLabel)}})</div>
       <div class="grid-3">${{deepCuts.map(([lbl, val]) => `<div style="background:var(--card-2);border:1px solid var(--border);border-radius:12px;padding:10px 12px;min-width:0">
@@ -2787,10 +4658,18 @@ function render() {{
       </div>`).join("")}}</div>
     </div>
     <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:12px 18px;margin-bottom:16px">
-      <span style="font-size:0.86rem;font-weight:600">Download 1080&times;1350 PNG share cards (${{esc(spanLabel)}})</span>
-      <div style="display:flex;flex-wrap:wrap;gap:8px">
-        <button class="pill active" onclick="downloadPng('music')">Download Music PNG</button>
-        <button class="pill shorts-on" onclick="downloadPng('youtube')">Download YouTube PNG</button>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+        <span style="font-size:0.84rem;font-weight:600;margin-right:4px">PNG (${{esc(spanLabel)}})</span>
+        <button class="pill ${{pngRatio==='4:5'?'yr-active':''}}" onclick="pngRatio='4:5';render()">${{t("ratio_45")}}</button>
+        <button class="pill ${{pngRatio==='9:16'?'yr-active':''}}" onclick="pngRatio='9:16';render()">${{t("ratio_916")}}</button>
+        <button class="pill ${{pngRatio==='16:9'?'yr-active':''}}" onclick="pngRatio='16:9';render()">${{t("ratio_169")}}</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+        <button class="pill active" onclick="downloadPng('music')">${{t("dl_music")}}</button>
+        <button class="pill shorts-on" onclick="downloadPng('youtube')">${{t("dl_yt")}}</button>
+        <button class="pill" onclick="exportCsv()">${{t("export_csv")}}</button>
+        <button class="pill" onclick="exportJson()">${{t("export_json")}}</button>
+        <button class="pill" onclick="window.print()">${{t("export_pdf")}}</button>
       </div>
     </div>
     <div class="share-grid">
@@ -2821,7 +4700,7 @@ function render() {{
         </div>
         <div class="share-cols" style="border-top:1px solid var(--border);padding-top:12px">
           <div><div style="font-size:0.74rem;font-weight:700;color:var(--muted);margin-bottom:6px">Top channels</div>${{yt.top_creators.slice(0,5).map((c,i)=>`<div class="truncate" style="font-weight:700;font-size:0.86rem">${{i+1}}. ${{esc(c.creator)}}</div>`).join("")}}</div>
-          <div><div style="font-size:0.74rem;font-weight:700;color:var(--muted);margin-bottom:6px">${{topics.length?'Top topics':'More channels'}}</div>${{(topics.length ? topics.slice(0,5).map((t,i)=>`<div class="truncate" style="font-weight:700;font-size:0.86rem">${{i+1}}. ${{esc(t.name)}}</div>`) : yt.top_creators.slice(5,10).map((c,i)=>`<div class="truncate" style="font-weight:700;font-size:0.86rem">${{i+6}}. ${{esc(c.creator)}}</div>`)).join("")}}</div>
+          <div><div style="font-size:0.74rem;font-weight:700;color:var(--muted);margin-bottom:6px">${{topics.length?'Top topics':'More channels'}}</div>${{(topics.length ? topics.slice(0,5).map((tp,i)=>`<div class="truncate" style="font-weight:700;font-size:0.86rem">${{i+1}}. ${{esc(tp.name)}}</div>`) : yt.top_creators.slice(5,10).map((c,i)=>`<div class="truncate" style="font-weight:700;font-size:0.86rem">${{i+6}}. ${{esc(c.creator)}}</div>`)).join("")}}</div>
         </div>
         <div style="border-top:1px solid var(--border);padding-top:12px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px">
           <div><div style="font-size:0.74rem;font-weight:700;color:var(--muted)">1x video hours</div><div class="display" style="font-size:1.85rem">${{yt.content_1x_hours}} hrs</div></div>
@@ -2829,8 +4708,10 @@ function render() {{
         </div>
       </div>
     </div>`;
+    st.innerHTML = auditHtml + bodyHtml;
     renderQuizOnly();
   }}
+  if (idx === 0) st.innerHTML = auditHtml + bodyHtml;
   hydrateMusicCovers();
 }}
 window.addEventListener("keydown", e => {{

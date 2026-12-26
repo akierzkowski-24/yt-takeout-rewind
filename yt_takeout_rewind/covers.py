@@ -12,11 +12,15 @@ import base64
 import concurrent.futures
 import json
 import re
+import shutil
+import subprocess
+import tempfile
 import urllib.error
 import urllib.parse
 import urllib.request
+from pathlib import Path
 
-USER_AGENT = "yt-takeout-rewind/0.6"
+USER_AGENT = "yt-takeout-rewind/0.7"
 YT_CONSENT_COOKIE = "SOCS=CAESHAgBEhJnd3NfMjAyMzA4MTAtMF9SQzIaAmVuIAEaBgiA_LyaBg"
 
 _NOISE_BRACKET_RE = re.compile(
@@ -54,6 +58,7 @@ _OG_IMAGE_ALT_RE = re.compile(
     r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image["\']',
     re.I,
 )
+_AVATAR_SIZE_RE = re.compile(r"=s\d+")
 
 
 def _http_get(url: str, timeout: float = 3.5, headers: dict[str, str] | None = None) -> bytes | None:
@@ -72,6 +77,47 @@ def _http_get(url: str, timeout: float = 3.5, headers: dict[str, str] | None = N
 
 def _to_data_uri(img_bytes: bytes, mime: str = "image/jpeg") -> str:
     return f"data:{mime};base64," + base64.b64encode(img_bytes).decode("ascii")
+
+
+def _shrink_jpeg_bytes(img_bytes: bytes, max_px: int = 320, quality: int = 72) -> bytes:
+    """Optionally downscale large images using macOS sips (stdlib only). Falls back silently."""
+    if len(img_bytes) <= 28000:
+        return img_bytes
+    sips = shutil.which("sips")
+    if not sips:
+        return img_bytes
+    try:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            src = Path(tmpdir) / "in.img"
+            dst = Path(tmpdir) / "out.jpg"
+            src.write_bytes(img_bytes)
+            proc = subprocess.run(
+                [
+                    sips,
+                    "-Z",
+                    str(int(max_px)),
+                    "-s",
+                    "format",
+                    "jpeg",
+                    "-s",
+                    "formatOptions",
+                    str(int(quality)),
+                    str(src),
+                    "--out",
+                    str(dst),
+                ],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=5,
+                check=False,
+            )
+            if proc.returncode == 0 and dst.exists():
+                out = dst.read_bytes()
+                if 0 < len(out) < len(img_bytes):
+                    return out
+    except Exception:
+        pass
+    return img_bytes
 
 
 def _clean_track_query(text: str) -> str:
@@ -180,7 +226,12 @@ def _pick_best_deezer(data: list[dict], artist_hint: str, track_hint: str) -> tu
     return best_item, best_key[1], best_key[2]
 
 
-def fetch_music_cover_and_genre(query: str, artist_hint: str = "", track_hint: str = "") -> tuple[str, str]:
+def fetch_music_cover_and_genre(
+    query: str,
+    artist_hint: str = "",
+    track_hint: str = "",
+    compact: bool = False,
+) -> tuple[str, str]:
     """Return (data_uri_or_empty, genre_or_empty) from iTunes Search API (with Deezer fallback).
 
     Scores every candidate on BOTH artistName and trackName (when track_hint is supplied),
@@ -189,6 +240,7 @@ def fetch_music_cover_and_genre(query: str, artist_hint: str = "", track_hint: s
     clean_q = _clean_track_query(query) or query
     q = urllib.parse.quote(clean_q)
     artist_only_fallback: tuple[str, str] | None = None
+    itunes_size = "240x240bb" if compact else "400x400bb"
 
     raw = _http_get(f"https://itunes.apple.com/search?term={q}&media=music&entity=song&limit=10")
     if raw:
@@ -197,12 +249,14 @@ def fetch_music_cover_and_genre(query: str, artist_hint: str = "", track_hint: s
             if res:
                 chosen, ascore, tscore = _pick_best_itunes(res, artist_hint, track_hint)
                 if chosen:
-                    art_url = (chosen.get("artworkUrl100") or "").replace("100x100bb", "400x400bb")
+                    art_url = (chosen.get("artworkUrl100") or "").replace("100x100bb", itunes_size)
                     genre = chosen.get("primaryGenreName") or ""
                     if art_url:
                         if not track_hint or tscore > 0:
                             img = _http_get(art_url)
                             if img and len(img) > 1500:
+                                if compact:
+                                    img = _shrink_jpeg_bytes(img, max_px=240, quality=72)
                                 return _to_data_uri(img), genre
                         elif ascore > 0 and artist_only_fallback is None:
                             artist_only_fallback = (art_url, genre)
@@ -219,11 +273,26 @@ def fetch_music_cover_and_genre(query: str, artist_hint: str = "", track_hint: s
                 if chosen:
                     alb = chosen.get("album") or {}
                     art = chosen.get("artist") or {}
-                    cover = alb.get("cover_big") or alb.get("cover_medium") or art.get("picture_big") or art.get("picture_medium")
+                    if compact:
+                        cover = (
+                            alb.get("cover_medium")
+                            or art.get("picture_medium")
+                            or alb.get("cover_big")
+                            or art.get("picture_big")
+                        )
+                    else:
+                        cover = (
+                            alb.get("cover_big")
+                            or alb.get("cover_medium")
+                            or art.get("picture_big")
+                            or art.get("picture_medium")
+                        )
                     if cover:
                         if not track_hint or tscore > 0:
                             img = _http_get(cover)
                             if img and len(img) > 1500:
+                                if compact:
+                                    img = _shrink_jpeg_bytes(img, max_px=240, quality=72)
                                 return _to_data_uri(img), ""
                         elif ascore > 0 and artist_only_fallback is None:
                             artist_only_fallback = (cover, "")
@@ -234,25 +303,32 @@ def fetch_music_cover_and_genre(query: str, artist_hint: str = "", track_hint: s
         art_url, genre = artist_only_fallback
         img = _http_get(art_url)
         if img and len(img) > 1500:
+            if compact:
+                img = _shrink_jpeg_bytes(img, max_px=240, quality=72)
             return _to_data_uri(img), genre
     return "", ""
 
 
-def fetch_youtube_thumbnail(candidate_vids: list[str]) -> str:
-    """Try candidate video IDs in priority order; prefer hqdefault and skip HTTP 404 / tiny grey placeholders."""
+def fetch_youtube_thumbnail(candidate_vids: list[str], compact: bool = False) -> str:
+    """Try candidate video IDs in priority order, skipping HTTP 404 and tiny grey placeholders."""
+    tiers = (
+        (("mqdefault.jpg", 2200), ("hqdefault.jpg", 3500))
+        if compact
+        else (("hqdefault.jpg", 3500), ("mqdefault.jpg", 2200))
+    )
     for vid in candidate_vids:
         if not vid:
             continue
-        hq = _http_get(f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg")
-        if hq and len(hq) > 3500:
-            return _to_data_uri(hq)
-        mq = _http_get(f"https://i.ytimg.com/vi/{vid}/mqdefault.jpg")
-        if mq and len(mq) > 2200:
-            return _to_data_uri(mq)
+        for fname, min_bytes in tiers:
+            img = _http_get(f"https://i.ytimg.com/vi/{vid}/{fname}")
+            if img and len(img) > min_bytes:
+                if compact:
+                    img = _shrink_jpeg_bytes(img, max_px=320, quality=70)
+                return _to_data_uri(img)
     return ""
 
 
-def fetch_youtube_channel_avatar(ch_id: str) -> str:
+def fetch_youtube_channel_avatar(ch_id: str, compact: bool = False) -> str:
     """Best-effort fetch of a YouTube channel's profile avatar (og:image). Returns '' if unavailable."""
     cid = (ch_id or "").strip()
     if not cid or not re.match(r"^[A-Za-z0-9_-]{8,}$", cid):
@@ -274,8 +350,12 @@ def fetch_youtube_channel_avatar(ch_id: str) -> str:
     img_url = m.group(1).replace("&amp;", "&")
     if "yt3.googleusercontent.com" not in img_url and "yt3.ggpht.com" not in img_url:
         return ""
+    target_size = "=s176" if compact else "=s240"
+    img_url = _AVATAR_SIZE_RE.sub(target_size, img_url, count=1)
     img = _http_get(img_url, timeout=3.5)
     if img and len(img) > 1500:
+        if compact:
+            img = _shrink_jpeg_bytes(img, max_px=176, quality=72)
         return _to_data_uri(img)
     return ""
 
@@ -319,7 +399,12 @@ def fetch_wikipedia_blurb(name: str, hints: tuple[str, ...] | str = ()) -> str:
     return ""
 
 
-def enrich_reports_with_covers_and_bios(rep_all: dict, rep_ns: dict, max_items: int = 20) -> int:
+def enrich_reports_with_covers_and_bios(
+    rep_all: dict,
+    rep_ns: dict,
+    max_items: int = 20,
+    compact: bool = False,
+) -> int:
     """Concurrently resolve & embed base64 covers, channel avatars + verified bios into report dicts in-place.
     Returns count of resolved images. Safe offline (simply returns 0 if network is unavailable).
     """
@@ -371,16 +456,16 @@ def enrich_reports_with_covers_and_bios(rep_all: dict, rep_ns: dict, max_items: 
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:
         f_mus = {
-            pool.submit(fetch_music_cover_and_genre, q, ah, th): k
+            pool.submit(fetch_music_cover_and_genre, q, ah, th, compact): k
             for k, (q, ah, th) in music_queries.items()
         }
         f_yt = {
-            pool.submit(fetch_youtube_thumbnail, vids): k
+            pool.submit(fetch_youtube_thumbnail, vids, compact): k
             for k, vids in yt_targets.items()
             if not k.startswith(("art_fb::", "sng_fb::"))
         }
         f_av = {
-            pool.submit(fetch_youtube_channel_avatar, cid): k
+            pool.submit(fetch_youtube_channel_avatar, cid, compact): k
             for k, cid in avatar_targets.items()
         }
         f_bio = {
@@ -403,14 +488,14 @@ def enrich_reports_with_covers_and_bios(rep_all: dict, rep_ns: dict, max_items: 
             if not music_cover_cache.get(f"art::{a['creator']}", ("", ""))[0]:
                 vids = yt_targets.get(f"art_fb::{a['creator']}", [])
                 if vids:
-                    f_fb[pool.submit(fetch_youtube_thumbnail, vids)] = f"art_fb::{a['creator']}"
+                    f_fb[pool.submit(fetch_youtube_thumbnail, vids, compact)] = f"art_fb::{a['creator']}"
         for s in songs:
             sk = f"sng::{s.get('creator') or ''}::{s['title']}"
             fbk = f"sng_fb::{s.get('creator') or ''}::{s['title']}"
             if not music_cover_cache.get(sk, ("", ""))[0]:
                 vids = yt_targets.get(fbk, [])
                 if vids:
-                    f_fb[pool.submit(fetch_youtube_thumbnail, vids)] = fbk
+                    f_fb[pool.submit(fetch_youtube_thumbnail, vids, compact)] = fbk
         for fut, k in f_fb.items():
             yt_thumb_cache[k] = fut.result()
 

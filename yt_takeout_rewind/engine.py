@@ -1768,6 +1768,7 @@ def analyze_takeout(
                 "avg_content_1x_hours_per_active_day": 0.0, "avg_wall_hours_per_calendar_day": 0.0,
                 "avg_duration_min": 0.0, "avg_duration_by_year": {}, "avg_duration_by_month": {},
                 "duration_buckets": {"<1m": 0, "1-5m": 0, "5-15m": 0, "15-30m": 0, "30m+": 0},
+                "duration_bucket_hours": {"<1m": 0.0, "1-5m": 0.0, "5-15m": 0.0, "15-30m": 0.0, "30m+": 0.0},
                 "longest_streak_days": 0, "longest_streak_range": [None, None],
                 "by_year": {}, "by_period": {}, "monthly_champions": [], "monthly_plays": {}, "hourly_plays": {},
                 "weekday_plays": {d: 0 for d in ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")},
@@ -1818,6 +1819,7 @@ def analyze_takeout(
         ym_cts = Counter()
         ym_dur_s: Counter = Counter()
         dur_buckets = {"<1m": 0, "1-5m": 0, "5-15m": 0, "15-30m": 0, "30m+": 0}
+        dur_bucket_s = {"<1m": 0.0, "1-5m": 0.0, "5-15m": 0.0, "15-30m": 0.0, "30m+": 0.0}
         day_cts = Counter()
         bursts = []
         cur_burst = [recs[0]]
@@ -1835,15 +1837,17 @@ def analyze_takeout(
             ym_dur_s[ym] += dur
             raw_dur = gap if 0 <= gap <= 5400 else tail_s
             if raw_dur < 60:
-                dur_buckets["<1m"] += 1
+                bk = "<1m"
             elif raw_dur < 300:
-                dur_buckets["1-5m"] += 1
+                bk = "1-5m"
             elif raw_dur < 900:
-                dur_buckets["5-15m"] += 1
+                bk = "5-15m"
             elif raw_dur < 1800:
-                dur_buckets["15-30m"] += 1
+                bk = "15-30m"
             else:
-                dur_buckets["30m+"] += 1
+                bk = "30m+"
+            dur_buckets[bk] += 1
+            dur_bucket_s[bk] += max(0.0, raw_dur)
             lang = "en" if is_music else r.get("lang", "en")
             mult = 1.0 if is_music else speeds.get(lang, 1.0)
 
@@ -2107,6 +2111,7 @@ def analyze_takeout(
             "avg_duration_by_year": avg_dur_by_year,
             "avg_duration_by_month": avg_dur_by_month,
             "duration_buckets": dur_buckets,
+            "duration_bucket_hours": {k: round(v / 3600.0, 1) for k, v in dur_bucket_s.items()},
             "longest_streak_days": best_s,
             "longest_streak_range": best_rng,
             "first_play": {"time": recs[0]["dt"].isoformat(), "title": recs[0]["title"], "creator": recs[0].get(key)},
@@ -2445,6 +2450,7 @@ def analyze_takeout(
                 "avg_duration_by_year": y_yt["avg_duration_by_year"],
                 "avg_duration_by_month": y_yt["avg_duration_by_month"],
                 "duration_buckets": y_yt["duration_buckets"],
+                "duration_bucket_hours": y_yt["duration_bucket_hours"],
                 "longest_streak_days": y_yt["longest_streak_days"],
                 "hourly_plays": y_yt["hourly_plays"],
                 "weekday_plays": y_yt["weekday_plays"],
@@ -4283,12 +4289,12 @@ function render() {{
     const shownNiches = niches.slice(0, limNiches);
     const lrt = (selYear === "all") ? (base.long_running_topics || []) : [];
 
-    // Video length & duration distribution
+    // Video length & duration distribution (by hours watched in each category)
     const durBucketsOrder = ["<1m","1-5m","5-15m","15-30m","30m+"];
-    const durB = yt.duration_buckets || {{}};
-    const totDurB = Math.max(1, durBucketsOrder.reduce((s, k) => s + (durB[k] || 0), 0));
-    const maxDurB = Math.max(1, ...durBucketsOrder.map(k => durB[k] || 0));
-    const topDurEntry = durBucketsOrder.map(k => [k, durB[k] || 0]).sort((a,b) => b[1]-a[1])[0] || ["—", 0];
+    const durBH = yt.duration_bucket_hours || {{}};
+    const totDurBH = Math.max(0.01, durBucketsOrder.reduce((s, k) => s + (durBH[k] || 0), 0));
+    const maxDurBH = Math.max(0.01, ...durBucketsOrder.map(k => durBH[k] || 0));
+    const topDurEntry = durBucketsOrder.map(k => [k, durBH[k] || 0]).sort((a,b) => b[1]-a[1])[0] || ["—", 0];
     const avgLenEntries = selYear === "all"
       ? Object.entries(yt.avg_duration_by_year || {{}})
       : Object.entries(yt.avg_duration_by_month || {{}}).slice(-12);
@@ -4384,7 +4390,7 @@ function render() {{
       <h3 class="display" style="font-size:1.35rem;margin:0 0 12px">${{t("len_h")}} (${{esc(spanLabel)}})</h3>
       <div class="stat-strip" style="margin-top:0;padding-top:0;border-top:none;margin-bottom:16px">
         <div class="stat-box"><div class="stat-label">Avg video length</div><div class="stat-val" style="color:var(--ice)">${{yt.avg_duration_min ?? 0}} min</div><div class="stat-sub">Estimated from session gaps</div></div>
-        <div class="stat-box"><div class="stat-label">Top length bucket</div><div class="stat-val" style="color:var(--blue-light)">${{esc(topDurEntry[0])}}</div><div class="stat-sub">${{Math.round(topDurEntry[1] / totDurB * 100)}}% of plays</div></div>
+        <div class="stat-box"><div class="stat-label">Top length bucket</div><div class="stat-val" style="color:var(--blue-light)">${{esc(topDurEntry[0])}}</div><div class="stat-sub">${{Math.round(topDurEntry[1] / totDurBH * 100)}}% of hours (${{topDurEntry[1]}}h)</div></div>
       </div>
       <div class="grid-2">
         <div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:14px;min-width:0">
@@ -4400,15 +4406,15 @@ function render() {{
           }}).join("")}}</div>` : `<div class="muted" style="font-size:0.78rem">No duration data yet.</div>`}}
         </div>
         <div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:14px;min-width:0">
-          <div style="font-size:0.82rem;font-weight:700;margin-bottom:8px">Duration distribution</div>
+          <div style="font-size:0.82rem;font-weight:700;margin-bottom:8px">Duration distribution (hours watched)</div>
           ${{durBucketsOrder.map(k => {{
-            const cnt = durB[k] || 0;
-            const pct = Math.round(cnt / totDurB * 100);
-            const wPct = cnt ? Math.max(3, Math.round(cnt / maxDurB * 100)) : 0;
+            const hrsVal = durBH[k] || 0;
+            const pct = Math.round(hrsVal / totDurBH * 100);
+            const wPct = hrsVal ? Math.max(3, Math.round(hrsVal / maxDurBH * 100)) : 0;
             return `<div style="display:flex;align-items:center;gap:8px;font-size:0.78rem;margin:7px 0">
               <span style="width:48px;color:var(--muted);flex-shrink:0">${{k}}</span>
               <div style="flex:1;height:9px;background:rgba(148,192,240,0.1);border-radius:99px;overflow:hidden"><div style="height:100%;width:${{wPct}}%;background:var(--blue)"></div></div>
-              <span style="width:74px;text-align:right;flex-shrink:0"><b>${{pct}}%</b> <span class="muted">(${{cnt}})</span></span>
+              <span style="width:86px;text-align:right;flex-shrink:0"><b>${{pct}}%</b> <span class="muted">(${{hrsVal}}h)</span></span>
             </div>`;
           }}).join("")}}
         </div>

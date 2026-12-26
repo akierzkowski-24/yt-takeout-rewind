@@ -1009,8 +1009,10 @@ class TestTakeoutRewind(unittest.TestCase):
 
         # 45m gap lands in 30m+ bucket while wall_hours remains bounded by max_gap_s/tail_s (not 0.75h)
         self.assertGreaterEqual(rep_ns["youtube"]["duration_buckets"]["30m+"], 1)
+        self.assertGreaterEqual(rep_ns["youtube"]["duration_bucket_hours"]["30m+"], 0.7)
         self.assertGreaterEqual(rep_all["youtube"]["duration_buckets"]["<1m"], 3)
         self.assertEqual(rep_ns["youtube"]["duration_buckets"]["<1m"], 0)
+        self.assertEqual(rep_ns["youtube"]["duration_bucket_hours"]["<1m"], 0.0)
 
         # Shorts-included includes Gaming topic and ShortsGamer channel; Shorts-excluded removes both
         self.assertIn("Gaming", {t["name"] for t in rep_all["major_interests"]})

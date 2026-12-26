@@ -1503,9 +1503,10 @@ function recompute() {
     .sort((a,b) => (b.activeYears - a.activeYears) || (b.wallH - a.wallH) || (b.plays - a.plays))
     .slice(0, 10);
 
-  // Per-play estimated duration & buckets (uses active yt filter so No Shorts toggle updates <1m)
+  // Per-play estimated duration & buckets by hours watched (uses active yt filter so No Shorts toggle updates <1m)
   const bucketOrder = ["<1m", "1-5m", "5-15m", "15-30m", "30m+"];
   const durationBuckets = { "<1m": 0, "1-5m": 0, "5-15m": 0, "15-30m": 0, "30m+": 0 };
+  const durBucketSec = { "<1m": 0, "1-5m": 0, "5-15m": 0, "15-30m": 0, "30m+": 0 };
   let totalDurS = 0;
   const durByYr = {}, durByMo = {};
   for (const r of yt) {
@@ -1514,12 +1515,15 @@ function recompute() {
     totalDurS += estS;
     const bk = rawS < 60 ? "<1m" : (rawS < 300 ? "1-5m" : (rawS < 900 ? "5-15m" : (rawS < 1800 ? "15-30m" : "30m+")));
     durationBuckets[bk]++;
+    durBucketSec[bk] += Math.max(0, rawS);
     const yr = String(r.dt.getUTCFullYear()), ym = r.dt.toISOString().slice(0,7);
     durByYr[yr] = durByYr[yr] || { sum: 0, n: 0 }; durByYr[yr].sum += estS; durByYr[yr].n++;
     durByMo[ym] = durByMo[ym] || { sum: 0, n: 0 }; durByMo[ym].sum += estS; durByMo[ym].n++;
   }
+  const durationBucketHours = {};
+  for (const k of bucketOrder) durationBucketHours[k] = +(durBucketSec[k] / 3600).toFixed(1);
   const avgDurMin = yt.length ? +(totalDurS / yt.length / 60).toFixed(1) : 0;
-  const topDurBucket = bucketOrder.slice().sort((a,b)=>durationBuckets[b]-durationBuckets[a])[0] || "5-15m";
+  const topDurBucket = bucketOrder.slice().sort((a,b)=>durationBucketHours[b]-durationBucketHours[a])[0] || "5-15m";
   const avgDurByYear = Object.keys(durByYr).sort().map(y => ({ label: y, avgMin: +(durByYr[y].sum / durByYr[y].n / 60).toFixed(1), count: durByYr[y].n }));
   const avgDurByMonth = Object.keys(durByMo).sort().map(m => ({ label: m.slice(5), full: m, avgMin: +(durByMo[m].sum / durByMo[m].n / 60).toFixed(1), count: durByMo[m].n }));
 
@@ -1899,7 +1903,7 @@ function recompute() {
   REPORT = {
     spanLabel, shortsPct: +(shortsCount/Math.max(1,ytScoped.length)*100).toFixed(1),
     da, blurb, majorInterests, nicheInterests, longRunningTopics, notInto,
-    avgDurMin, topDurBucket, durationBuckets, avgDurByYear, avgDurByMonth,
+    avgDurMin, topDurBucket, durationBuckets, durationBucketHours, avgDurByYear, avgDurByMonth,
     yearlyTotals, shortsByYear, totalShortsAllYears,
     loyalty: { repeatSharePct, loyaltyLabel, top10Pct, uniqueChannels, subStats, newVsReturningByYear, mainstays, fadedFavorites },
     binges, contentProfile, rankTrends,
@@ -2205,9 +2209,10 @@ function renderView() {
     const lr = REPORT.longRunningTopics || [];
     const loy = REPORT.loyalty || {};
     const sub = loy.subStats;
-    const durBuckets = REPORT.durationBuckets || {};
+    const durBucketsH = REPORT.durationBucketHours || {};
     const bOrder = ["<1m","1-5m","5-15m","15-30m","30m+"];
-    const maxDurCnt = Math.max(1, ...bOrder.map(k=>durBuckets[k]||0));
+    const totDurH = Math.max(0.01, bOrder.reduce((s,k)=>s+(durBucketsH[k]||0), 0));
+    const maxDurH = Math.max(0.01, ...bOrder.map(k=>durBucketsH[k]||0));
     const durSeries = (SEL_YEAR === "all" && (REPORT.avgDurByYear||[]).length >= 2) ? REPORT.avgDurByYear : (REPORT.avgDurByMonth || []);
     const maxDurMin = Math.max(1, ...durSeries.map(d=>d.avgMin));
     const yrTotals = REPORT.yearlyTotals || [];
@@ -2308,7 +2313,7 @@ function renderView() {
       <div class="muted" style="font-size:0.8rem;margin-bottom:14px">Estimated from gaps between consecutive YouTube plays.</div>
       <div class="stat-strip" style="margin-top:0;padding-top:0;border-top:none;margin-bottom:18px">
         <div class="stat-box"><div class="stat-label">${esc(t("avg_len"))}</div><div class="stat-val" style="color:var(--blue-light)">${REPORT.avgDurMin} min</div><div class="stat-sub">${yt.total.toLocaleString()} videos counted</div></div>
-        <div class="stat-box"><div class="stat-label">${esc(t("top_bucket"))}</div><div class="stat-val" style="color:var(--ice)">${esc(REPORT.topDurBucket)}</div><div class="stat-sub">${(durBuckets[REPORT.topDurBucket]||0).toLocaleString()} ${esc(t("plays"))}</div></div>
+        <div class="stat-box"><div class="stat-label">${esc(t("top_bucket"))}</div><div class="stat-val" style="color:var(--ice)">${esc(REPORT.topDurBucket)}</div><div class="stat-sub">${Math.round((durBucketsH[REPORT.topDurBucket]||0)/totDurH*100)}% of hours (${durBucketsH[REPORT.topDurBucket]||0}h)</div></div>
       </div>
       <div class="grid-2">
         <div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:14px">
@@ -2320,11 +2325,11 @@ function renderView() {
           </div>`).join("")}</div>` : `<div class="muted" style="font-size:0.8rem">No duration data available.</div>`}
         </div>
         <div style="background:var(--card-2);border:1px solid var(--border);border-radius:14px;padding:14px">
-          <div style="font-weight:700;font-size:0.86rem;margin-bottom:8px">${esc(t("dur_dist"))}</div>
+          <div style="font-weight:700;font-size:0.86rem;margin-bottom:8px">${esc(t("dur_dist"))} (hours watched)</div>
           ${bOrder.map(k => {
-            const cnt = durBuckets[k]||0;
-            const pct = +(cnt / Math.max(1, yt.total) * 100).toFixed(1);
-            return `<div class="bar-row"><span class="bar-label">${k}</span><div class="bar-track"><div class="bar-fill" style="width:${cnt?Math.max(3,Math.round(cnt/maxDurCnt*100)):0}%;background:${k===REPORT.topDurBucket?'var(--ice)':'var(--blue)'}"></div></div><span class="bar-val">${pct}% <span class="muted">(${cnt})</span></span></div>`;
+            const hrsVal = durBucketsH[k]||0;
+            const pct = +(hrsVal / totDurH * 100).toFixed(1);
+            return `<div class="bar-row"><span class="bar-label">${k}</span><div class="bar-track"><div class="bar-fill" style="width:${hrsVal?Math.max(3,Math.round(hrsVal/maxDurH*100)):0}%;background:${k===REPORT.topDurBucket?'var(--ice)':'var(--blue)'}"></div></div><span class="bar-val">${pct}% <span class="muted">(${hrsVal}h)</span></span></div>`;
           }).join("")}
         </div>
       </div>
